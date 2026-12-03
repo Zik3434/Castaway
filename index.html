@@ -406,12 +406,56 @@ html.land .toasts{right:360px}
 .hband.lamp.low{background:var(--bad)}
 .hband.roof{background:#b89060}
 .hband.roof.hot{background:var(--bad)}
-.facewrap{display:grid;justify-items:center}
+.facewrap{display:grid;justify-items:center;position:relative}
+#mpanel{align-content:start}
+#mpin{display:grid;gap:7px}
+#mbox .acts2 .cta{padding:10px 8px 9px}
+#mSack{white-space:nowrap}
+.tabs button.tight{font-size:8px;letter-spacing:-.4px}
+.acts2 .cta small{display:block;font-family:var(--display);font-size:8px;margin-top:7px;letter-spacing:.5px;opacity:.9}
+#mfaceMsg{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;font-family:var(--display);font-size:10px;line-height:1.5;color:var(--brass);text-shadow:2px 2px 0 #0a1020;pointer-events:none;padding:0 12px}
+#mfaceMsg small{font-family:var(--body,inherit);font-size:17px;color:var(--text);text-shadow:1px 1px 0 #0a1020}
+#mfaceMsg.bad{color:var(--bad)}
+.meters.mine{grid-template-columns:auto 1fr 1fr;align-items:end}
+.mclock{display:flex;align-items:center;gap:5px;font-family:var(--display);font-size:14px;color:var(--brass);position:relative;transform-origin:50% 85%;text-shadow:2px 2px 0 #0a1020;min-height:20px}
+.mclock canvas{width:20px;height:20px;image-rendering:pixelated;flex:none}
+.mclock b{font-weight:normal;font-variant-numeric:tabular-nums;min-width:4ch}
+.mclock.warm{color:#e8a050}
+.mclock.hot{color:var(--bad)}
+.mclock.ring{animation:alarmshake .09s linear infinite alternate}
+.mclock.ring b{animation:alarmflash .2s steps(1) infinite}
+@keyframes alarmshake{from{transform:translate(-2px,0) rotate(-10deg)}to{transform:translate(2px,-1px) rotate(10deg)}}
+@keyframes alarmflash{0%{color:#fff;text-shadow:0 0 9px #ffd27a}50%{color:var(--bad);text-shadow:0 0 9px #e26b5a}}
+.mclock i{position:absolute;left:100%;top:-7px;margin-left:1px;font-style:normal;font-size:8px;color:var(--bad);opacity:0;white-space:nowrap;pointer-events:none}
+.mclock i.on{animation:plusup 1.3s ease-out}
+@keyframes plusup{0%{opacity:1;transform:translateY(5px)}70%{opacity:1}100%{opacity:0;transform:translateY(-9px)}}
+.oilc{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-family:var(--display);color:var(--brass);text-shadow:2px 2px 0 #0a1020}
+.oilc canvas{width:20px;height:20px;image-rendering:pixelated;flex:none}
+.oilc b{font-size:14px;font-weight:normal;font-variant-numeric:tabular-nums}
+.oilc small{font-size:7px;color:var(--text);opacity:.85;letter-spacing:.5px}
+.oilc.low{color:var(--bad)}
+.oilc.low b{animation:alarmflash 1s steps(1) infinite}
+.meter .lbl.hot{color:var(--bad)}
+.card.brief{max-width:420px;text-align:left;justify-items:stretch;gap:10px;position:relative}
+.card.brief .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card.brief h2{text-align:left;font-size:12px;margin:0;line-height:1.3}
+.card.brief .skip{flex:none;font-family:var(--display);font-size:8px;padding:8px 9px;background:var(--panel-2);border:2px solid var(--edge);color:var(--text)}
+.blist{display:grid;gap:7px}
+.bl{display:flex;gap:9px;align-items:flex-start;font-size:17px;line-height:1.15;color:var(--text)}
+.bl canvas.icon{width:30px;height:30px;background:rgba(10,16,32,.6);border:2px solid var(--edge);margin-top:1px}
+.bl b{color:var(--brass);font-weight:normal}
+.bl.bad b{color:var(--bad)}
+.card.brief .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card.brief .acts.one{grid-template-columns:1fr}
+.card.brief .cta{font-size:10px;padding:13px 6px}
+.card.knocked .lostrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.card.knocked .head{color:var(--bad);text-shadow:3px 3px 0 #2a0c08}
 #mface{width:100%;max-width:384px;height:auto;border:2px solid var(--edge);background:#07070b;touch-action:manipulation;cursor:pointer}
 #mface.shake{animation:shake .12s linear 7}
+#mface.quake{animation:shake .09s linear infinite alternate;opacity:.4}
 @keyframes shake{from{transform:translate(-3px,1px)}to{transform:translate(3px,-1px)}}
 #mNote .hz,.note .hz{color:#e26b5a}
-@media (prefers-reduced-motion:reduce){.cta.hit{animation:none}.cta:active{transform:none}.tabs button.pulse{animation:none;box-shadow:0 0 10px 3px rgba(240,192,80,.7)}}
+@media (prefers-reduced-motion:reduce){.mclock.ring{animation:none}.cta.hit{animation:none}.cta:active{transform:none}.tabs button.pulse{animation:none;box-shadow:0 0 10px 3px rgba(240,192,80,.7)}}
 </style>
 
 <canvas id="scene" width="195" height="375"></canvas>
@@ -504,17 +548,17 @@ html.land .toasts{right:360px}
   <header class="ihud">
     <div class="top">
       <div><div class="loc" id="mName" data-act="hud" role="button" aria-label="Show or hide the buttons under the title"></div><div class="sub" id="mSub"></div></div>
-      <div class="right"><div class="money" id="mMoney"></div><div class="sub" id="mSack"></div></div>
+      <div class="right"><div class="oilc" id="mOil" data-tip="oil"><canvas id="mOilIc" width="20" height="20"></canvas><b id="mOilN"></b><small id="mOilMax"></small></div><div class="sub" id="mSack"></div></div>
     </div>
-    <nav class="tabs"><button data-act="climb">Climb out</button><button data-act="open" data-k="minekit">Kit</button><button data-act="open" data-k="inv">Sack</button></nav>
+    <nav class="tabs"><button data-act="climb">Climb out</button><button data-act="open" data-k="minekit">Kit</button><button data-act="open" data-k="inv" id="mSackTab">Sack</button></nav>
   </header>
   <div class="spacer"></div>
-  <section id="mpanel">
+  <section id="mpanel"><div id="mpin">
     <div class="tide" id="mNote"></div>
-    <div class="meters"><div class="meter"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter"><span class="lbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
-    <div class="facewrap"><canvas id="mface" width="288" height="144"></canvas></div>
+    <div class="meters mine"><div class="meter"><span class="lbl">CLOCK</span><div class="mclock" id="mclock" data-tip="clock"><canvas id="mclockIc" width="20" height="20"></canvas><b id="mclockN">0:00</b><i id="mclockAdd"></i></div></div><div class="meter"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter"><span class="lbl" id="mroofLbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
+    <div class="facewrap"><canvas id="mface" width="288" height="144"></canvas><div id="mfaceMsg" hidden></div></div>
     <div class="box" id="mbox"></div>
-  </section>
+  </div></section>
 </div>
 <div class="toasts" id="toasts"></div>
 <div id="newbuild" hidden></div>
@@ -9490,6 +9534,15 @@ const T_MINE = {
   flawless: 0.03, giant: 0.04,   // the finds' variants: flawless ×3, a giant ×2.5
   maxLevel: 8,
   descendMs: 1100,               // going down a level: the gallery you leave slides up, the one below comes up under it, the miner on the ladder between
+  // The clock. On every second of it the mine may come down, at odds of base + grow × the seconds on the clock: 0.2% at the start, 1% a
+  // second at half a minute, 2% at seventy seconds. On average it comes down 70 s in (a tenth of descents are over by 22 s, a tenth
+  // last past two minutes). A level down puts `down` seconds on it. It rings (flashes and shakes) every `alarm` seconds for ringMs;
+  // warm: the seconds from which its face turns orange, then red. It stands still under a card or a sheet, on the ladder, and
+  // while the first lesson is being taught.
+  clock: { base: 0.002, grow: 0.000263, down: 3, alarm: 10, ringMs: 1400, warm: [45, 70] },
+  // The mine comes down on you: knocked out. Everything you carry is lost (goods: the ore sack, the game bag, the bucket) and a share
+  // of your money between money[0] and money[1]; you wake at the way in. outMs: rock and dust before the dark.
+  collapse: { money: [0.01, 0.08], goods: ['sack', 'pack', 'bucket'], outMs: 2400 },
 };
 const PICKS = [
   { id: 'maul',     name: 'Stone maul',      hard: 3,  price: 0,      tier: 0 },
@@ -11187,6 +11240,7 @@ function freshState() {
     weaponsOwned: ['sling'], cloak: 'none', cloaksOwned: ['none'], boots: 'bare', bootsOwned: ['bare'], pack_: 'satchel', packsOwned: ['satchel'], shot: {}, shotSel: 'stones', calls: {}, callSel: 'none', scattered: 0, // the hunting kit
     sack: [], pick: 'maul', picksOwned: ['maul'], lamp: 'candle', lampsOwned: ['candle'], sack_: 'oresack', sacksOwned: ['oresack'], charges: {}, chargeSel: 'none', aids: {}, aidSel: 'none', mindex: {}, mine: null, mpending: null, // mining: the ore sack, the kit in use and everything owned, the mineral record, a descent in progress, a find waiting on room
     seen: {}, // every bait, shot, call and rig ever owned: the pickers show a silhouette and ??? for the rest
+    told: {}, // what has been explained and asked not to be explained again (mine: how a mine works, said before a descent)
     bounties: {}, // per island: { at, list: [{ id, mult, done }] }, the shop's wanted posters
     bait: { shrimp: 0, squid: 0 },
     lines: [{ rig: 'hand', bait: 'scraps', phase: 'idle' }, null, null, null],
@@ -12108,6 +12162,7 @@ function renderSheet() {
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, busy);
     el.innerHTML = `<div class="head"><h2>Mining kit</h2><button class="x" data-act="close">✕</button></div>
       ${busy ? '<div class="note">Mid-pry. Finish or leave the stone before changing your kit.</div>' : MODE === 'mine' ? '<div class="note">A new lamp lights the next descent; an aid is picked up on the way down.</div>' : ''}
+      <button class="buy more" data-act="brief">How a mine works</button>
       <div class="box"><h3>CHARGE</h3>${seg(Object.entries(CHARGES).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.charges[k] || 0)]), chargeOf(), 'charge', k => k !== 'none' && !(S.charges[k] > 0))}<div class="note">Set a blast and the next strike opens a block of tiles around the one you hit. Powder a small block, dynamite a wide one. Spent per blast; the roof feels every tile.</div></div>
       <div class="box"><h3>AID</h3>${seg(Object.entries(AIDS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.aids[k] || 0)]), aidOf(), 'aid', k => k !== 'none' && !(S.aids[k] > 0))}<div class="note">Taken down with you, one per descent: a canary shows the gas, a dowsing twig makes every glint plain and far-reaching, pit props halve what each strike does to the roof.</div></div>
       <div class="box"><h3>PICKS</h3><div class="list">${gearRows(PICKS, S.picksOwned, S.pick, 'pick', x => `Pries stone to hardness ${x.hard} of 10${x.hard >= 10 ? ': everything' : ''}.`)}</div><div class="note">A stone harder than your pick shows itself and stays in the wall. The shops sell the next rung.</div></div>
@@ -12269,7 +12324,7 @@ function mapClick(e) {
 
 // ---------- cards & toasts ----------
 function showCard(html) { $('#card').className = 'card'; $('#card').innerHTML = html; $('#cardWrap').hidden = false; }
-function closeCard() { $('#cardWrap').hidden = true; }
+function closeCard() { $('#cardWrap').hidden = true; if (ISL && ISL.lying) ISL.lying = false; }
 const BEAST_LORE = {
   fab_creel: "An otter that has learned to open creels from the outside, and has done it for longer than any otter lives. The pot boats leave it one lobster a day on the slip, and on the days they forget, the pots come up empty.",
   fab_holywell: "A white hare that drinks at the well before the pilgrims come and leaves no prints in the dew. Cadoc has seen it every morning for thirty years and has never once reached the window in time to be sure.",
@@ -15964,6 +16019,9 @@ const ICON_MASKS = {
          '.........ab.........', '.........ab.........', '.........ab.........', '.........ab.........', '.........ab.........', '.........ab.........', '.........ab.........', '.........ab.........', '....................', '....................'],
   timber: ['....................', '..bbbbbbbbbbbbbbbb..', '..baaaaaaaaaaaaaab..', '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '....baab....baab....', '....baab....baab....', '....baab....baab....', '....bacb....bacb....', '....baab....baab....',
            '....baab....baab....', '....baab....baab....', '....bacb....bacb....', '....baab....baab....', '....baab....baab....', '....baab....baab....', '....bbbb....bbbb....', '....................', '....................', '....................'],
+  alarm: ['....................', '..bbb..........bbb..', '.bcccb........bcccb.', '.bccccb..ee..bccccb.', '..bcccb.bbbb.bcccb..', '...bbbbbaaaabbbbb...', '....bbaaaaaaaabb....', '...bbaaaaadaaaabb...', '...baaaaaadaaaaab...', '...baaaaaadaaaaab...',
+          '...baaaaaaddddaab...', '...baaaaaaaaaaaab...', '...bbaaaaaaaaaabb...', '....bbaaaaaaaabb....', '.....bbbbbbbbbb.....', '....bb........bb....', '...bb..........bb...', '....................', '....................', '....................'],
+  rockfall: ['....................', '......bb............', '.....bacb.....bb....', '.....baab....bacb...', '......bb.....baab...', '..............bb....', '..........bb........', '.........bacb.......', '...bb....baab.......', '..bacb....bb........', '..baab..............', '...bb.....bbbb......', '.........baacab.....', '....bbbbbaaaaaabb...', '...bacaabaaaaabaab..', '..baaaaaabaaabaacab.', '..baaaaaaabbbaaaaab.', '.bbbbbbbbbbbbbbbbbbb', '....................', '....................'],
   boat: ['....................', '.........bb.........', '.........bab........', '.........ba.b.......', '.........ba..b......', '.........baddb......', '.........badddb.....', '.........baddddb....', '.........baddddb....', '.........baddb......',
          '.........bab........', '.........bab........', '..bbbbbbbbabbbbbbbb.', '..baaaaaaaaaaaaaaab.', '...baaaaaaaaaaaaab..', '....bccccccccccccb..', '.....bbbbbbbbbbbb...', '....................', '....................', '....................'],
 };
@@ -15971,6 +16029,8 @@ const ICON_MASKS = {
 const ICON_PAL = {
   unknown: ['unknown', { a: '#5a6a8e', b: '#1a2234' }],
   'tool:tally': ['tally', { a: '#b8905a', b: '#4a3222', c: '#d8d0c0', d: '#d8b47a' }],
+  'tool:alarm': ['alarm', { a: '#f4ecd8', b: '#3a2a12', c: '#f0c050', d: '#2a2420', e: '#d7362a' }],
+  'tool:rockfall': ['rockfall', { a: '#8a7a68', b: '#2a2420', c: '#c8b8a0' }],
   'rig:hand': ['rod', { a: '#8a6a44', b: '#5a3a22', c: '#d8d0c0', d: '#e8e8e8', e: '#d7362a' }], 'rig:set': ['rigset', { a: '#8a6a44', b: '#4a3222', c: '#e0e0e0' }], 'rig:trophy': ['rigtrophy', { a: '#d7362a', b: '#5a1a12', c: '#e0e0e0', d: '#ffffff' }],
   'bait:scraps': ['scraps', { a: '#e8dcc8', b: '#8a7a60', c: '#f0a0a0' }],
   'bait:bread': ['paste', { a: '#e8d8a8', b: '#7a6238', d: '#fff4d0' }], 'bait:worm': ['worm', { a: '#d08878', b: '#6a3028', c: '#f0b0a0', d: '#f8d0c8' }], 'bait:limpet': ['limpet', { a: '#b8b0a0', b: '#4a4438', c: '#8a8272', d: '#e8e0d0' }],
@@ -17193,7 +17253,7 @@ function tutMineText() {
   if (MI.pry) return '<b>Hold PRY</b> to raise the pick. Let go with the mark inside the band: a soft stone wants a short hold, a hard one a long one. Miss it and the stone chips or shatters.';
   if (MI.tiles.some(tl => tl.s === 'exposed')) return '<b>Tap the opened stone</b> to pry it out. Anything harder than your maul stays in the wall until you own a better pick.';
   if (!MI.struck) return '<b>Tap a rock tile</b> to strike it. Every strike burns lamp oil. A glint at a tile\'s edge means something lies beside it; a green haze means gas.';
-  return '<b>Read the glints and strike again.</b> Deeper costs oil and so does the climb back; when the lamp runs low, climb out with what you have.';
+  return '<b>Read the glints and strike again.</b> Deeper costs oil and so does the climb back; when the lamp runs low, climb out with what you have. The clock waits for this first lesson: after it, it runs.';
 }
 function tutFinishHunt() { if (S.tut === 'hunt') { if (loc().mine) { tutSet('mine'); setTimeout(() => toast('One more thing worth knowing: the shaft, past the gate.'), 900); } else { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, sell, sail. The sea is yours.'), 900); } } }
 function tutFinishMine() { if (S.tut === 'mine') { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, dig, sell, sail. The sea is yours.'), 1200); } }
@@ -17203,6 +17263,7 @@ function enterFishing() { MODE = 'game'; $('#isle').hidden = true; $('#hunt').hi
 function startEntry(sp) {
   const l = loc(); let fn;
   if (sp.closed) { toast(sp.hint); return; } // shut for now: the hint says why and for how long
+  if (!sp.briefed && (sp.id === 'mine' || (sp.place && sp.place.kind === 'mine')) && mineBriefDue(sp.place ? sp.place.id : '')) { mineBrief(() => startEntry(Object.assign({}, sp, { briefed: 1 }))); return; } // how a mine works, before a new descent (skippable)
   if (sp.id === 'up' || sp.id === 'down' || sp.id === 'back') { // a ladder: up it hand over hand, or down it out of sight; then the level, or the island again
     const from = ISL.lv, to = sp.id === 'back' ? '' : sp.id, up = sp.id === 'up' || (sp.id === 'back' && from === 'down'), E = up ? { kind: 'climb', rise: sp.id === 'up' ? backSprite(l, W).rise : T_SIZE.climb } : { kind: 'down', sink: 34 };
     ISL.walk = 0; ISL.auto = { kind: 'ladder', en: E, x0: sp.x, x: sp.x, t0: now(), arr: 0, after: up ? Math.max(500, E.rise * 1000 / T.climbSpeed) : T.entryMs * 0.8, fn: () => enterLevel(to, from), done: false }; renderIsle(); return; }
@@ -17260,7 +17321,7 @@ function drawClosed(x, gy, yy) {
   px(x - 2, gy - 14, 5, 6, '#c8362a'); px(x - 2, gy - 14, 5, 1, '#f06a5a'); px(x - 1, gy - 8, 2, 2, '#a02a20'); // the rag
   for (let k = 0; k < 7; k++) { px(x - 3 + k, yy - 1 + k, 1, 2, '#e26b5a'); px(x + 3 - k, yy - 1 + k, 1, 2, '#e26b5a'); } // the cross
 }
-function isleFrame() { const k = Math.floor(ISL.anim) & 3; return ISL.walk || (ISL.auto && ISL.auto.moving) ? { spr: sprite(['walkA', 'stand', 'walkC', 'stand'][k]), bob: k & 1 ? -1 : 0 } : { spr: sprite('stand'), bob: 0 };
+function isleFrame() { const k = Math.floor(ISL.anim) & 3; if (ISL.lying) return { spr: sprite('lie'), bob: 0 }; return ISL.walk || (ISL.auto && ISL.auto.moving) ? { spr: sprite(['walkA', 'stand', 'walkC', 'stand'][k]), bob: k & 1 ? -1 : 0 } : { spr: sprite('stand'), bob: 0 };
 }
 // the walker on the strip or on a level, his feet on row baseY: walking, or on his way in by a gate, a ladder, a door
 function drawWalker(l, gy, t, baseY) {
@@ -27029,18 +27090,20 @@ function genFace(locId, level, P) {
 const tileAt = (c, r) => MI.tiles[r * T_MINE.cols + c];
 function startDescent(P) { // P: a hidden working (islePlaces): a deep one starts levels down, an upper quarry is shallow, safe and full
   const l = loc(), aid = aidOf(), lv0 = P ? P.start : 1; if (aid !== 'none') S.aids[aid]--; // an aid is spent on the descent
-  MI = { loc: l.id, level: lv0, oil: LAMP().oil, oilMax: LAMP().oil, roof: 0, tiles: genFace(l.id, lv0, P), finds: [], aid, blast: false, pry: null, swing: 0, sel: null, struck: 0 };
+  MI = { loc: l.id, level: lv0, oil: LAMP().oil, oilMax: LAMP().oil, roof: 0, tiles: genFace(l.id, lv0, P), finds: [], aid, blast: false, pry: null, swing: 0, sel: null, struck: 0, clock: 0, sec: 0 };
   if (P) { MI.place = P.id; MI.base = lv0; MI.max = P.max; MI.quarry = !!P.quarry; } else if (l.islet) MI.max = T_ISLET.mine; // an islet's diggings: a few levels and no more
   S.mine = MI; save();
 }
 function enterMine(pid) {
   const l = loc(); if (!l.mine) return; const P = pid ? placeOf(l, pid) : null, nm = P ? P.name : l.mine.name, same = !!(S.mine && S.mine.loc === l.id && (S.mine.place || '') === (P ? P.id : '')), mcl = same ? null : closedAt(l, 'mine', P ? P.id : undefined); if (mcl) { toast(`${cap1(nm || 'the mine')}: closed. ${closedSay(mcl)}`); if (MODE !== 'island') enterIsland(P ? 'p:' + P.id : 'mine'); return; }
   MODE = 'mine'; $('#isle').hidden = true; $('#game').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = false;
-  if (same) { MI = S.mine; MI.pry = null; MI.blast = false; MI.going = null; } else startDescent(P);
+  if (same) { MI = S.mine; MI.pry = null; MI.blast = false; MI.going = null; MI.ending = false; MI.clock = MI.clock || 0; MI.sec = Math.floor(MI.clock); } else startDescent(P);
+  mineClockT = 0; mineShown = ''; minePanelHold(true); $('#mface').classList.remove('shake', 'quake');
   $('#mName').textContent = cap1(nm); renderMine(); window.scrollTo(0, 0);
+  if (MI.out) mineOut(); // a descent that had come down already (knockedBack deals with it when a voyage is opened): out
 }
 function strike(i) {
-  if (!MI || MI.pry || MI.going) return; const tl = MI.tiles[i]; if (!tl) return;
+  if (!MI || MI.pry || MI.going || MI.out || MI.ending) return; const tl = MI.tiles[i]; if (!tl) return;
   if (tl.s === 'exposed') { startPry(i); return; }
   if (tl.s !== 'rock') { MI.sel = i; renderMine(); return; }
   const ch = MI.blast ? chargeOf() : 'none', rad = ch !== 'none' ? CHARGES[ch].radius : 0; MI.blast = false;
@@ -27080,8 +27143,88 @@ function startPry(i) {
 }
 function stepMine(dt) {
   if (!MI || MODE !== 'mine') return; const P = MI.pry;
-  if (P && P.hold) { P.p += dt * 1000 / T_MINE.pryRise; if (P.p >= 1) { P.p = 1; P.hold = false; pryRelease(); return; } const mk = $('#pmark'); if (mk) mk.style.left = (P.p * 100).toFixed(1) + '%'; }
+  if (P && P.hold) { P.p += dt * 1000 / T_MINE.pryRise; if (P.p >= 1) { P.p = 1; P.hold = false; pryRelease(); if (!MI) return; } else { const mk = $('#pmark'); if (mk) mk.style.left = (P.p * 100).toFixed(1) + '%'; } }
+  stepMineClock();
 }
+// The clock. It counts the seconds you have been down; on every one of them the mine may come down, likelier the longer you stay
+// (T_MINE.clock). It stands still while a card or a sheet is up, on the ladder between levels, while the roof or the lamp is ending
+// the descent anyway, and while the first lesson is being taught. It keeps its own time (the frame's dt is capped for slow frames).
+let mineClockT = 0, mineShown = '';
+const mineOdds = sec => clamp(T_MINE.clock.base + T_MINE.clock.grow * sec, 0, 1) * (MI && MI.safe ? MI.safe : 1); // the odds that the mine comes down on this second of the clock
+const mineClockHeld = () => !MI || !!MI.going || !!MI.out || !!MI.ending || !$('#cardWrap').hidden || !$('#sheetWrap').hidden || tutAt('mine') || BUILD.frozen;
+const fmtClock = sec => `${Math.floor(sec / 60)}:${pad(Math.floor(sec % 60))}`;
+let MINE_MEAN = 0; // how long a descent lasts on average before the mine comes down, worked out once from the odds (about 70 s)
+function mineMean() { if (MINE_MEAN) return MINE_MEAN; let alive = 1, mean = 0; for (let t = 1; t < 3600 && alive > 1e-9; t++) { const p = clamp(T_MINE.clock.base + T_MINE.clock.grow * t, 0, 1); mean += t * alive * p; alive *= 1 - p; } return MINE_MEAN = mean; }
+function stepMineClock() {
+  const n = performance.now(); if (mineClockHeld()) { mineClockT = 0; return; }
+  const d = mineClockT ? Math.min(0.5, (n - mineClockT) / 1000) : 0; mineClockT = n; if (!d) return;
+  MI.clock = (MI.clock || 0) + d; const C = T_MINE.clock, s = Math.floor(MI.clock);
+  while ((MI.sec || 0) < s) { MI.sec = (MI.sec || 0) + 1; if (MI.sec % C.alarm === 0) mineRing(); if (Math.random() < mineOdds(MI.sec)) { mineCollapse(); return; } }
+  mineClockShow();
+}
+function mineClockAdd(sec) { // seconds put on the clock at a stroke (a level down): no roll for them, but the odds are those of the later second from here on
+  if (!MI || !sec) return; const C = T_MINE.clock, a = Math.floor((MI.clock || 0) / C.alarm); MI.clock = Math.max(0, (MI.clock || 0) + sec); MI.sec = Math.floor(MI.clock);
+  const el = $('#mclockAdd'); if (el) { el.textContent = (sec > 0 ? '+' : '') + sec + 's'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+  if (Math.floor(MI.clock / C.alarm) > a) mineRing(); mineClockShow();
+}
+function mineRing() { const el = $('#mclock'); if (!el) return; el.classList.add('ring'); clearTimeout(mineRing.t); mineRing.t = setTimeout(() => el.classList.remove('ring'), T_MINE.clock.ringMs); } // like an alarm clock, for a moment
+function mineClockShow() {
+  const el = $('#mclock'); if (!el || !MI) return; const sec = MI.clock || 0, C = T_MINE.clock, key = Math.floor(sec) + '|' + (sec >= C.warm[1] ? 2 : sec >= C.warm[0] ? 1 : 0); if (key === mineShown) return; mineShown = key;
+  $('#mclockN').textContent = fmtClock(sec); el.classList.toggle('warm', sec >= C.warm[0] && sec < C.warm[1]); el.classList.toggle('hot', sec >= C.warm[1]);
+}
+// The mine comes down. Rock and dust for a moment (drawMineFall), then nothing: he is knocked out. Everything he carried is gone
+// (T_MINE.collapse.goods: once-evers go back to where they came from, to be had again) and a share of his money; he comes to at the way in.
+function mineCollapse() {
+  if (!MI || MI.out) return; const C = T_MINE.collapse, pl = minePlace();
+  const K = { level: MI.level, clock: MI.clock || 0, lost: {}, name: pl ? pl.name : (loc().mine && loc().mine.name) || 'the mine', back: pl ? 'p:' + pl.id : 'mine' };
+  for (const k of ['sack', 'pack', 'bucket']) { const on = C.goods.includes(k), list = on ? S[k] || [] : []; K.lost[k] = { n: list.length, v: list.reduce((a, f) => a + (f.value || 0), 0) }; if (on) { for (const f of list) onceFree(f.id); S[k] = []; } }
+  if (S.mpending) { onceFree(S.mpending.id); S.mpending = null; }
+  const share = rnd(C.money[0], C.money[1]); K.fee = Math.min(S.money, Math.round(S.money * share)); K.pct = share; S.money -= K.fee;
+  // what it takes is taken now, and saved: shutting the page while the rock falls changes nothing (knockedBack shows the card on the way back in)
+  MI.out = now(); MI.K = K; MI.pry = null; MI.blast = false; S.mine = MI; clearTimeout(saveT); saveNow();
+  $('#mface').classList.add('quake'); renderMine();
+  setTimeout(mineOut, C.outMs);
+}
+function mineOut() {
+  if (!MI || MODE !== 'mine' || !MI.out) return; const K = MI.K;
+  MI = null; S.mine = null; save(); closeSheet(); if (tutAt('mine')) tutFinishMine();
+  fadeTo(() => { $('#mface').classList.remove('quake'); enterIsland(K.back); if (ISL) ISL.lying = true; showKnocked(K); });
+}
+function knockedBack() { // a voyage opened on a mine that had come down: he is at the way in, on his back, and the card says what it cost
+  if (!S.mine || !S.mine.out) return; const K = S.mine.K; S.mine = null; saveNow(); if (!K || S.mine) return;
+  enterIsland(K.back || 'mine'); if (ISL) ISL.lying = true; showKnocked(K);
+}
+function showKnocked(K) {
+  const L = K.lost, any = L.sack.n + L.pack.n + L.bucket.n, tile = (n, k, unit) => `<div class="stat"><div class="n">${n}</div><div class="v">${L[k].n ? `${L[k].n} ${unit}${L[k].n > 1 && unit !== 'fish' ? 's' : ''}` : 'nothing'}</div>${L[k].n ? `<div class="n">${money(L[k].v)}</div>` : ''}</div>`;
+  $('#card').className = 'card catch knocked';
+  $('#card').innerHTML = `<div class="head">KNOCKED OUT</div>
+    <div class="note">${cap1(K.name)} came down on you at level ${K.level}, ${fmtClock(K.clock)} on the clock. Somebody dug you out and carried you up. You come to at the way in with a ringing head.</div>
+    <div class="sub" style="font-family:var(--display);font-size:8px;letter-spacing:.5px;color:var(--bad)">${any ? 'LOST UNDER THE ROCK' : 'YOU HAD NOTHING ON YOU TO LOSE'}</div>
+    ${any ? `<div class="lostrow">${tile('ORE', 'sack', 'find')}${tile('GAME', 'pack', 'head')}${tile('FISH', 'bucket', 'fish')}</div>` : ''}
+    <div class="note">${K.fee > 0 ? `And ${money(K.fee)} is gone from your purse: ${(K.pct * 100).toFixed(K.pct < 0.0995 ? 1 : 0).replace(/\.0$/, '')}% of what you had.` : 'Your purse was empty, so nothing went from it.'} Your gear is where it was.</div>
+    <div class="acts"><button class="cta" data-act="closecard">Get up</button></div>`;
+  $('#cardWrap').hidden = false;
+}
+// How a mine works, said before a descent begins: a card that can be skipped at a tap and told not to come again (S.told.mine); the
+// mining kit sheet reads it back. fn: what to do when it is put away (go down).
+let BRIEF_FN = null;
+const mineBriefDue = pid => !(S.told && S.told.mine) && !(S.mine && S.mine.loc === S.loc && (S.mine.place || '') === (pid || '')); // not before going back down a descent already begun
+function mineBrief(fn) {
+  BRIEF_FN = fn || null; const C = T_MINE.clock, K = T_MINE.collapse, pc = v => +(v * 100).toFixed(1), what = K.goods.map(k => ({ sack: 'ore', pack: 'game', bucket: 'fish' })[k]).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const row = (ic, html, bad) => `<div class="bl${bad ? ' bad' : ''}">${icon(ic)}<div>${html}</div></div>`;
+  $('#card').className = 'card brief';
+  $('#card').innerHTML = `<div class="bhead"><h2>HOW A MINE WORKS</h2>${fn ? '<button class="skip" data-act="briefgo">SKIP ▸</button>' : ''}</div>
+    <div class="blist">
+      ${row('pick:' + S.pick, '<b>Strike.</b> Tap a rock tile to break it open. A glint on a tile is the colour of what lies beside it; a green haze is gas, which flares the lamp; a damp sheen is water.')}
+      ${row('sack:' + S.sack_, '<b>Pry.</b> Tap an opened stone, hold PRY and let go inside the band. A stone harder than your pick stays in the wall. Break too much of one face and its roof gives: the ROOF bar says how near.')}
+      ${row('lamp:' + S.lamp, '<b>Oil is the budget.</b> Every strike, every pry, every ladder down and the climb back are paid in it. The counter is at the top right of the screen.')}
+      ${row('tool:alarm', `<b>The clock.</b> Any second the mine may come down, and the longer you stay the likelier: on average about ${Math.round(mineMean() / 5) * 5} seconds in. Every level down puts ${C.down} more seconds on the clock. It rings every ${C.alarm}.`)}
+      ${row('tool:rockfall', `<b>If it comes down</b> you are knocked out. Everything you carry is lost (${what}) and ${pc(K.money[0])} to ${pc(K.money[1])}% of your money. Sell before you go down, and climb out while you can.`, true)}
+    </div>
+    ${fn ? `<div class="acts"><button class="cta" data-act="briefgo">Go down</button><button class="cta alt" data-act="briefnever">Do not show again</button></div>` : `<div class="acts one"><button class="cta" data-act="closecard">Close</button></div>`}`;
+  $('#cardWrap').hidden = false; drawIcons($('#card'));
+}
+function briefDone(never) { const fn = BRIEF_FN; BRIEF_FN = null; if (never) { S.told = S.told || {}; S.told.mine = 1; save(); } closeCard(); if (fn) fn(); }
 function pryRelease() {
   const P = MI.pry; if (!P) return; const tl = MI.tiles[P.i], m = MM[tl.m], band = pryBand(m), d = P.p < band.lo ? band.lo - P.p : P.p > band.hi ? P.p - band.hi : 0;
   MI.pry = null; MI.oil -= T_MINE.strikeOil; MI.swing = now();
@@ -27133,9 +27276,9 @@ function dropFind(j) { if (!S.sack[j]) return; const f = S.sack.splice(j, 1)[0];
   save(); renderSheet(); toast(`Dropped ${theOre(MM[f.id])}.`); if (MODE === 'mine') renderMine(); }
 const descendCost = () => T_MINE.descend[0] + T_MINE.descend[1] * MI.level, climbCost = () => Math.max(0, MI.level - (MI.base || 1)) * T_MINE.climb; // the level you came in at is free to leave
 function descend() {
-  if (!MI || MI.pry || MI.going) return; if (MI.level >= (MI.max || T_MINE.maxLevel)) { toast(MI.quarry ? 'The cut goes no deeper.' : 'The shaft goes no deeper.'); return; }
+  if (!MI || MI.pry || MI.going || MI.out || MI.ending) return; if (MI.level >= (MI.max || T_MINE.maxLevel)) { toast(MI.quarry ? 'The cut goes no deeper.' : 'The shaft goes no deeper.'); return; }
   const cost = descendCost(); if (MI.oil < cost) { toast(`Not enough light to go down. The ladder takes ${cost}.`); return; }
-  const from = MI.level; MI.oil -= cost; MI.level++; MI.roof = 0; MI.tiles = genFace(MI.loc, MI.level, minePlace()); MI.sel = null; MI.going = { from, t0: now() }; S.mine = MI; save(); renderMine(); // the new face is cut already: the ladder is only how you get to it
+  const from = MI.level; MI.oil -= cost; MI.level++; MI.roof = 0; MI.tiles = genFace(MI.loc, MI.level, minePlace()); MI.sel = null; MI.going = { from, t0: now() }; mineClockAdd(T_MINE.clock.down); S.mine = MI; save(); renderMine(); // the new face is cut already: the ladder is only how you get to it
   setTimeout(() => { if (!MI || !MI.going) return; MI.going = null; S.mine = MI; save(); toast(`Level ${MI.level}.` + (MI.level === 4 ? ' The deep begins here.' : '')); renderMine(); }, T_MINE.descendMs);
 }
 const sackDrop = () => { const d = SACK().drop; return d == null ? 1 : d; };
@@ -27149,17 +27292,39 @@ function climbOut(why) {
   const msg = (why ? why + ' ' : '') + (dark ? (dropped ? `The lamp died on the ladder. You dropped ${theOre(MM[dropped.id])} in the dark.${isOnceOre(dropped.id) ? ' It is still down there.' : ''}` : had && lvl > 1 ? `The lamp died on the ladder. Your ${gearShort(SACK()).toLowerCase()} held: nothing was lost.` : lvl > 1 ? 'The lamp died on the ladder. You felt your way up.' : out) : lvl > 1 ? `Up ${lvl - 1} level${lvl > 2 ? 's' : ''} and out. ${out}` : out);
   fadeTo(() => { enterIsland(back); setTimeout(() => toast(msg), 300); });
 }
-function caveIn() { toast('The roof comes down!'); MI.pry = null; renderMine(); $('#mface').classList.add('shake'); setTimeout(() => { $('#mface').classList.remove('shake'); climbOut('You got out ahead of it.'); }, 900); }
-function lampOut() { toast('The lamp is out.'); MI.pry = null; renderMine(); setTimeout(() => climbOut(''), 700); }
-function renderMine() {
-  if (MODE !== 'mine' || !MI) return; const l = loc(), mn = l.mine, pick = PICK(), lamp = LAMP();
-  $('#mMoney').textContent = money(S.money); $('#mSack').textContent = `Sack ${S.sack.length}/${sackCap()}`; $('#mSub').textContent = `${islandLabel(l)} · ${locTitle(l)} · level ${MI.level}`;
+function caveIn() { toast('The roof over the face gives way!'); MI.pry = null; MI.ending = true; renderMine(); $('#mface').classList.add('shake'); setTimeout(() => { $('#mface').classList.remove('shake'); climbOut('You got out ahead of it.'); }, 900); } // the face's own roof, tired by the tiles broken under it (the ROOF bar): the descent is over, and he is out with what he has
+function lampOut() { toast('The lamp is out.'); MI.pry = null; MI.ending = true; renderMine(); setTimeout(() => climbOut(''), 700); }
+// The panel never gets shorter during a descent. (Every change of its height changed the page's: on a phone the mine's page is
+// taller than the screen, so a shorter panel pulled the scroll back and the whole box dropped down the screen, at every ladder most
+// of all.) It keeps the tallest it has been: minePanelHold after every render; reset on the way in and when the window changes.
+let minePanelH = 0;
+function minePanelHold(reset) {
+  const mp = $('#mpanel'), inn = $('#mpin'), land = document.documentElement.classList.contains('land'); if (!mp || !inn) return;
+  if (reset || land) { minePanelH = 0; mp.style.minHeight = ''; if (land) return; } // sideways the panel is a column of its own: nothing to hold
+  const cs = getComputedStyle(mp), h = Math.ceil(inn.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth));
+  if (h > minePanelH) { minePanelH = h; mp.style.minHeight = h + 'px'; }
+}
+function renderMine() { if (MODE !== 'mine' || !MI) return; renderMineIn(); minePanelHold(); }
+function renderMineIn() {
+  const l = loc(), mn = l.mine, pick = PICK(), lamp = LAMP();
+  { const tab = $('#mSackTab'), txt = `Sack ${S.sack.length}/${sackCap()}`; tab.textContent = txt; tab.classList.toggle('tight', txt.length > 10); }
+  $('#mSack').textContent = money(S.money); $('#mSub').textContent = `${islandLabel(l)} · ${locTitle(l)} · level ${MI.level}`;
   $('#mlamp').style.width = (clamp(MI.oil / MI.oilMax, 0, 1) * 100).toFixed(0) + '%'; $('#mroof').style.width = (clamp(MI.roof, 0, 1) * 100).toFixed(0) + '%';
-  $('#mlamp').classList.toggle('low', MI.oil / MI.oilMax < 0.25); $('#mroof').classList.toggle('hot', MI.roof > 0.7);
+  const low = MI.oil / MI.oilMax < 0.25, groan = MI.roof > 0.7;
+  $('#mlamp').classList.toggle('low', low); $('#mroof').classList.toggle('hot', groan); $('#mroofLbl').textContent = groan ? 'ROOF · GROANING' : 'ROOF'; $('#mroofLbl').classList.toggle('hot', groan);
+  { // the oil's own counter, top right; and the clock's face
+    $('#mOilN').textContent = Math.max(0, Math.ceil(MI.oil)); $('#mOilMax').textContent = `/${MI.oilMax} OIL`; $('#mOil').classList.toggle('low', low);
+    const draw = (id, key) => { const c = $(id); if (c.dataset.k === key) return; c.dataset.k = key; const x = c.getContext('2d'); x.clearRect(0, 0, 20, 20); x.drawImage(iconC(key, 1), 0, 0); };
+    draw('#mOilIc', 'lamp:' + S.lamp); draw('#mclockIc', 'tool:alarm'); mineShown = ''; mineClockShow(); }
   const tt = tutHere() ? tutMineText() : ''; $('#mNote').classList.toggle('tut', !!tt);
-  const box = $('#mbox'), P = MI.pry;
-  $('#mface').classList.toggle('going', !!MI.going);
-  if (MI.going) { $('#mNote').innerHTML = `<b>Down the ladder</b> · level ${MI.going.from} to level ${MI.level}`; box.innerHTML = `<div class="note">Hand under hand, the lamp swinging. ${MI.level >= 4 ? 'The air is closer down here.' : 'The rock is colder with every rung.'}</div>`; return; }
+  const box = $('#mbox'), P = MI.pry, going = !!MI.going, out = !!MI.out, busy = going || out, msg = $('#mfaceMsg');
+  $('#mface').classList.toggle('going', going);
+  // On the ladder (and while the mine is coming down) nothing in the panel changes its size: the face dims, a line is written over it,
+  // and the buttons wait. (The panel used to be rebuilt as one short line for the ladder, and the whole box dropped down the screen.)
+  msg.hidden = !busy; msg.classList.toggle('bad', out);
+  if (out) msg.innerHTML = `THE MINE IS COMING DOWN<small>Rock, dust, and then nothing.</small>`;
+  else if (going) msg.innerHTML = `DOWN THE LADDER<small>Level ${MI.going.from} to level ${MI.level} · ${MI.level >= 4 ? 'the air is closer down here' : 'the rock is colder with every rung'}</small>`;
+  if (out) { box.querySelectorAll('button').forEach(b => { b.disabled = true; }); return; }
   if (P) {
     const m = MM[MI.tiles[P.i].m], band = pryBand(m);
     $('#mNote').innerHTML = tt || `<b>${m.name}</b> · ${HARD_NAME[m.hard]} (${m.hard}) · your ${pick.name.toLowerCase()} is ${pick.hard}`;
@@ -27170,11 +27335,11 @@ function renderMine() {
   }
   const sel = MI.sel != null ? MI.tiles[MI.sel] : null, selM = sel && sel.m ? MM[sel.m] : null, tooHard = selM && sel.s === 'exposed' && selM.hard > pick.hard;
   $('#mNote').innerHTML = tt || (tooHard ? `<b>${selM.name}</b> · <span class="hz">too hard for your ${pick.name.toLowerCase()}</span> (${selM.hard} against ${pick.hard}). The shops sell the next pick.` : `<b>${pick.name}</b> · ${lamp.name.toLowerCase()} ${Math.max(0, Math.ceil(MI.oil))}/${MI.oilMax} oil · ${MINE_KIND[mn.kind].name}`);
-  const ch = chargeOf(), aid = MI.aid;
+  const ch = chargeOf(), aid = MI.aid, bottom = MI.level >= (MI.max || T_MINE.maxLevel);
   box.innerHTML = `<div class="rigrow"><div class="rigsum"><div class="l1">${pick.name} · ${lamp.name}${ch !== 'none' ? ` · ${CHARGES[ch].short} ×${S.charges[ch]}` : ''}${aid !== 'none' ? ` · ${AIDS[aid].short}` : ''}</div><div class="l2">Pries stone to ${pick.hard} · down ${descendCost()} oil, up ${climbCost()} · sack ${S.sack.length}/${sackCap()}</div></div><button class="rigbtn" data-act="open" data-k="minekit">Change kit</button></div>
-    <div class="note">${MI.roof > 0.7 ? '<span class="hz">The roof is groaning.</span> ' : ''}${MI.struck ? 'Tap an opened stone to pry it out. Deeper is richer and dearer.' : 'Tap rock to strike it. A glint at a tile\'s edge means something lies beside it.'}</div>
-    ${ch !== 'none' ? `<button class="cta ${MI.blast ? 'hit' : 'alt'}" data-act="blast">${MI.blast ? 'Blast armed: tap the rock' : `Set a blast · ${CHARGES[ch].short} ×${S.charges[ch]}`}</button>` : ''}
-    <div class="acts2"><button class="cta alt" data-act="climb">Climb out${climbCost() ? ' · ' + climbCost() + ' oil' : ''}</button><button class="cta go" data-act="deeper" ${MI.level >= (MI.max || T_MINE.maxLevel) ? 'disabled' : ''}>Deeper · ${descendCost()} oil</button></div>`;
+    <div class="note">${MI.struck ? 'Tap an opened stone to pry it out. Deeper is richer and dearer.' : 'Tap rock to strike it. A glint at a tile\'s edge means something lies beside it.'}</div>
+    ${ch !== 'none' ? `<button class="cta ${MI.blast ? 'hit' : 'alt'}" data-act="blast" ${going ? 'disabled' : ''}>${MI.blast ? 'Blast armed: tap the rock' : `Set a blast · ${CHARGES[ch].short} ×${S.charges[ch]}`}</button>` : ''}
+    <div class="acts2"><button class="cta alt" data-act="climb" ${going ? 'disabled' : ''}>Climb out<small>${climbCost() ? climbCost() + ' oil' : 'free from here'}</small></button><button class="cta go" data-act="deeper" ${going || bottom ? 'disabled' : ''}>${bottom ? 'No deeper' : 'Deeper'}<small>${bottom ? 'the bottom' : `${descendCost()} oil · +${T_MINE.clock.down}s`}</small></button></div>`; /* both buttons keep one shape whatever they cost: a price that wrapped onto a second line made the panel taller */
   drawMineFace(now());
 }
 const FT = 48; // a face tile on its canvas: 24 logical pixels at 2x
@@ -27246,9 +27411,20 @@ function drawMineGoing(l, t, G, top, gy, lx, ly) {
   const glow = clamp(MI.oil / MI.oilMax, 0.15, 1); for (let k = 4; k >= 1; k--) { g.fillStyle = `rgba(255,200,110,${(0.05 * glow).toFixed(3)})`; const rr = 13 * k; for (let y = -rr; y <= rr; y += 2) { const hw = Math.sqrt(rr * rr - y * y) | 0; g.fillRect(sx + 20 - hw, gy - 22 + y, hw * 2, 2); } }
   g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 0, W, 1);
 }
+// The mine coming down: the gallery shakes (drawMine), rock and dust fall through it, and the dark closes in over T_MINE.collapse.outMs.
+function drawMineFall(t, top, gy) {
+  const p = clamp((now() - MI.out) / T_MINE.collapse.outMs, 0, 1), span = gy - top + 70;
+  for (let k = 0; k < 54; k++) { const x = (hash(k, 7, 131) * W) | 0, sp = 0.5 + hash(k, 8, 132), y = top - 40 + (((t * sp * 0.42 + k * 71) % span) | 0), z = 1 + ((hash(k, 9, 133) * 4) | 0); g.fillStyle = k % 3 ? '#4a4036' : '#2a2420'; g.fillRect(x, y, z + 1, z); g.fillStyle = '#6a5c4c'; g.fillRect(x, y, z, 1); }
+  g.fillStyle = `rgba(150,130,105,${(0.4 * Math.min(1, p * 3)).toFixed(2)})`; g.fillRect(0, top - 44, W, span + 10); // dust
+  g.fillStyle = `rgba(0,0,0,${(p * p * 0.97).toFixed(2)})`; g.fillRect(0, 0, W, H); // and then nothing
+}
 function drawMine(t) {
   const l = loc(), top = SURF - 56, gy = SURF + 8, lx = galLampX(), ly = top + 22, lv = MI ? MI.level : 1;
+  if (MI && MI.out) { g.save(); g.translate((Math.sin(t / 23) * 3) | 0, (Math.cos(t / 17) * 2) | 0); drawMineBody(l, t, top, gy, lx, ly, lv); g.restore(); drawMineFall(t, top, gy); return; }
   if (MI && MI.going) { drawMineGoing(l, t, MI.going, top, gy, lx, ly); return; }
+  drawMineBody(l, t, top, gy, lx, ly, lv);
+}
+function drawMineBody(l, t, top, gy, lx, ly, lv) {
   g.drawImage(layer('mine', W, H, `${l.id}|${SURF}|${lv}|${(MI && MI.place) || ''}`, () => drawMineArt(l, lv, t, minePlace())), 0, 0); // the gallery at this level, painted for this island (mineSprite); a layer, so what moves in it is redrawn a few times a second
   g.drawImage(cartSprite(l)[0][0], 4, gy - T_PIT.cartTop); // the tub on the rail, and in it what has been found so far
   for (let k = 0; k < Math.min(12, S.sack.length); k++) { const mp = mineralPal(MM[S.sack[k].id]), bx = 8 + (k % 4) * 5 + (((k / 4) | 0) & 1) * 2, by = gy - T_PIT.cartTop + 6 - ((k / 4) | 0) * 3; g.fillStyle = mp.b; g.fillRect(bx, by, 4, 3); g.fillStyle = mp.h; g.fillRect(bx + 1, by, 2, 1); }
@@ -27469,8 +27645,8 @@ function endCut() {
 function startStorm() { fadeTo(() => { $('#game').hidden = true; $('#isle').hidden = true; startCut(); }); }
 function enterGame() {
   if (S.prologue && S.proCaught >= 2) { startCut(); return; } // closed the game mid-storm: pick the storm back up
-  if (loc().noFish) { $('#title').hidden = true; $('#cut').hidden = true; ISL = null; enterIsland('shop'); if (S.pending) showCatch(); return; } // the spaceport has no shore to land on
-  MODE = 'game'; $('#title').hidden = true; $('#cut').hidden = true; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; ISL = null; reseedFish(); render(); window.scrollTo(0, 0); if (S.pending) showCatch();
+  if (loc().noFish) { $('#title').hidden = true; $('#cut').hidden = true; ISL = null; enterIsland('shop'); if (S.pending) showCatch(); knockedBack(); return; } // the spaceport has no shore to land on
+  MODE = 'game'; $('#title').hidden = true; $('#cut').hidden = true; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; ISL = null; reseedFish(); render(); window.scrollTo(0, 0); if (S.pending) showCatch(); knockedBack();
 }
 function showTitle() { MODE = 'title'; $('#game').hidden = true; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#cut').hidden = true; $('#title').hidden = false; $('#bCont').hidden = !S.started; $('#bCont').textContent = S.code ? 'Continue · ' + fmtCode(S.code) : 'Continue'; $('#confirm').textContent = ''; codeBox(null); }
 // ---- the code box: 'new' picks a code for a fresh voyage, 'enter' opens a code from anywhere, 'claim' gives a save from before codes its code ----
@@ -27926,7 +28102,7 @@ document.addEventListener('click', e => {
   else if (a === 'walk') { if (!S.prologue) { if (tutAt('exit')) tutSet('village'); const back = spot().hidden ? 'p:' + S.spot : 'fish'; fadeTo(() => enterIsland(back)); } } // from a hidden water you step back onto its own level
   else if (a === 'enter') { const sp = nearSpot(); if (!sp || (ISL && ISL.auto)) return; if (sp.id === 'fish') openSheet('spots'); else startEntry(sp); }
   else if (a === 'leavehunt') { closeSheet(); const back = GRD ? 'p:' + GRD.id : 'hunt'; fadeTo(() => enterIsland(back)); }
-  else if (a === 'climb') { if (MI && MI.going) return; closeSheet(); climbOut(''); }
+  else if (a === 'climb') { if (MI && (MI.going || MI.out || MI.ending)) return; closeSheet(); climbOut(''); }
   else if (a === 'deeper') descend();
   else if (a === 'blast') { if (MI && chargeOf() !== 'none') { MI.blast = !MI.blast; renderMine(); } }
   else if (a === 'prycancel') { if (MI) { MI.pry = null; renderMine(); } }
@@ -27937,6 +28113,9 @@ document.addEventListener('click', e => {
   else if (a === 'stalk') startStalk();
   else if (a === 'creep') creep();
   else if (a === 'closecard') closeCard();
+  else if (a === 'briefgo') briefDone(false);
+  else if (a === 'briefnever') briefDone(true);
+  else if (a === 'brief') { closeSheet(); mineBrief(null); }
   else if (a === 'release') releaseFish(i);
   else if (a === 'cast') castLine(i);
   else if (a === 'pull') pullLine(i);
@@ -27968,7 +28147,7 @@ document.addEventListener('click', e => {
   else if (a === 'totitle') { closeSheet(); fadeTo(showTitle); }
 });
 $('#cut').addEventListener('click', e => { if (e.target.closest('[data-act]')) return; cutAdvance(); });
-$('#cardWrap').addEventListener('click', e => { if (e.target.closest('[data-act]')) return; if (S.pending) resolveCatch(S.bucket.length < bucketCap() ? 'keep' : 'release'); else { if (S.mpending) { S.mpending = null; save(); toast('Left in the rock.'); } closeCard(); } });
+$('#cardWrap').addEventListener('click', e => { if (e.target.closest('[data-act]')) return; if (BRIEF_FN) { if (e.target.id === 'cardWrap') briefDone(false); return; } if ($('#card').classList.contains('brief')) { if (e.target.id === 'cardWrap') closeCard(); return; } if (S.pending) resolveCatch(S.bucket.length < bucketCap() ? 'keep' : 'release'); else { if (S.mpending) { S.mpending = null; save(); toast('Left in the rock.'); } closeCard(); } });
 // walking: hold the arrows (or the keyboard arrows); the draw: hold the button, let go to loose
 // Walking: hold ◀ or ▶, or hold the left or right half of the scene itself. Pointer events with capture, and raw touch events
 // as a fallback, so a finger that drifts or a browser that cancels pointers mid-hold still walks.
@@ -28017,6 +28196,7 @@ window.addEventListener('keyup', e => { if (e.code === 'Space' && F) F.hold = fa
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveNow(); cloudFlush(true); } else if (Date.now() - BUILD.asked > T_BUILD.frontMs) buildCheck(true); });
 window.addEventListener('pagehide', () => { saveNow(); cloudFlush(true); });
 window.addEventListener('resize', layout);
+window.addEventListener('resize', () => { if (MODE === 'mine' && MI) { minePanelHold(true); minePanelHold(); } }); // a turned phone or a resized window: the mine's panel finds its height again
 
 // ---------- boot ----------
 // Lines that resolved while the game was closed: a rod bite is gone, a passive hook waits. Returns how many hooked.
