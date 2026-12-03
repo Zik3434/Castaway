@@ -268,6 +268,9 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .fightbox canvas{width:176px;height:auto;border:2px solid var(--edge)}
 .fightbox .fname{font-family:var(--display);font-size:9px;color:var(--brass);text-align:center;max-width:176px;line-height:1.6}
 .fightbox .note{font-size:14px;max-width:176px;line-height:1.1}
+#tip{position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#0e1730;border:2px solid var(--brass);box-shadow:0 4px 0 rgba(0,0,0,.5);padding:7px 9px 8px;font-size:17px;line-height:1.15;color:var(--text);pointer-events:none;text-align:left}
+#tip b{display:block;font-family:var(--display);font-size:8px;line-height:1.4;letter-spacing:.5px;color:var(--brass);margin-bottom:4px;font-weight:normal;text-transform:uppercase}
+@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.legend small .kind,[data-tip]{cursor:help}}
 .toasts{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:30;padding:0 16px}
 .toast{background:var(--panel-2);border:2px solid var(--brass);padding:7px 12px;font-size:19px;max-width:420px;text-align:center}
 #newbuild{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:29;display:flex;gap:8px;align-items:center;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);background:var(--panel-solid);border:2px solid var(--good);padding:6px 8px 6px 12px;font-size:19px;line-height:1.1;box-shadow:0 4px 16px rgba(0,0,0,.6)}
@@ -555,12 +558,13 @@ html.land .toasts{right:360px}
   <div class="spacer"></div>
   <section id="mpanel"><div id="mpin">
     <div class="tide" id="mNote"></div>
-    <div class="meters mine"><div class="meter"><span class="lbl">CLOCK</span><div class="mclock" id="mclock" data-tip="clock"><canvas id="mclockIc" width="20" height="20"></canvas><b id="mclockN">0:00</b><i id="mclockAdd"></i></div></div><div class="meter"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter"><span class="lbl" id="mroofLbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
+    <div class="meters mine"><div class="meter"><span class="lbl">CLOCK</span><div class="mclock" id="mclock" data-tip="clock"><canvas id="mclockIc" width="20" height="20"></canvas><b id="mclockN">0:00</b><i id="mclockAdd"></i></div></div><div class="meter" data-tip="lampbar"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter" data-tip="roofbar"><span class="lbl" id="mroofLbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
     <div class="facewrap"><canvas id="mface" width="288" height="144"></canvas><div id="mfaceMsg" hidden></div></div>
     <div class="box" id="mbox"></div>
   </div></section>
 </div>
 <div class="toasts" id="toasts"></div>
+<div id="tip" role="tooltip" hidden></div>
 <div id="newbuild" hidden></div>
 <div class="overlay" id="sheetWrap" style="z-index:21" hidden><div class="sheet" id="sheet"></div></div>
 <div class="overlay center" id="cardWrap" hidden><div class="card" id="card"></div></div>
@@ -9354,12 +9358,13 @@ const gameValue = (c, kg, jit) => Math.round(Math.max(T_VALUE.floor, worthOf('ga
 // back) × 2 if it has its head up. Alertness also climbs on its own; at 1 it bolts. A closer shot is worth more (×(1 + nearWorth × steps)).
 const T_HUNT = { wait: [2500, 6000], breath: 3200, alertMs: [11000, 5000], creepCost: [0.13, 0.22], wind: { face: 0.6, cross: 1, back: 1.7 }, lookEvery: [2500, 5000], lookFor: 900, nearBand: 0.45, nearWorth: 0.1, maxSteps: 3, bandBase: 1.3, swing: [1.8, 1.0], holdSlow: 0.45,
   sizeBand: [0.65, 0.7], sizeSlow: [0.8, 0.5], valueQuick: [1.15, 0.45], flockOdds: 0.05, flockN: [3, 6], flockBand: 1.4, flockMaxKg: 60, flockAlert: 0.15,
-  flightMs: 380, recoverMs: 600000, pressDrop: 0.55, waitPress: 0.3, waitPressMax: 2.5, thin: [0.5, 2.5, 5.5], scarce: 0.5, thinShow: 2 }; // thin: the pressure at which a ground has had something taken lately, is thinning, and is hunted out (one, three and six animals taken: half a point under, since a point starts fading the moment it is made); scarce: the pressure on one animal from which the tally names it; thinShow: how many it names
+  flightMs: 380, recoverMs: 900000, pressDrop: 0.74, waitPress: 0.15, waitPressMax: 2.5, thin: [2.5, 6.5, 11.5], scarce: 1.5, thinShow: 2 }; // thin: the pressure at which a ground has had something taken lately, is thinning, and is hunted out (three, seven and twelve animals taken at a stroke: half a point under, since a point starts fading the moment it is made; hunting steadily it is about three, eight and fifteen to twenty, since the first points fade while the last are made). They were 0.5, 2.5 and 5.5 (one, three and six) with a drop of 0.55 and a wait of 0.3 a point: the first line came with the first animal. scarce: the pressure on one animal from which the tally names it; thinShow: how many it names
 // The tracker's tally: a tool, bought once, that puts a bar on the hunting ground showing how thin the game is. tier: the island tier whose shops sell it.
 const TALLY = { name: "Tracker's tally", price: 450, tier: 1, everyMs: 4000 };
 // flightMs: the shot's flight from the hunter to the animal before it tells. Overhunting: every animal taken puts one point of
-// pressure on its species on that island that fades over recoverMs (ten minutes real time, so six takes fade in an hour); a species'
-// weight is × pressDrop per point, and the ground's whole pressure stretches the wait by waitPress per point up to waitPressMax.
+// pressure on its species on that island that fades over recoverMs (a quarter of an hour of real time a point; every species fades
+// at once, so a hunted-out ground is fresh again in about twenty-five minutes); a species' weight is × pressDrop per point, and the
+// ground's whole pressure stretches the wait by waitPress per point up to waitPressMax (×2.7 where the ground is hunted out).
 // sizeBand: the band is × (0.65 + 0.7 × size), size 0 for a 10 g animal and 1 for a tonne (log scale), so a big animal is a big target.
 // sizeSlow: the swing's period × (0.8 + 0.5 × size): big animals are slow. valueQuick: × (1.15 − 0.45 × value), value 0 at $20 and 1 at
 // $5,000: the dear ones are quick. Flocks: one stalk in twenty (flockOdds) on game up to flockMaxKg is a flock of flockN; the band is
@@ -26870,7 +26875,7 @@ function thinText(G) {
 function thinBar(locId) {
   if (!S.tally) return pressWord(locId) ? `<div class="note tallyhint">A tracker's tally would show how thin. The shops sell one.</div>` : '';
   const G = groundThin(locId), tick = v => `<i class="tick" style="left:${((1 - v / G.full) * 100).toFixed(1)}%"></i>`;
-  return `<div class="meter game l${G.lvl}" id="hgameBox"><div class="gamehd"><span class="lbl">GAME ON THE GROUND</span><b id="hgameWord">${THIN_WORD[G.lvl]}</b></div><div class="hbar"><div class="hband fill game" id="hgame" style="width:${(G.left * 100).toFixed(1)}%"></div>${T_HUNT.thin.map(tick).join('')}</div><div class="gamesay" id="hgameTxt">${thinText(G)}</div></div>`;
+  return `<div class="meter game l${G.lvl}" id="hgameBox" data-tip="gamebar"><div class="gamehd"><span class="lbl">GAME ON THE GROUND</span><b id="hgameWord">${THIN_WORD[G.lvl]}</b></div><div class="hbar"><div class="hband fill game" id="hgame" style="width:${(G.left * 100).toFixed(1)}%"></div>${T_HUNT.thin.map(tick).join('')}</div><div class="gamesay" id="hgameTxt">${thinText(G)}</div></div>`;
 }
 // it comes back while you watch: a point every ten minutes
 function thinBarUpdate() {
@@ -28082,6 +28087,109 @@ function endFight(win) {
 }
 
 // ---------- input ----------
+// ---------- what a tag means ----------
+// Hover a tag, or tap it on a phone, and a small box says what it means: every pill on a card, every rarity and variant badge, the
+// shop's verdicts, the chart's row tags, the Spots sheet's, the gauges of the mine and the hunt. One box (#tip). A thing says its
+// own meaning with data-tip (a key of TIPS, or the words themselves); anything else is read by what is written on it (TIP_RULES,
+// tried in order against its text in capitals). The numbers in the words come from the tables, never from here.
+const T_TIP = { touchMs: 6000, gap: 8 }; // how long a tapped tag's box stays up; how far the box stands off its tag
+const tipX = v => '×' + (+(+v).toFixed(2));
+const RAR_SAY = {
+  common: () => `The everyday catch of its place. Rarity is most of a price, and a common thing is worth the least of its island's tier.`,
+  uncommon: () => `Scarcer in its place, or it wants better bait. Worth about ${T_VALUE.mid.uncommon} times a common thing of the same tier.`,
+  rare: () => `Seldom seen: scarce, shy of plain bait, or both. Worth about ${T_VALUE.mid.rare} times a common thing of the same tier.`,
+  epic: () => `The rarest thing that can be had more than once. Worth about ${T_VALUE.mid.epic} times a common thing of the same tier.`,
+  legendary: () => `The island's one legendary fish. There is only one of it: lost or let go, it is still out there; sold, it is gone for good.`,
+  fabled: () => `The one fabled creature of its ground, taken once ever. Left behind it can be had again; sold, it is gone for good.`,
+  relic: () => `The one relic in its mine, found once ever. Dropped or left in the wall it is still down there; sold, it is gone for good.`,
+};
+const TIPS = {
+  clock: () => `The clock. On any second down here the mine may come down on you, likelier the longer you stay: about ${Math.round(mineMean() / 5) * 5} seconds in, on average. A level down puts ${T_MINE.clock.down} more seconds on it. It rings every ${T_MINE.clock.alarm}.`,
+  oil: () => `Lamp oil. Every strike, every pry, every ladder down and the climb back are paid in it. When it is gone the descent is over.`,
+  lampbar: () => `The lamp: how much of its oil is left. It turns red under a quarter.`,
+  roofbar: () => `The roof over this face. Every tile broken tires it, more the deeper you are; when the bar is full it gives and the descent is over. You keep what you have. A new level starts it fresh.`,
+  gamebar: () => `The tracker's tally: how much game is left on this ground. Every animal taken thins it, and it comes back with rest. A notch stands where each word turns.`,
+};
+const TIP_RULES = [
+  [/^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|FABLED|RELIC)$/, m => RAR_SAY[m[1].toLowerCase()]()],
+  [/^LEGEND$/, () => RAR_SAY.legendary()],
+  [/^ONCE EVER$/, () => `There is only one of these in the world. Dropped, left or let go, it can be had again; sold, it is gone for good.`],
+  [/^LARGE\b/, () => `Large: in the top of its size range. Sells for ${tipX(VARIANTS.large.mult)}. Only the rod and the trophy line land one.`],
+  [/^GIGANTIC\b/, () => `Gigantic: past the largest its kind is known to grow. Sells for ${tipX(VARIANTS.gigantic.mult)}. Only the rod and the trophy line land one.`],
+  [/^ALBINO\b/, () => `Albino: bone white, with a red eye. Sells for ${tipX(VARIANTS.albino.mult)}.`],
+  [/^MUTATED\b/, () => `Mutated: something in the water got to it. Sells for ${tipX(VARIANTS.mutated.mult)}, unless its kind only ever comes this way.`],
+  [/^FLAWLESS\b/, () => `Flawless: a clean pry of a perfect piece. Sells for ${tipX(MINERAL_VARIANTS.flawless.mult)}.`],
+  [/^GIANT\b/, () => `Giant: larger than its kind is known to come. Sells for ${tipX(MINERAL_VARIANTS.giant.mult)}.`],
+  [/^CHIPPED\b/, () => `Chipped: the pick landed just outside the band and took a piece off it. Sells for ${tipX(MINERAL_VARIANTS.chipped.mult)}.`],
+  [/^✦? ?WONDER$/, () => `A wonder: one of the rare islands that are a made thing or an idea and not a place in nature. It is on no ordinary chart. Whatever is taken there sells for ${tipX(T_WONDER.worth)}, and luck runs higher.`],
+  [/^PLENTY$/, () => `Taken at The Plenty, the only island of its tier: its water, its ground and its rock are richer than anywhere else in the sea.`],
+  [/^◈/, () => `The only island of its tier. A tier with one island in it is the rarest thing on the chart, and its pools are unusually good.`],
+  [/^OFFSHORE( · FROM THE BOAT)?$/, () => `Fished from your own boat, off the island: every wait is ${tipX(T.offshore.wait)} out there, and the fish run rarer and larger.`],
+  [/^HIDDEN WATER$/, () => `Caught in a hidden water of a larger island. Nobody fishes it, so its fish run rarer and larger, until it is fished down and has to rest.`],
+  [/^HIDDEN GROUND$/, () => `Taken on a hidden ground of a larger island: rarer game than the island's own ground, with its own count of what has been taken.`],
+  [/^HIDDEN$/, () => `A hidden place you found on this island's heights or in its hollows.`],
+  [/^LINE HELD$/, () => `This fish ran heavier than your line's test weight, and the line held it down to what it can carry. A heavier line lands all of it.`],
+  [/^FAR FROM HOME$/, () => `A stray. It lives on an island a tier away and wandered here; only the rod and the trophy line meet one.`],
+  [/^(CLEAR|OVERCAST|RAIN|FOG|STORM|SNOW) FISH$/, m => `It bites only under this sky: ${m[1].toLowerCase()}.`],
+  [/^TROPHY SIZE$/, () => `In the top of its size range. Sells for ${tipX(T_VALUE.trophy)}.`],
+  [/^NEW RECORD$/, () => `The biggest of its kind you have had so far.`],
+  [/^NEW (SPECIES|FIND)$/, () => `The first of its kind in your index.`],
+  [/^WANTED$/, () => `There is a bounty on this fish on the shop's board here. Turned in, it pays ${T_BOUNTY.mult[0]} to ${T_BOUNTY.mult[1]} times its worth, once.`],
+  [/^FLOCK\b/, () => `A whole flock came down. Every one taken leaves another standing where it fell, until a miss or a bolt scatters the rest.`],
+  [/^POINT BLANK$/, () => `Taken from as near as you can creep. Every step closer is worth ${Math.round(T_HUNT.nearWorth * 100)}% more.`],
+  [/^DEEP$/, () => `Found in the deep: level 4 or lower, where the rock is richer and the climb back dearer.`],
+  [/^THE DEEP$/, () => `Found at the bottom of the mine: level 7 or 8.`],
+  [/^ENOUGH FOR A RAFT$/, () => `${T.raftWood} pieces of driftwood build the raft that takes you off the island.`],
+  [/^UPGRADE$/, () => `Better than the one you use in at least one way, and worse in none.`],
+  [/^TRADE-OFF$/, () => `Better than yours one way and worse another. The ▲ and ▼ lines under it say which.`],
+  [/^NO BETTER$/, () => `Something you own is at least as good in every way.`],
+  [/^OWNED$/, () => `You own this one. Change to it on the rig or the kit sheet.`],
+  [/^IN USE$/, () => `The one you are using now.`],
+  [/^VISITED$/, () => `You have landed here. It flies a green flag on the chart.`],
+  [/^NOT VISITED$/, () => `You know of it from a keeper, a chart or a bottle, but you have not landed.`],
+  [/^SHOP$/, () => `There is a shop here: it buys your haul and sells gear, bait and boats.`],
+  [/^TRADERS ONLY/, () => `Traders here buy your haul, but nothing is for sale.`],
+  [/^NO MARKET$/, () => `Nobody buys or sells here. What you take you carry away.`],
+  [/^▲/, () => `Its shop makes pieces that would better what you carry. Counted against your gear as it is now.`],
+  [/^◆/, () => `Hidden places you have found here: waters, grounds and workings on the island's heights or in its hollows.`],
+  [/^TIER (\d+)$/, m => { const n = +m[1], b = BOATS.find(x => x.range === n); return n === 0 ? `Where you washed up.` : `How far out it lies. An island of tier ${n} wants ${b ? anA(b.name.toLowerCase()) : 'a boat of that tier'} or better, and has to be within her reach of where you are.`; }],
+  [/^(MIDDLING|LARGE|GREAT) ISLAND$/, m => `A ${m[1].toLowerCase()} island: there is more of it than the shore shows. Walk to its far end for the ladder up to the heights or down to the hollows, where places are hidden.`],
+  [/^ISLET$/, () => `A speck of land nobody lives on: no market, and nothing on it has been thinned. A raft never raises one; a mast does, from close to.`],
+  [/^CLOSED$/, () => `Shut for a while. The line beside it says why and when it opens; it opens by itself.`],
+  [/./, (m, el) => { // what is left: a shot's name on a taken card, a kind of water in the Spots sheet
+    const up = el.textContent.trim().toUpperCase(), sh = Object.values(SHOT).find(x => x.name.toUpperCase() === up);
+    if (sh) { const a = []; if (sh.luck) a.push('it brings rarer game'); if (sh.worth) a.push(`what it takes sells for ${tipX(sh.worth)}`); if (sh.calm) a.push('the animal stays calmer'); if (sh.slow) a.push('the mark swings slower'); return `Taken with ${sh.name.toLowerCase()}${a.length ? ': ' + a.join(', ') : ''}.`; }
+    if (el.classList.contains('kind')) return `The kind of water. It decides what swims here, how it bites and what the place looks like.`;
+    return ''; }],
+];
+function tipOf(el) {
+  const key = el.dataset.tip; if (key) { const t = TIPS[key]; return t ? (typeof t === 'function' ? t(el) : t) : key; }
+  const up = el.textContent.trim().toUpperCase().replace(/\s+/g, ' '); if (!up) return '';
+  for (const [re, fn] of TIP_RULES) { const m = re.exec(up); if (m) { const t = fn(m, el); if (t) return t; } }
+  return '';
+}
+const TIP_SEL = '[data-tip],.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.legend small .kind';
+let tipEl = null, tipT = 0, tipW = 0, lastPT = 'mouse';
+function tipShow(el) {
+  const txt = tipOf(el); if (!txt) return false; const box = $('#tip'), head = el.dataset.tipname || (el.dataset.tip ? '' : el.textContent.trim());
+  box.textContent = ''; if (head) { const b = document.createElement('b'); b.textContent = head; box.appendChild(b); } box.appendChild(document.createTextNode(txt));
+  box.hidden = false; tipEl = el;
+  const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, vw = window.innerWidth, vh = window.innerHeight; // over the tag where there is room, under it where there is not; always inside the window
+  let y = r.top - bh - T_TIP.gap; if (y < 6) y = Math.min(vh - bh - 6, r.bottom + T_TIP.gap);
+  box.style.left = Math.round(clamp(r.left + r.width / 2 - bw / 2, 8, Math.max(8, vw - bw - 8))) + 'px'; box.style.top = Math.round(Math.max(6, y)) + 'px';
+  clearInterval(tipW); tipW = setInterval(() => { if (!tipEl || !document.contains(tipEl) || !tipEl.getClientRects().length) tipHide(); }, 250); // its tag went away (a sheet shut, a card put away)
+  return true;
+}
+function tipHide() { tipEl = null; clearTimeout(tipT); clearInterval(tipW); $('#tip').hidden = true; }
+const tipAt = e => (e.target && e.target.closest ? e.target.closest(TIP_SEL) : null);
+document.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; if (tipEl && tipAt(e) !== tipEl) tipHide(); }, true);
+document.addEventListener('pointerover', e => { if ((e.pointerType || 'mouse') !== 'mouse') return; const el = tipAt(e); if (el) { if (el !== tipEl) tipShow(el); } else if (tipEl) tipHide(); });
+document.addEventListener('click', e => { // a finger has no hover: a tap on a tag opens its box (and is not passed on to the row or the card under it); a second tap puts it away
+  if (lastPT === 'mouse') return; const el = tipAt(e); if (!el) return;
+  if (tipEl === el) tipHide(); else if (tipShow(el)) { clearTimeout(tipT); tipT = setTimeout(tipHide, T_TIP.touchMs); } else return;
+  e.preventDefault(); e.stopPropagation();
+}, true);
+window.addEventListener('scroll', () => { if (tipEl) tipHide(); }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, i = +b.dataset.i, k = b.dataset.k;
