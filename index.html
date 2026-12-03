@@ -103,6 +103,7 @@ html.hudfold #hud,html.hudfold .ihud{gap:0;padding-bottom:6px}
 .tabs button.pulse{border-color:var(--brass);color:var(--brass);animation:beacon 1.1s ease-in-out infinite alternate}
 @keyframes beacon{from{box-shadow:0 0 0 0 rgba(240,192,80,0);background:rgba(11,17,34,.72)}to{box-shadow:0 0 14px 4px rgba(240,192,80,.85);background:rgba(60,46,14,.9)}}
 #iAct.shut{border-color:var(--bad);color:var(--bad);background:rgba(60,16,14,.6)}
+#iAct.priv{border-color:var(--brass-2);color:var(--brass);background:rgba(50,36,8,.6)}
 .shuttag{font-family:var(--display);font-size:7px;margin-left:6px;padding:2px 4px;border:1px solid var(--bad);color:var(--bad);vertical-align:middle;white-space:nowrap}
 .shutsay{color:var(--bad)}
 .tabs button.exit{flex:0 0 auto;min-width:50px;margin-left:auto;background:#1f7a3a;border-color:#3fc46a;color:#fff}
@@ -223,6 +224,32 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .catch .pill.ple,.pill.ple{background:#3a2c0c;border:1px solid #e8b838;color:#ffe9a8}
 .freshw{color:#7fe0b0}
 .hidtag{display:inline-block;font-size:9px;letter-spacing:.08em;padding:1px 5px;border-radius:3px;background:#153a2c;border:1px solid #4fc08a;color:#c6f6dc;vertical-align:1px}
+.dtag{display:inline-block;font-family:var(--display);font-size:7px;margin-left:4px;padding:2px 4px;border:1px solid currentColor;vertical-align:middle;white-space:nowrap}
+.dtag.gr{color:var(--brass-2)}.dtag.gr.g2{color:var(--brass)}.dtag.gr.g3{color:#ffe9a8;border-color:#c8982a;background:#3a2c0c}
+.dtag.own{color:#0c2412;background:var(--good);border-color:var(--good)}.dtag.sale{color:var(--brass)}.dtag.lock{color:var(--bad)}
+.list .row.deed.st-own{box-shadow:inset 4px 0 0 var(--good);padding-left:10px}.list .row.deed.st-sale{box-shadow:inset 4px 0 0 var(--brass-2);padding-left:10px}.list .row.deed.st-lock{box-shadow:inset 4px 0 0 var(--bad);padding-left:10px;opacity:.6}
+.deed small .kind{color:var(--brass-2);font-family:var(--display);font-size:8px;letter-spacing:.5px}
+.keeper.factor canvas.factor{width:138px;height:192px;image-rendering:pixelated;border:3px solid #2a3a50;box-shadow:0 3px 0 #0a1424;background:#0a1020;flex:none}
+@media (max-width:400px){.keeper.factor canvas.factor{width:92px;height:128px}}
+.tape{position:relative;background:#f0e8cc;color:#2b1d05;font-family:var(--display);font-size:8px;line-height:1.8;letter-spacing:.3px;padding:10px 10px 8px;border:2px solid #b89a5a;box-shadow:3px 3px 0 #0a1424;min-height:44px}
+.tape::before{content:'';position:absolute;left:6px;right:6px;top:3px;height:2px;background:repeating-linear-gradient(90deg,#b89a5a 0 3px,transparent 3px 7px)}
+.tape .q{display:block;font-family:var(--body);font-size:19px;line-height:1.15;letter-spacing:0;font-weight:normal;color:#5a3408;padding:2px 0}
+.tape .hd{display:block;font-size:7px;color:#8a6a2a;letter-spacing:.6px}
+.tape.bad{background:#e8d0c4;border-color:#a44f36}
+.keeper.factor.deal .krow{align-items:stretch}.keeper.factor.deal .tape{flex:1;min-height:0;min-width:0}
+.box.deal h3{line-height:1.7}
+.dealprice{display:grid;grid-template-columns:auto 1fr;grid-auto-rows:24px;gap:1px 10px;align-items:center;padding:2px 0 0}
+.dealprice .lbl{font-family:var(--display);font-size:8px;color:var(--muted)}.dealprice b{grid-column:1;font-family:var(--display);font-size:18px;line-height:24px;color:var(--brass)}.dealprice s{grid-column:2;color:var(--muted);font-size:17px;line-height:24px}.dealprice .have{justify-self:end;color:var(--muted);font-size:17px}
+.perk{color:var(--good);font-size:17px;line-height:1.2}
+.hagrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hag{display:grid;grid-template-rows:1fr auto auto;gap:5px;justify-items:center;align-items:center;text-align:center;padding:9px 4px 8px;background:rgba(10,16,32,.6);border:2px solid var(--edge);color:var(--text);min-width:0}
+.hag .n{font-family:var(--display);font-size:8px;line-height:1.5}.hag .v{color:var(--muted);font-size:16px;line-height:1}
+.hag .risk{font-family:var(--display);font-size:8px;padding:5px 5px;border:1px solid currentColor;white-space:nowrap}
+.hag .risk.r0{color:var(--good)}.hag .risk.r1{color:var(--brass)}.hag .risk.r2{color:var(--bad)}.hag[disabled]{opacity:.45;cursor:default}
+.note.bad,.note b.bad{color:var(--bad)}
+.catch .pill.own,.pill.own{background:#3a2c0c;border:1px solid #c8982a;color:#ffe9a8}
+.legend .mtag.deed{color:#ffe9a8;border-color:#c8982a}
+.legend .row.deed.st-sale .name,.legend .row.deed.st-lock .name{color:var(--muted)}
 .chip.static{opacity:.75}
 .list .row.sel{border-left:3px solid var(--brass);padding-left:6px}
 .legend small .kind{color:var(--brass-2);font-family:var(--display);font-size:8px;letter-spacing:.5px}
@@ -270,7 +297,7 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .fightbox .note{font-size:14px;max-width:176px;line-height:1.1}
 #tip{position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#0e1730;border:2px solid var(--brass);box-shadow:0 4px 0 rgba(0,0,0,.5);padding:7px 9px 8px;font-size:17px;line-height:1.15;color:var(--text);pointer-events:none;text-align:left}
 #tip b{display:block;font-family:var(--display);font-size:8px;line-height:1.4;letter-spacing:.5px;color:var(--brass);margin-bottom:4px;font-weight:normal;text-transform:uppercase}
-@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.legend small .kind,[data-tip]{cursor:help}}
+@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend small .kind,[data-tip]{cursor:help}}
 .toasts{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:30;padding:0 16px}
 .toast{background:var(--panel-2);border:2px solid var(--brass);padding:7px 12px;font-size:19px;max-width:420px;text-align:center}
 #newbuild{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:29;display:flex;gap:8px;align-items:center;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);background:var(--panel-solid);border:2px solid var(--good);padding:6px 8px 6px 12px;font-size:19px;line-height:1.1;box-shadow:0 4px 16px rgba(0,0,0,.6)}
@@ -11184,7 +11211,7 @@ const HARD_NAME = ['', 'soft as talc', 'soft', 'soft', 'firm', 'firm', 'hard', '
 // if the server's copy is later, a bar says so and RELOAD fetches it, the voyage saved first. A build that meets a save made by a
 // later build (on the cloud, or under a code) is behind too, and that is the dangerous case: it cannot read the save and would
 // write its own older copy over it. It stops saving, keeps the newer save where the next build will find it, and offers only RELOAD.
-const SAVE_V = 21; // the save's version: bump it and write a migration in load() when the shape changes
+const SAVE_V = 22; // the save's version: bump it and write a migration in load() when the shape changes
 const T_BUILD = { everyMs: 300000, frontMs: 30000, firstMs: 15000, slackMs: 3000, laterMs: 600000, reloadMs: 2000 }; // ask every five minutes in front, at once on coming back to the front if half a minute has passed, first a quarter of a minute after the page opens; the server's copy must be this much later; LATER hides the bar for ten minutes; RELOAD waits this long at most for the cloud to take the save
 const BUILD = { own: 0, dated: null, t0: Date.parse(document.lastModified) || 0, at0: Date.now(), etag: '', asked: 0, checked: 0, newer: false, frozen: false, later: 0, on: '' }; // own: when the running page was last changed on the server; dated: whether it has such a date at all (null until known)
 BUILD.asked = BUILD.at0 - T_BUILD.everyMs + T_BUILD.firstMs;
@@ -11230,7 +11257,7 @@ function newerSave(d) {
 const buildDate = () => BUILD.own ? new Date(BUILD.own).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 function freshState() {
   return {
-    v: SAVE_V, started: false, loc: 'shoal', shoreSpot: null, tally: false, wake: [], once: {}, found: {}, fished: {}, sighted: {}, boatsOwned: [], wbought: {}, hunted: {}, stock: {}, broke: null, money: 0, bucket: [], wood: 0, raft: false, boat: 'none', rod: 'stick', slots: 1, trophyRig: false,
+    v: SAVE_V, started: false, loc: 'shoal', shoreSpot: null, tally: false, wake: [], once: {}, found: {}, fished: {}, deeds: {}, sighted: {}, boatsOwned: [], wbought: {}, hunted: {}, stock: {}, broke: null, money: 0, bucket: [], wood: 0, raft: false, boat: 'none', rod: 'stick', slots: 1, trophyRig: false,
     line: 'l10', pail: 'pail', // the line's test weight and the bucket in use (both bought in the shop)
     rodsOwned: ['stick'], linesOwned: ['l10'], pailsOwned: ['pail'], // everything bought stays in the rig sheet and can be put back on
     heldRod: true, // the storm's one question; let go and the sea takes you, and the voyage starts over
@@ -11340,6 +11367,9 @@ function load(seed) {
     const cur = BOATS.find(b => b.id === d.boat) || BOATS[0]; d.boatsOwned = BOATS.filter(b => b.range >= 1 && !b.spaceport && b.cls === 'all' && b.range <= Math.min(cur.range, 6)).map(b => b.id); if (cur.range >= 1 && !d.boatsOwned.includes(cur.id)) d.boatsOwned.push(cur.id);
     d.sighted = {}; for (const id in d.visited || {}) { const a = LOC[id]; if (!a || id === 'sea') continue; for (const o of LOCS) if (o.id !== 'sea' && o.id !== 'stars' && !o.spaceport && !o.wonder && !o.secret && !o.islet && o.id !== id && Math.hypot(o.x - a.x, o.y - a.y) <= T_WORLD.sight) d.sighted[o.id] = 1; } // (an islet is raised by a mast and from close to: seeIslets, below)
     d.v = 21; }
+  if (d && d.v === 21) { // v21 -> v22: land has owners (S.deeds). Nobody is put off the water they were fishing: it is theirs, as it was
+    d.deeds = {}; const L = LOC[d.loc]; if (L && deeded(L)) for (const id of [d.spot, d.shoreSpot]) { const dd = id ? deedOf(L, id) : null; if (dd && dd.kind === 'spot') (d.deeds[L.id] = d.deeds[L.id] || {})[id] = { st: 'own', paid: 0, old: 1 }; }
+    d.v = 22; }
   if (d && d.v > SAVE_V) { newerSave(d); return; } // saved by a later build than this one: not ours to open, and not ours to overwrite
   if (d && d.v === SAVE_V) S = Object.assign(freshState(), d);
   if (d && d.v === SAVE_V) { S.sighted = S.sighted || {}; seeIslets(); // islets that stand close to where it has been (a save from before there were any)
@@ -11481,7 +11511,7 @@ function islePlaces(l) {
   return l._hid = { size: z, nat, up, down, upName: HID.level.up[nat], downName: HID.level.down[nat], all: up.concat(down) };
 }
 const isUnder = (l, lv) => lv === 'down' || (!!lv && !!(l.scene && l.scene.weather === 'cave')); // no sky over it
-const placeOf = (l, id) => { const H = islePlaces(l); return (H && id && H.all.find(p => p.id === id)) || null; };
+const placeOf = (l, id) => { const H = islePlaces(l); return (H && id && H.all.find(p => p.id === id)) || deedPlace(l, id) || null; }; // a hidden place, or the private ground or the private working (deedPlace)
 // a hidden fishing spot, as a spot: what the rest of the game reads (id, kind, name, known, fish), found or not
 function hiddenSpots(l) { if (l._hsp !== undefined) return l._hsp; const H = islePlaces(l); return l._hsp = H ? H.all.filter(p => p.kind === 'spot').map(p => ({ id: p.id, kind: p.wkind, name: cap1(p.name), known: p.line, fish: p.fish, hidden: p.lv })) : []; }
 const hidN = l => { const F = foundAt(l), Hd = islePlaces(l); return Hd ? Hd.all.filter(p => F[p.id]).length : 0; }; // how many of an island's hidden places you have found
@@ -11495,6 +11525,348 @@ const spotsAll = l => (l.spots || []).concat(hiddenSpots(l)); // every place to 
 const foundAt = l => (S.found && S.found[l.id]) || {};
 const levelName = (l, lv) => { const H = islePlaces(l); return H ? (lv === 'up' ? H.upName : H.downName) : ''; };
 const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+// ---------- land and its owners ----------
+// On an island with people on it the first water and the sea off it are anybody's. Every other water there has an owner, and so do a
+// better ground behind the island's own and a better working beside its mine. The Factor, a brass engine that stands in the village,
+// deals for all of them: it reckons an offer, sends it to the owner and prints the answer. A holding is bought once and kept
+// (S.deeds). Haggling brings the asking down toward a floor the owner never tells, and every ask risks their taking offence: little
+// at first, more the more that owner has been pressed. An owner offended shuts that holding to you for good. Which island has what,
+// who owns it, what they ask and what the Factor looks like are fixed hashes of the island: nothing is stored but the deals.
+const T_DEED = {
+  free: ['trench'],                                       // people, but nothing to own: it is fished from your own boat
+  base: [0, 200, 650, 2000, 6000, 15000, 30000, 55000],   // the asking's measure, by the island's tier
+  grade: [0.7, 2.2, 4.5],                                 // a water's asking by its grade, I to III, in that measure
+  ground: 2.5, working: 1.5,                              // the private ground's and the private working's
+  wonder: 1.4,                                            // and on a wonder, where everything is worth more
+  greed: [0.8, 1.3], floor: [0.55, 0.85], temper: [0.75, 1.35], // an owner: how high they ask, how low they will go (of the first asking), how quick they are to take offence
+  water: [                                                // what a private water is, by grade: what a fish out of it sells for, its fish by rarity (common to epic, the pool's total kept), luck added to the rod's and the bait's, the size roll's lean, every wait
+    { worth: 1.25, rank: [0.85, 1.25, 1.8, 2.2], luck: 0.15, tall: 0.12, wait: 0.9 },
+    { worth: 1.35, rank: [0.7, 1.4, 2.6, 3.4], luck: 0.3, tall: 0.25, wait: 0.84 },
+    { worth: 1.5, rank: [0.6, 1.5, 3, 4], luck: 0.45, tall: 0.35, wait: 0.78 }],
+  hunt: { rank: [0.6, 1.5, 2.2, 2.6], fabled: 1.5, luck: 0.3, calm: 0.85, signs: 0.8 }, // a private ground: its game by rarity, its fabled creature, the shot's and the call's luck, how fast its game takes alarm, how soon a sign comes
+  mine: { start: 3, rank: [0.7, 1.4, 2, 2.4], relic: 1.5, pockets: 1.3, safe: 0.7, soft: 0.5 },   // a private working: the level it begins at (free to leave), its stone by rarity, its relic, the pockets to a face, the odds that it comes down, and the share of its first level your pick must be able to pry before the deal stops warning you
+  asks: [                                                 // the three things to ask: how much off, the risk the first time, what every point of the owner's heat adds to it, and the heat it leaves
+    { id: 'a', name: 'Ask a little', cut: 0.08, risk: 0.02, step: 0.012, heat: 1 },
+    { id: 'b', name: 'Bargain hard', cut: 0.18, risk: 0.06, step: 0.03, heat: 2 },
+    { id: 'c', name: 'Insult them', cut: 0.35, risk: 0.18, step: 0.05, heat: 4 }],
+  riskMax: 0.9,
+  reckon: [500, 1050, 1650],                              // the Factor at work, ms: the offer reckoned, sent, answered
+  inland: ['river', 'lake', 'pond', 'marsh', 'hotspring', 'crater', 'cave', 'lava', 'ice', 'saltflat'], // waters that lie behind the village (their signs stand inland); the rest lie along the shore
+  rich: [1, 3, 9, 24], legend: 60,                        // how a water's roster is weighed to grade it: a fish by its rarity, and the legend
+  trek: { pace: 1.6, max: 2600, lead: 650, tail: 800 },   // crossing the island to a holding: how brisk against a walk, the longest walk shown whole (ms), and for a longer one how much of each end is shown
+  sign: 38,                                               // the brass mark over a holding's sign, px above the ground
+  beside: 19,                                             // how far to the engine's right he stands to use it
+  signBeside: 11,                                         // and how far to the right of a holding's sign he stands to read it
+};
+const deeded = l => !!(l && l.spots && l.spots.length && !l.islet && !l.noFish && !l.locked && (l.shop || l.sell) && l.range >= 1 && l.range < 90 && !T_DEED.free.includes(l.id)); // an island with owners on it
+const DEED_GRADE = ['', 'I', 'II', 'III'], DEED_TAG = { sale: 'FOR SALE', own: 'YOURS', lock: 'SHUT TO YOU' }, DEED_KIND = { spot: 'PRIVATE WATER', hunt: 'PRIVATE GROUND', mine: 'PRIVATE WORKING' };
+const OWN_TITLE = ['Widow', 'Old', 'Captain', 'Doctor', 'Squire', 'Aunt', 'Mother', 'Deacon', 'Master', 'Dame', 'Young', 'Cousin', 'Mistress', 'Elder', 'Skipper', 'Farmer', 'Uncle', 'Bailiff'];
+const OWN_SUR = ['Marrow', 'Tolland', 'Greaves', 'Pell', 'Ostry', 'Hask', 'Venn', 'Calloway', 'Dray', 'Quill', 'Sable', 'Thrane', 'Wick', 'Yarrow', 'Bexley', 'Corran', 'Dunmore', 'Ferrin', 'Garrow', 'Hollis', 'Inch', 'Jessop', 'Kell', 'Lorne', 'Mabry', 'Nance', 'Orrin', 'Penhale', 'Strand', 'Udale', 'Vosper', 'Zennor', 'Abney', 'Brock', 'Cardew', 'Dunstan', 'Eddow', 'Finch', 'Gurney', 'Harrow', 'Ives', 'Jago', 'Kitto', 'Lanyon', 'Moyle', 'Nettle', 'Oram', 'Pascoe', 'Quirk', 'Roskilly', 'Scobie', 'Trew', 'Uren', 'Varcoe', 'Wyatt'];
+const OWN_ODD = ['The late %', 'The absent %', 'Somebody called %', 'A voice called %', 'The third %', 'Nobody but %', 'What is left of %', 'The other %', 'Old % (asleep)'];
+const DEED_WORDS = { hunt: ['chase', 'preserve', 'covert', 'reserve', 'close', 'park', 'warren', 'holding'], mine: ['level', 'drift', 'adit', 'lode', 'gallery', 'heading', 'stope', 'working'] };
+const DEED_LINE = {
+  hunt: ['Kept ground. Nothing on it has been shot at in years', 'A keeper walks it and nobody else does', 'Fenced, fed and left alone: what lives on it has grown bold', 'What the island\'s own ground has lost, this one has kept', 'Nobody hunts it but by leave, and leave is not given'],
+  mine: ['The owner\'s own level, where the good seams were kept back', 'Timbered properly and worked by few', 'A level the day men were never let into', 'The lode the island\'s mine was looking for', 'Kept shut, kept dry, and richer for both'] };
+const OWN_SAY = { // what an owner sends back, by how it went
+  yes: ['"Done. And not a word of it to the others."', '"Take it at that, before I think better of it."', '"Very well. My mother would have had more out of you."', '"Agreed. You count like a fishmonger."', '"So be it. Bring the money."', '"At that, yes. No lower."'],
+  counter: ['"Not so low as that. This, and it is near my last word."', '"I am not giving it away. Meet me here."', '"Part of that off, and no more talk of it."', '"You ask too much. I will come down this far."'],
+  no: ['"Not a penny lower. That is my last word."', '"No. I have said my price."', '"You have had all you will get from me."', '"There is nothing left to take off it."'],
+  gone: ['"Tell that one it is not for sale. Not to them. Not ever."', '"I will see it go to ruin before they set foot on it."', '"Strike the name out. I do not deal with that sort."', '"No. And do not send that engine to my door on their account again."', '"An insult. Shut the book on them."'] };
+const FACTOR_SAY = ['STATE YOUR BUSINESS. I RECKON, I SEND, THEY ANSWER.', 'THE PRICES ARE THE OWNERS\'. THE SUMS ARE MINE.', 'WATER, GROUND, ROCK. ALL OF IT IS SOMEBODY\'S. I KNOW WHOSE.', 'I DO NOT HAGGLE. I CARRY HAGGLING. THERE IS A DIFFERENCE.', 'AN OWNER OFFENDED IS A DOOR NAILED SHUT. I KEEP THE NAILS ON RECORD.', 'THE FIRST WATER AND THE SEA ARE ANYBODY\'S. THE REST HAS A PRICE.', 'PAY ONCE. KEPT FOR GOOD. I DO NOT FORGET A DEED.'];
+const FACTOR_TOP = ['mast', 'arm', 'helio', 'pigeon', 'bell', 'lamp'];
+const FACTOR_SEND = { mast: 'SENT UP THE WIRE', arm: 'SIGNALLED FROM THE ARM', helio: 'FLASHED ACROSS THE ISLAND', pigeon: 'SENT BY PIGEON', bell: 'RUNG OUT', lamp: 'BLINKED OUT' };
+const FACTOR_HOW = { mast: 'a telegraph mast', arm: 'a signal arm', helio: 'a flashing mirror', pigeon: 'a pigeon loft', bell: 'a bell', lamp: 'a signal lamp' };
+const FACTOR_METAL = [['brass', '#c9a24a', '#4a4a56'], ['copper', '#b86b3c', '#d8b060'], ['bronze', '#8f7a48', '#d8b060'], ['verdigris', '#5f8f7a', '#c9a24a'], ['iron', '#5a6070', '#c9a24a'], ['pewter', '#9aa0a8', '#b86b3c'], ['white enamel', '#d6d0bc', '#c9a24a'], ['black lacquer', '#3a3440', '#d8b060'], ['oxblood', '#7a3a34', '#d8b060'], ['navy', '#34486a', '#c9a24a']];
+const FACTOR_LAMP = ['#ffb640', '#8fe08a', '#7fc8ff', '#ffd27a', '#ff9a5a'];
+const dRnd = (l, n) => strHash(l.id + '|deed|' + n) / 4294967296;
+const lowThe = s => s ? s.replace(/^The /, 'the ') : s; // a spot's name, mid-sentence
+const deedRound = v => { const s = v < 300 ? 5 : v < 3000 ? 10 : v < 30000 ? 50 : 500; return Math.max(s, Math.round(v / s) * s); };
+function deedOwner(l, i, used) {
+  const R = n => dRnd(l, 'o' + i + '|' + n), lerp = (a, t) => a[0] + (a[1] - a[0]) * t; let sur, k = 0;
+  do { sur = OWN_SUR[Math.floor(dRnd(l, 'o' + i + '|s' + k) * OWN_SUR.length) % OWN_SUR.length]; k++; } while (used[sur] && k < 24);
+  used[sur] = 1;
+  const many = R(2) < 0.16, odd = l.range >= 5 && R(1) < 0.45;
+  const name = many ? `the ${sur} ${['heirs', 'sisters', 'brothers', 'cousins'][Math.floor(R(4) * 4) % 4]}` : odd ? OWN_ODD[Math.floor(R(3) * OWN_ODD.length) % OWN_ODD.length].replace('%', sur) : `${OWN_TITLE[Math.floor(R(3) * OWN_TITLE.length) % OWN_TITLE.length]} ${sur}`;
+  return { name, sur, many, greed: lerp(T_DEED.greed, R(5)), floor: lerp(T_DEED.floor, R(6)), temper: lerp(T_DEED.temper, R(7)), voice: Math.floor(R(8) * 997) };
+}
+const ownersOf = o => cap1(o.name) + (/s$/.test(o.name) ? '\u2019' : '\u2019s'); // Doctor Bexley's, the Roskilly sisters'
+const temperWord = o => o.temper >= 1.2 ? 'quick to take offence' : o.temper >= 1.02 ? 'proud' : o.temper >= 0.88 ? 'even-tempered' : 'patient';
+// Every holding of an island: its private waters (every water but the first and the sea off it, graded I to III by how rich the
+// roster is: the legend's water is the dearest), a private ground and, where there is a mine, a private working.
+function deedsOf(l) {
+  if (l._deeds !== undefined) return l._deeds; if (!deeded(l)) return l._deeds = [];
+  const out = [], used = {}, base = T_DEED.base[clamp(l.range, 1, T_DEED.base.length - 1)] * (l.wonder ? T_DEED.wonder : 1);
+  const rich = sp => { let r = 0; for (const id in sp.fish) { const f = SP[id]; if (!f || f.kind) continue; r += (f.legend ? T_DEED.legend : T_DEED.rich[RARITY_RANK[rarityOf(f)] || 0]) * sp.fish[id]; } return r; };
+  const waters = l.spots.filter(sp => !sp.boat).slice(1), order = waters.slice().sort((a, b) => rich(b) - rich(a));
+  const mk = (i, o) => { const d = Object.assign({ own: true, owner: deedOwner(l, i, used) }, o); d.ask0 = deedRound(base * d.mult * d.owner.greed); return d; };
+  waters.forEach((sp, i) => { const grade = Math.max(1, 3 - order.indexOf(sp)); out.push(mk(i, { id: sp.id, kind: 'spot', grade, sp, name: sp.name, line: sp.known, mult: T_DEED.grade[grade - 1], perk: T_DEED.water[grade - 1] })); });
+  const word = (k, n) => DEED_WORDS[k][Math.floor(dRnd(l, n) * DEED_WORDS[k].length) % DEED_WORDS[k].length], line = (k, n) => DEED_LINE[k][Math.floor(dRnd(l, n) * DEED_LINE[k].length) % DEED_LINE[k].length];
+  if (l.hunt) { const d = mk(7, { id: 'og', kind: 'hunt', grade: 0, mult: T_DEED.ground, perk: T_DEED.hunt }); d.name = `the ${d.owner.sur} ${word('hunt', 'gw')}`; d.line = line('hunt', 'gl'); out.push(d); }
+  if (l.mine) { const d = mk(8, { id: 'ow', kind: 'mine', grade: 0, mult: T_DEED.working, perk: T_DEED.mine, start: T_DEED.mine.start, max: T_MINE.maxLevel }); d.name = `the ${d.owner.sur} ${word('mine', 'ww')}`; d.line = line('mine', 'wl'); out.push(d); }
+  return l._deeds = out;
+}
+const deedOf = (l, id) => deedsOf(l).find(d => d.id === id) || null;
+const deedRec = (l, id) => (S.deeds && S.deeds[l.id] && S.deeds[l.id][id]) || null;
+function deedRecMake(l, id) { S.deeds = S.deeds || {}; const a = S.deeds[l.id] = S.deeds[l.id] || {}; return a[id] = a[id] || {}; }
+const deedState = (l, id) => { const r = deedRec(l, id); return r && r.st === 'own' ? 'own' : r && r.st === 'lock' ? 'lock' : 'sale'; };
+const deedPrice = (l, d) => { const r = deedRec(l, d.id); return deedRound(d.ask0 * (r && r.k != null ? r.k : 1)); };
+const deedHeat = (l, d) => { const r = deedRec(l, d.id); return (r && r.h) || 0; };
+const deedRisk = (l, d, A) => Math.min(T_DEED.riskMax, (A.risk + A.step * deedHeat(l, d)) * d.owner.temper); // little at first, more the more this owner has been pressed
+const deedsMine = l => deedsOf(l).filter(d => deedState(l, d.id) === 'own').length;
+// the water at a spot, if it is somebody's (null on the island's free water, offshore, a hidden water, or where nobody owns anything)
+const waterDeed = (locId, sp) => { const l = LOC[locId]; if (!l || !sp || sp.boat || sp.hidden) return null; const d = deedOf(l, sp.id); return d && d.kind === 'spot' ? d : null; };
+const waterPerk = (locId, sp) => { const d = waterDeed(locId, sp); return d ? d.perk : null; };
+const deedPlace = (l, id) => id === 'og' || id === 'ow' ? deedOf(l, id) : null; // the private ground and the private working, as places (what the hunt and the mine read)
+const pctOff = v => Math.round(Math.abs(1 - v) * 100);
+// what a holding gives, a line each, with the numbers
+function deedPerks(d) {
+  const P = d.perk, x = v => '×' + (Math.round(v * 10) / 10);
+  const rare = w => `Rare ${w} ${x(P.rank[2] / P.rank[0])} against the common, epic ${x(P.rank[3] / P.rank[0])}`;
+  if (d.kind === 'spot') return [`A fish out of it sells for ×${P.worth}`, rare('fish'), `Luck +${P.luck} on the rod and the bait`, `Bigger fish, and every wait ${pctOff(P.wait)}% shorter`];
+  if (d.kind === 'hunt') return [rare('game'), `Fabled creature ${x(P.fabled)} as likely, luck +${P.luck}`, `Game ${pctOff(P.calm)}% slower to alarm, signs ${pctOff(P.signs)}% sooner`, 'Its own count of what is taken; never shut'];
+  return [`Begins ${P.start - 1} levels down, and that level is free to leave`, rare('stone'), `Relic ${x(P.relic)} as likely, ${pctOff(P.pockets)}% more pockets`, `${pctOff(P.safe)}% less likely to come down on you; never shut`];
+}
+// a working's first level against the pick in use: said in the deal when most of what lies there is too hard for it
+function deedPickNote(l, d) { if (d.kind !== 'mine') return ''; const hard = PICK().hard, p = minePool(l.id, d.start, d).filter(x => !x[0].relic), tot = p.reduce((a, x) => a + x[1], 0), ok = p.reduce((a, x) => a + (x[0].hard <= hard ? x[1] : 0), 0); return tot && ok / tot < T_DEED.mine.soft ? '<div class="note bad">Most of what lies at its first level is harder than the pick you carry. A harder pick will take it.</div>' : ''; }
+const deedBrief = d => d.kind === 'spot' ? [`Better water: its fish sell for ×${d.perk.worth}, and come rarer, bigger, sooner.`, `Good water: its fish sell for ×${d.perk.worth}, and come far rarer, bigger, sooner.`, `The best water here: its fish sell for ×${d.perk.worth}, and the rare ones are its ordinary ones.`][d.grade - 1] : d.kind === 'hunt' ? 'Kept ground: rarer game, calmer, and never shut.' : `The owner's level: it begins ${d.perk.start - 1} levels down, with rarer stone, fuller faces and a sounder roof.`;
+// --- where things stand on the strip ---
+// The Factor stands in the village, to the left of the door. Every holding has a sign: the private ground's at the near end of the
+// gate's screen, the private working's at the near end of the mine's, and a water's inland of the village or toward the shore by
+// the kind of water it is.
+function deedSpots(l) {
+  const D = deedsOf(l); if (!D.length || typeof W !== 'number') return null;
+  const b = isleBack(l) ? W : 0, o = b + (l.mine ? W : 0), SX = isleScreens(l) * W, xs = {}, used = {};
+  const slots = { G2: o + Math.round(0.86 * W), V2: o + W + Math.round(0.87 * W), S1: SX + Math.max(7, Math.round(shoreW * 0.13)) }; if (l.mine) slots.M1 = b + Math.round(0.86 * W);
+  for (const d of D) {
+    if (d.kind === 'hunt') xs[d.id] = o + Math.round(0.14 * W);
+    else if (d.kind === 'mine') xs[d.id] = b + Math.round(0.14 * W);
+    else { const s = (T_DEED.inland.includes(d.sp.kind) ? ['G2', 'M1', 'V2', 'S1'] : ['S1', 'V2', 'G2', 'M1']).find(k => slots[k] != null && !used[k]) || 'V2'; used[s] = 1; xs[d.id] = slots[s]; }
+  }
+  const shopX = o + W + 0.5 * W + 14, V = villageSprite(l), bx0 = shopX - V.door + V.x0, left = o + W + 16; // clear of the building where there is room for it, in front of its near end where there is not
+  const fx = Math.round(bx0 - 16 >= left + 8 ? Math.max(left + 8, Math.min(bx0 - 16, shopX - 46)) : Math.max(left, shopX - Math.max(46, Math.round(0.3 * W))));
+  return { xs, fx, fw: fx + T_DEED.beside, SX }; // fx: where the engine stands; fw: where he stands to use it
+}
+// --- the Factor, every island's its own ---
+function factorOf(l) {
+  if (l._factor) return l._factor; const R = n => dRnd(l, 'f' + n), pick = (n, k) => Math.floor(R(n) * k) % k, nat = isleNature(l), m = FACTOR_METAL[pick(1, FACTOR_METAL.length)];
+  return l._factor = { no: 1 + Math.floor(R(9) * 899), nat, metal: m[0], col: m[1], trim: m[2], lamp: nat === 'odd' ? '#c79aff' : FACTOR_LAMP[pick(2, FACTOR_LAMP.length)], body: pick(3, 6), legs: pick(4, 6), head: pick(5, 6), top: FACTOR_TOP[pick(6, 6)], perch: R(8) < 0.3 };
+}
+const FACTOR_C = new Map();
+const darkOf = cv => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#080c1e'; x.fillRect(0, 0, c.width, c.height); return c; }; // the same shape in the night's colour (as nightShape does for the painted things)
+// Painted once: legs, body, head and the thing it sends with, in its own metal, worn the way its island wears things. What moves
+// (its lamp, its tape, its sender) is drawn live over it (factorLive).
+function factorSprite(l) {
+  let C = FACTOR_C.get(l.id); if (C) return C; if (FACTOR_C.size > 8) FACTOR_C.clear();
+  const F = factorOf(l), CW = 46, CH = 64, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const x = cv.getContext('2d'), cx = 21;
+  const ramp = h => kRamp(h).map(kCss), M = ramp(F.col), Tr = ramp(F.trim), ST = ramp('#8a8478'), WD = ramp('#8a6a44'), INK = '#15121c', PAPER = '#f0e8cc', GLASS = '#bfe0ea';
+  const px = (X, Y, w, h, c) => { if (w > 0 && h > 0) { x.fillStyle = c; x.fillRect(X, Y, w, h); } };
+  const form = (X, Y, w, h, ins, R) => { /* a piece of metal in its outline, lit from the upper right; ins(row): how far that row is set in */
+    for (let r = -1; r <= h; r++) { const i = ins(clamp(r, 0, h - 1)); px(X + i - 1, Y + r, w - 2 * i + 2, 1, R[0]); }
+    for (let r = 0; r < h; r++) { const i = ins(r); px(X + i, Y + r, w - 2 * i, 1, r === 0 ? R[3] : r === h - 1 ? R[1] : R[2]); if (r > 0 && r < h - 1) { px(X + i, Y + r, 1, 1, R[1]); px(X + w - i - 1, Y + r, 1, 1, R[3]); } }
+    px(X + w - ins(0) - 2, Y + 1, 1, 1, R[4]); };
+  const box = (X, Y, w, h, R) => form(X, Y, w, h, () => 0, R), round = (X, Y, w, h, R, k) => form(X, Y, w, h, r => Math.max(0, (k || 2) - Math.min(r, h - 1 - r)), R);
+  const B = [[16, 20], [18, 18], [20, 14], [12, 23], [16, 18], [18, 17]][F.body], bw = B[0], bh = B[1], LH = [7, 6, 4, 8, 9, 8][F.legs], gy = CH - 1, yb = gy - LH, bx = cx - (bw >> 1), by = yb - bh + 1;
+  const live = { lamp: null, tape: null, fire: null, top: F.top, pipe: null };
+  // legs
+  if (F.legs === 0) { for (let k = 1; k <= LH; k++) { const o = Math.round(k * 3 / LH); px(bx + 1 - o, yb + k, 2, 1, Tr[1]); px(bx + bw - 3 + o, yb + k, 2, 1, Tr[2]); px(bx - o, yb + k, 1, 1, Tr[0]); px(bx + bw - 1 + o, yb + k, 1, 1, Tr[0]); } px(bx - 4, gy, 6, 1, Tr[0]); px(bx + bw - 2, gy, 6, 1, Tr[0]); px(cx - 1, yb + 1, 2, LH - 3, Tr[0]); }
+  else if (F.legs === 1) { box(bx - 2, yb + 2, bw + 4, 2, ST); box(bx - 4, yb + 5, bw + 8, LH - 5, ST); }
+  else if (F.legs === 2) { for (const sx of [bx, bx + bw - 3]) { px(sx, yb + 1, 3, 2, Tr[1]); px(sx - 1, yb + 2, 5, 2, Tr[0]); px(sx, yb + 2, 3, 2, Tr[3]); px(sx + 1, yb + 2, 1, 1, Tr[4]); } }
+  else if (F.legs === 3) { px(bx + 1, yb + 3, bw - 2, 2, Tr[0]); for (const wx of [bx + 2, bx + bw - 3]) { for (let yy = -3; yy <= 3; yy++) { const hw = Math.round(Math.sqrt(12.5 - yy * yy)); px(wx - hw, yb + 5 + yy, hw * 2 + 1, 1, INK); } for (let yy = -2; yy <= 2; yy++) { const hw = Math.round(Math.sqrt(6.5 - yy * yy)); px(wx - hw, yb + 5 + yy, hw * 2 + 1, 1, WD[1]); } px(wx - 2, yb + 5, 5, 1, WD[3]); px(wx, yb + 3, 1, 5, WD[3]); px(wx, yb + 5, 1, 1, Tr[4]); } px(cx - 1, yb + 1, 2, 2, Tr[0]); }
+  else if (F.legs === 4) { px(cx - 3, yb + 1, 6, 2, Tr[0]); px(cx - 2, yb + 1, 4, 1, Tr[3]); for (let k = 2; k <= LH; k++) { const o = Math.round((k - 2) * 8 / (LH - 2)); px(cx - 1 - o, yb + k, 2, 1, Tr[1]); px(cx + o, yb + k, 2, 1, Tr[2]); px(cx - 1, yb + k, 1, 1, Tr[0]); } px(cx - 11, gy, 4, 1, Tr[0]); px(cx + 7, gy, 4, 1, Tr[0]); px(cx - 2, gy, 3, 1, Tr[0]); }
+  else { box(bx - 2, yb + 2, (bw >> 1) + 2, LH - 2, WD); box(cx + 1, yb + 4, (bw >> 1) + 1, LH - 4, WD); px(bx - 1, yb + 4, (bw >> 1), 1, WD[1]); px(cx + 2, yb + 6, (bw >> 1) - 1, 1, WD[1]); px(bx - 3, yb + 1, bw + 6, 1, WD[0]); px(bx - 2, yb + 1, bw + 4, 1, WD[3]); }
+  // body
+  if (F.body === 0) { /* a cabinet: a sunk front, three keys, a slot the tape comes out of, a crank */
+    box(bx, by, bw, bh, M); px(bx + 2, by + 2, bw - 4, bh - 4, M[1]); px(bx + 2, by + 2, bw - 4, 1, M[0]); px(bx + 2, by + 2, 1, bh - 4, M[0]);
+    for (let k = 0; k < 3; k++) { px(bx + 4 + k * 3, by + 5, 2, 2, Tr[3]); px(bx + 5 + k * 3, by + 5, 1, 1, Tr[4]); }
+    px(bx + 4, by + 10, 7, 1, INK); live.tape = [bx + 6, by + 11]; px(bx + 4, by + 15, 3, 3, PAPER); px(bx + 5, by + 16, 1, 1, INK); px(bx + 9, by + 15, 3, 1, Tr[2]); px(bx + 9, by + 17, 3, 1, Tr[2]);
+    px(bx + bw, by + 8, 3, 1, Tr[0]); px(bx + bw + 2, by + 6, 2, 3, Tr[0]); px(bx + bw + 2, by + 6, 1, 2, Tr[3]); }
+  else if (F.body === 1) { /* a boiler: banded, a gauge, a fire door */
+    round(bx, by, bw, bh, M, 3); px(bx + 1, by + 4, bw - 2, 1, Tr[1]); px(bx + 1, by + bh - 6, bw - 2, 1, Tr[1]); for (let k = 0; k < 4; k++) { px(bx + 3 + k * 4, by + 4, 1, 1, Tr[4]); px(bx + 3 + k * 4, by + bh - 6, 1, 1, Tr[4]); }
+    px(bx + 5, by + 6, 5, 5, INK); px(bx + 6, by + 7, 3, 3, PAPER); px(bx + 7, by + 8, 2, 1, '#c8362a'); px(bx + 12, by + 7, 3, 1, INK); live.tape = [bx + 13, by + 8];
+    px(bx + 5, by + bh - 4, 8, 3, INK); live.fire = [bx + 6, by + bh - 3, 6, 1]; px(bx + bw - 1, by + 2, 2, 2, Tr[0]); live.pipe = [bx + bw + 1, by + 1]; }
+  else if (F.body === 2) { /* a clerk's desk: a sloped top with a ledger on it, drawers */
+    box(bx, by + 4, bw, bh - 4, M); for (let r = 0; r < 4; r++) { px(bx + 2 * (4 - r) - 1, by + r, bw - 2 * (4 - r) + 2, 1, M[0]); px(bx + 2 * (4 - r), by + r, bw - 2 * (4 - r), 1, r === 0 ? M[4] : M[3]); }
+    px(bx + 9, by + 1, 8, 3, PAPER); px(bx + 10, by + 2, 5, 1, INK); live.tape = [bx + 4, by + 4];
+    for (let k = 0; k < 2; k++) { px(bx + 2 + k * 9, by + 7, 7, 4, M[1]); px(bx + 2 + k * 9, by + 7, 7, 1, M[0]); px(bx + 5 + k * 9, by + 9, 1, 1, Tr[4]); } px(bx + 2, by + bh - 2, bw - 4, 1, M[1]); }
+  else if (F.body === 3) { /* a column: fluted, a plate, a slot */
+    box(bx, by + 2, bw, bh - 4, M); for (let k = 2; k < bw - 1; k += 2) px(bx + k, by + 3, 1, bh - 6, M[1]); box(bx - 1, by, bw + 2, 2, M); box(bx - 1, by + bh - 2, bw + 2, 2, M);
+    px(bx + 2, by + 8, bw - 4, 5, Tr[0]); px(bx + 3, by + 9, bw - 6, 3, Tr[3]); px(bx + 4, by + 10, bw - 8, 1, INK); px(bx + 4, by + 16, 4, 1, INK); live.tape = [bx + 5, by + 17]; }
+  else if (F.body === 4) { /* a pot-bellied stove: a grille with fire behind it, a pipe */
+    form(bx, by, bw, bh, r => { const m = Math.min(r, bh - 1 - r); return m < 2 ? 3 - m : m < 4 ? 1 : 0; }, M);
+    px(bx + 4, by + 6, 8, 7, INK); live.fire = [bx + 5, by + 7, 6, 5]; for (let k = 0; k < 3; k++) px(bx + 6 + k * 2, by + 6, 1, 7, Tr[1]); px(bx + 4, by + 5, 8, 1, Tr[3]);
+    px(bx + 3, by + 15, 5, 1, INK); live.tape = [bx + 4, by + 16]; px(bx + bw - 3, by - 3, 3, 4, Tr[0]); px(bx + bw - 3, by - 3, 2, 4, Tr[2]); live.pipe = [bx + bw - 2, by - 5]; }
+  else { /* a till: a stepped box with rows of keys and its tabs up */
+    box(bx, by + 8, bw, bh - 8, M); box(bx + 2, by, bw - 4, 8, M); for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) { px(bx + 2 + k * 3, by + 10 + r * 3, 2, 2, Tr[3]); px(bx + 3 + k * 3, by + 10 + r * 3, 1, 1, Tr[4]); }
+    px(bx + 4, by + 2, bw - 8, 4, INK); for (let k = 0; k < 3; k++) px(bx + 5 + k * 3, by + 3, 2, 2, PAPER); px(bx + bw - 1, by + 9, 3, 1, Tr[0]); px(bx + bw + 1, by + 7, 2, 3, Tr[3]); live.tape = [bx + 3, by + 16]; px(bx + 2, by + 16, 5, 1, INK); }
+  // neck and head
+  const ny = by - 2; px(cx - 2, ny - 1, 5, 3, Tr[0]); px(cx - 1, ny - 1, 3, 3, Tr[2]); px(cx + 1, ny - 1, 1, 3, Tr[3]);
+  let hy, hh, hw;
+  if (F.head === 0) { hw = 11; hh = 9; hy = ny - 1 - hh; box(cx - 5, hy, hw, hh, M); for (let yy = -3; yy <= 3; yy++) { const w2 = Math.round(Math.sqrt(10 - yy * yy)); px(cx - w2, hy + 4 + yy, w2 * 2 + 1, 1, INK); } live.lamp = [cx - 2, hy + 2, 5, 5, 'disc']; px(cx - 5, hy + hh - 2, 2, 1, Tr[3]); px(cx + 4, hy + hh - 2, 2, 1, Tr[3]); }
+  else if (F.head === 1) { hw = 11; hh = 11; hy = ny - 1 - hh; round(cx - 5, hy, hw, hh, Tr, 3); for (let yy = -3; yy <= 3; yy++) { const w2 = Math.round(Math.sqrt(12 - yy * yy)); px(cx - w2, hy + 5 + yy, w2 * 2 + 1, 1, PAPER); } for (const [a, c] of [[0, -3], [3, 0], [0, 3], [-3, 0]]) px(cx + a, hy + 5 + c, 1, 1, INK); live.lamp = [cx, hy + 5, 1, 1, 'needle']; }
+  else if (F.head === 2) { hw = 9; hh = 11; hy = ny - 1 - hh; px(cx - 4, hy + hh - 2, 9, 2, Tr[0]); px(cx - 3, hy + hh - 2, 7, 1, Tr[3]); for (let r = 0; r < hh - 2; r++) { const i = r < 2 ? 2 - r : 0; px(cx - 4 + i, hy + r, 1, 1, GLASS); px(cx + 4 - i, hy + r, 1, 1, GLASS); } px(cx - 2, hy, 5, 1, GLASS); px(cx + 2, hy + 2, 1, 3, '#ffffff'); px(cx, hy + 5, 1, 4, Tr[1]); live.lamp = [cx - 1, hy + 3, 3, 3, 'glow']; }
+  else if (F.head === 3) { hw = 9; hh = 8; hy = ny - 1 - hh; box(cx - 5, hy, hw, hh, M); px(cx - 3, hy + 2, 3, 3, INK); live.lamp = [cx - 3, hy + 2, 3, 3, 'eye']; for (let k = 0; k < 6; k++) { const hh2 = 2 + k; px(cx + 4 + k, hy + 4 - (hh2 >> 1), 1, hh2 + 1, k === 5 ? Tr[4] : Tr[2]); px(cx + 4 + k, hy + 4 - (hh2 >> 1) - 1, 1, 1, Tr[0]); px(cx + 4 + k, hy + 5 + ((hh2 + 1) >> 1), 1, 1, Tr[0]); } px(cx + 10, hy, 1, 9, Tr[0]); }
+  else if (F.head === 4) { hw = 13; hh = 6; hy = ny - 1 - hh; box(cx - 6, hy + 1, hw, 4, M); for (const ex of [cx - 5, cx + 1]) { px(ex, hy, 5, 6, INK); } live.lamp = [cx - 4, hy + 1, 3, 4, 'twin', cx + 2]; }
+  else { hw = 11; hh = 10; hy = ny - 1 - hh; for (let r = 0; r < 4; r++) { px(cx - 1 - r - 1, hy + r, 2 * r + 5, 1, Tr[0]); px(cx - r - 1, hy + r, 2 * r + 3, 1, r === 0 ? Tr[4] : Tr[2]); } px(cx - 4, hy + 4, 9, 5, INK); px(cx - 5, hy + 9, 11, 1, Tr[0]); px(cx - 4, hy + 9, 9, 1, Tr[3]); px(cx - 4, hy + 4, 1, 5, Tr[1]); px(cx + 4, hy + 4, 1, 5, Tr[1]); live.lamp = [cx - 2, hy + 5, 5, 3, 'glow']; }
+  // what it sends with, on its head
+  const ty = hy - 1; live.at = [cx, ty];
+  if (F.top === 'mast') { px(cx - 1, ty - 10, 1, 11, Tr[0]); px(cx, ty - 10, 1, 11, WD[2]); px(cx - 3, ty - 8, 7, 1, WD[0]); px(cx - 4, ty - 5, 9, 1, WD[0]); for (const ix of [cx - 3, cx + 3]) px(ix, ty - 9, 1, 1, PAPER); for (const ix of [cx - 4, cx + 4]) px(ix, ty - 6, 1, 1, PAPER); for (let k = 0; k < 20; k++) px(cx + 4 + k, ty - 6 - Math.round(k * 0.55), 1, 1, k % 2 ? INK : '#3a3644'); live.wire = [cx + 4, ty - 6]; }
+  else if (F.top === 'arm') { px(cx - 1, ty - 9, 1, 10, Tr[0]); px(cx, ty - 9, 1, 10, Tr[2]); px(cx - 1, ty - 10, 3, 2, Tr[0]); live.arm = [cx, ty - 9]; }
+  else if (F.top === 'helio') { px(cx, ty - 5, 1, 6, Tr[0]); px(cx + 1, ty - 5, 1, 6, Tr[2]); for (let yy = -3; yy <= 3; yy++) { const w2 = Math.round(Math.sqrt(11 - yy * yy)); px(cx - w2, ty - 8 + yy, w2 * 2 + 2, 1, Tr[0]); } for (let yy = -2; yy <= 2; yy++) { const w2 = Math.round(Math.sqrt(5.5 - yy * yy)); px(cx - w2, ty - 8 + yy, w2 * 2 + 2, 1, '#cfe6f0'); } px(cx + 1, ty - 9, 1, 1, '#ffffff'); live.helio = [cx - 2, ty - 10, 6, 5]; }
+  else if (F.top === 'pigeon') { box(cx - 4, ty - 5, 9, 5, WD); px(cx - 1, ty - 3, 3, 3, INK); px(cx - 5, ty - 7, 11, 1, WD[0]); px(cx - 4, ty - 7, 9, 1, WD[3]); px(cx - 3, ty - 8, 7, 1, WD[0]); live.bird = [cx + 1, ty - 11]; }
+  else if (F.top === 'bell') { px(cx - 4, ty - 9, 1, 10, Tr[0]); px(cx + 4, ty - 9, 1, 10, Tr[0]); px(cx - 4, ty - 10, 9, 1, Tr[0]); px(cx - 3, ty - 9, 7, 1, Tr[2]); live.bell = [cx, ty - 8]; }
+  else { px(cx, ty - 6, 1, 7, Tr[0]); px(cx + 1, ty - 6, 1, 7, Tr[2]); box(cx - 2, ty - 11, 6, 5, Tr); px(cx - 1, ty - 10, 4, 3, INK); live.blink = [cx - 1, ty - 10, 4, 3]; }
+  // worn the way the island wears things
+  const top = ty - 12, hash3 = (a, b) => hash32(strSeed(l.id) + a * 131 + b * 17) / 4294967296;
+  if (F.nat === 'cold') { px(bx, by - 1, bw, 1, '#f4f8ff'); px(bx + 2, by - 2, bw - 5, 1, '#f4f8ff'); px(cx - (hw >> 1), hy - 1, hw - 1, 1, '#f4f8ff'); for (let k = 0; k < 3; k++) { const ix = bx + 2 + Math.floor(hash3(k, 1) * (bw - 4)); px(ix, by + bh, 1, 2 + (k & 1), '#d8ecff'); } px(bx - 5, gy, 8, 1, '#f4f8ff'); px(bx + bw - 2, gy, 7, 1, '#e4ecf8'); }
+  else if (F.nat === 'wet') { for (let k = 0; k < 9; k++) { const mx = bx + Math.floor(hash3(k, 2) * bw), my = by + bh - 1 - Math.floor(hash3(k, 3) * 7); px(mx, my, 1 + (k & 1), 1, k % 3 ? '#4f7a3a' : '#6f9a4a'); } px(bx - 3, gy, 4, 1, '#4f7a3a'); px(bx + bw, gy, 3, 1, '#6f9a4a'); }
+  else if (F.nat === 'fire') { for (let k = 0; k < 8; k++) { const mx = bx + Math.floor(hash3(k, 4) * bw), my = by + Math.floor(hash3(k, 5) * 6); px(mx, my, 2, 1, 'rgba(10,8,12,0.55)'); } px(cx - (hw >> 1), hy, hw - 1, 1, 'rgba(10,8,12,0.4)'); }
+  else if (F.nat === 'dry') { px(bx - 5, gy, bw + 10, 1, '#d8c08a'); px(bx - 2, gy - 1, 5, 1, '#d8c08a'); px(bx + bw - 3, gy - 1, 6, 1, '#c8ae78'); px(bx + 1, by, bw - 2, 1, M[4]); }
+  else if (F.nat === 'green') { for (const tx of [bx - 4, bx - 2, bx + bw + 1, bx + bw + 3]) { px(tx, gy - 1 - (tx & 1), 1, 2 + (tx & 1), '#5f9a44'); } }
+  else { px(bx + 1, by + bh - 3, 2, 2, INK); px(bx + 1, by + bh - 3, 1, 1, '#c79aff'); }
+  if (F.perch && F.nat !== 'fire' && F.top !== 'pigeon' && F.body !== 4) { const gx = bx + 1, gyy = by - 1; px(gx, gyy - 3, 4, 2, '#f0f0f0'); px(gx + 3, gyy - 4, 2, 2, '#f0f0f0'); px(gx + 5, gyy - 3, 1, 1, '#e8a030'); px(gx - 1, gyy - 2, 2, 1, '#8a8f98'); px(gx + 1, gyy - 1, 1, 1, '#e8a030'); px(gx + 4, gyy - 4, 1, 1, INK); } /* a gull has taken to it */
+  C = { cv, dark: darkOf(cv), w: CW, h: gy - Math.max(0, top) + 1, cx, gy, live, F };
+  FACTOR_C.set(l.id, C); return C;
+}
+// What moves: the lamp in its head (by what the Factor is doing: idle, reckoning, a yes, a no, an owner lost), the tape, the thing
+// it sends with. Drawn into any context at any scale: the strip at 1, a sheet's picture at 3.
+function factorLive(x, C, ox, oy, sc, t, state) {
+  const L = C.live, F = C.F, px = (X, Y, w, h, c) => { x.fillStyle = c; x.fillRect(ox + X * sc, oy + Y * sc, w * sc, h * sc); };
+  const think = state === 'think', blink = Math.floor(t / (think ? 110 : 480)) & 1, col = state === 'yes' ? '#7fe08a' : state === 'no' ? '#e26b5a' : state === 'gone' ? (blink ? '#ff5a4a' : '#5a1a14') : think ? (blink ? '#ffd27a' : '#a86a10') : (Math.sin(t / 700) > -0.4 ? F.lamp : kCss(kMix(kHex(F.lamp), kHex('#15121c'), 0.5)));
+  if (L.lamp) { const [lx, ly, lw, lh, kind, x2] = L.lamp;
+    if (kind === 'needle') { const a = think ? t / 90 : state === 'yes' ? -0.9 : state === 'no' || state === 'gone' ? 2.4 : Math.sin(t / 900) * 0.8 - 1.57, dx = Math.round(Math.cos(a) * 2), dy = Math.round(Math.sin(a) * 2); px(lx, ly, 1, 1, '#15121c'); px(lx + dx, ly + dy, 1, 1, '#c8362a'); px(lx + Math.sign(dx), ly + Math.sign(dy), 1, 1, '#c8362a'); px(lx - 1, ly + 4, 3, 1, col); }
+    else if (kind === 'disc') { px(lx + 1, ly, lw - 2, lh, col); px(lx, ly + 1, lw, lh - 2, col); px(lx + lw - 2, ly + 1, 1, 1, '#ffffff'); }
+    else if (kind === 'twin') { px(lx, ly, lw, lh, col); px(x2, ly, lw, lh, state === 'idle' || !state ? (blink ? col : '#3a3440') : col); px(lx + lw - 1, ly, 1, 1, '#ffffff'); px(x2 + lw - 1, ly, 1, 1, '#ffffff'); }
+    else if (kind === 'eye') { px(lx, ly, lw, lh, col); px(lx + 1 + (think ? blink : 0), ly + 1, 1, 1, '#15121c'); }
+    else { px(lx, ly, lw, lh, col); px(lx + 1, ly + 1, Math.max(1, lw - 2), Math.max(1, lh - 2), '#fff6d8'); } }
+  if (L.tape) { const n = think ? 2 + (Math.floor(t / 120) % 4) : state && state !== 'idle' ? 5 : 2; px(L.tape[0], L.tape[1], 2, n, '#f0e8cc'); for (let k = 1; k < n; k += 2) px(L.tape[0], L.tape[1] + k, 1, 1, '#15121c'); }
+  if (L.fire) { const [fx, fy, fw, fh] = L.fire; for (let k = 0; k < fw; k++) { const hgt = 1 + Math.floor((Math.sin(t / 130 + k * 1.7) * 0.5 + 0.5) * fh); px(fx + k, fy + fh - hgt, 1, hgt, (k + Math.floor(t / 160)) % 3 ? '#ff8a30' : '#ffd060'); } }
+  if (L.pipe) { for (let k = 0; k < 3; k++) { const u = ((t / 1400) + k / 3) % 1; px(L.pipe[0] + Math.round(Math.sin(u * 5 + k) * 1.5), L.pipe[1] - Math.round(u * 9), 2, 2, `rgba(236,236,240,${(0.55 * (1 - u)).toFixed(2)})`); } }
+  if (L.wire && think) { const u = (t / 500) % 1, k = Math.floor(u * 20); px(L.wire[0] + k, L.wire[1] - Math.round(k * 0.55), 2, 1, '#fff6a0'); }
+  if (L.arm) { const up = think ? Math.floor(t / 260) % 3 : state === 'yes' ? 0 : state === 'no' || state === 'gone' ? 2 : 1, [ax, ay] = L.arm; for (let k = 1; k <= 6; k++) { const dy = up === 0 ? -Math.round(k * 0.8) : up === 2 ? Math.round(k * 0.8) : 0; px(ax + k, ay + dy, 1, 2, k > 4 ? '#c8362a' : '#f0e8cc'); } }
+  if (L.helio && (think ? blink : Math.sin(t / 1900) > 0.96)) { const [hx, hy2, hw2, hh2] = L.helio; px(hx + 1, hy2 + 1, hw2 - 2, hh2 - 2, '#ffffff'); px(hx - 2, hy2 + 2, hw2 + 4, 1, 'rgba(255,255,220,0.8)'); px(hx + 2, hy2 - 2, 1, hh2 + 4, 'rgba(255,255,220,0.8)'); }
+  if (L.bird) { const [bx2, by2] = L.bird, u = think ? ((t - (factorSent || 0)) / 900) : -1; if (u >= 0 && u < 1) { const fx2 = bx2 + Math.round(u * 16), fy2 = by2 - Math.round(u * 12), fl = Math.floor(t / 90) & 1; px(fx2, fy2, 3, 1, '#c8ccd4'); px(fx2 - 1, fy2 - (fl ? 1 : -1), 2, 1, '#e8ecf0'); px(fx2 + 3, fy2, 1, 1, '#e8a030'); } else if (!think || u < 0) { px(bx2 - 2, by2, 4, 2, '#c8ccd4'); px(bx2 + 1, by2 - 1, 2, 2, '#c8ccd4'); px(bx2 + 3, by2, 1, 1, '#e8a030'); px(bx2 + 2, by2 - 1, 1, 1, '#15121c'); px(bx2 - 3, by2 + 1, 2, 1, '#8a8f98'); } }
+  if (L.bell) { const sw = think ? Math.round(Math.sin(t / 70) * 2) : 0, [bx3, by3] = L.bell; px(bx3 + sw - 1, by3, 3, 1, '#d8b060'); px(bx3 + sw - 2, by3 + 1, 5, 3, '#c9a24a'); px(bx3 + sw - 3, by3 + 4, 7, 1, '#8a6a20'); px(bx3 + sw + 1, by3 + 1, 1, 2, '#f4e0a0'); px(bx3 - sw, by3 + 5, 1, 1, '#3a2a12'); }
+  if (L.blink) { const [kx, ky, kw, kh] = L.blink; px(kx, ky, kw, kh, think ? (blink ? '#fff6a0' : '#3a3440') : Math.sin(t / 1300) > 0.7 ? F.lamp : '#3a3440'); }
+  if (state === 'gone') { for (let k = 0; k < 3; k++) { const u = ((t / 1100) + k / 3) % 1; px(L.at[0] - 1 + Math.round(Math.sin(u * 6 + k) * 2), L.at[1] - 4 - Math.round(u * 12), 2, 2, `rgba(60,56,64,${(0.7 * (1 - u)).toFixed(2)})`); } }
+}
+let factorSent = 0; // when the Factor last sent an offer (its pigeon leaves then)
+// on the strip, its feet on the ground line at world x
+function drawFactor(l, x, gy, t, nt) {
+  const C = factorSprite(l), ox = Math.round(x - C.cx), oy = gy - C.gy;
+  g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(ox + C.cx - 9, gy, 18, 1);
+  g.drawImage(C.cv, ox, oy); if (nt > 0.02) { g.globalAlpha = nt * T_BANK.night; g.drawImage(C.dark, ox, oy); g.globalAlpha = 1; }
+  factorLive(g, C, ox, oy, 1, t, 'idle');
+  if (nt > 0.3 && C.live.lamp) halo(ox + C.live.lamp[0] + 2, oy + C.live.lamp[1] + 2, 9, [255, 200, 110], (nt - 0.3) * 0.5);
+}
+// in a sheet: every <canvas class="factor"> is this island's Factor at three times size, doing what the deal has it doing
+let factorTimer = 0;
+function factorState() { if (sheetKind !== 'deal') return 'idle'; const l = loc(), d = deedOf(l, dealId); if (!d) return 'idle'; if (dealSay) { const st = dealStage(); return st < 3 ? 'think' : dealSay.out === 'gone' ? 'gone' : dealSay.out === 'no' ? 'no' : 'yes'; } return deedState(l, d.id) === 'lock' ? 'gone' : deedState(l, d.id) === 'own' ? 'yes' : 'idle'; }
+function factorDraw() {
+  const cvs = document.querySelectorAll('#sheet canvas.factor'); if (!cvs.length) { clearInterval(factorTimer); factorTimer = 0; return; }
+  const l = loc(), C = factorSprite(l), t = now(), st = factorState();
+  cvs.forEach(cv => { const x = cv.getContext('2d'), sc = 3, w = cv.width, h = cv.height; x.imageSmoothingEnabled = false; x.fillStyle = '#0a1020'; x.fillRect(0, 0, w, h); x.fillStyle = '#16203a'; x.fillRect(0, h - 15, w, 15); x.fillStyle = '#22304e'; x.fillRect(0, h - 15, w, 3);
+    const ox = Math.round(w / 2 - C.cx * sc), oy = h - 12 - C.gy * sc; x.drawImage(C.cv, ox, oy, C.cv.width * sc, C.cv.height * sc); factorLive(x, C, ox, oy, sc, t, st); });
+  if (!factorTimer) factorTimer = setInterval(factorDraw, 90);
+}
+const factorBox = (l, say, cls, deal) => { const F = factorOf(l); if (deal) return `<div class="box keeper factor deal"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="tape ${cls || ''}" id="ftape"><span class="hd">THE FACTOR · No. ${F.no}</span>${say}</div></div></div>`;
+  return `<div class="box keeper factor"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="kside"><div class="name">The Factor<small>No. ${F.no} · ${F.metal}, with ${FACTOR_HOW[F.top]}. It stands for the landowners of ${l.name}: it reckons an offer, sends it, and prints what they answer.</small></div></div></div><div class="tape ${cls || ''}" id="ftape">${say}</div></div>`; };
+// --- a holding's sign on the strip ---
+// A post and a board with what it is on it (a fish, a track, a pick): grey and sealed while it is somebody's, fresh with a pennant once
+// it is yours, struck through where its owner will not deal with you. The private ground has a chain across its way in, the private
+// working a small shaft house.
+const SIGN_C = new Map();
+function signSprite(kind, st) {
+  const key = kind + '|' + st; let C = SIGN_C.get(key); if (C) return C;
+  const cv = document.createElement('canvas'); cv.width = 34; cv.height = 34; const x = cv.getContext('2d'), px = (X, Y, w, h, c) => { x.fillStyle = c; x.fillRect(X, Y, w, h); }, cx = 17, gy = 33;
+  const wood = st === 'own' ? ['#3a2814', '#8a6236', '#b0844c', '#d8ac6c'] : st === 'lock' ? ['#1c1a1c', '#3a3638', '#4c484a', '#66605e'] : ['#2a2622', '#5a544a', '#74695c', '#928674'], ink = st === 'own' ? '#2a1a08' : '#1a1818';
+  if (kind === 'mine') { /* the shaft house */ px(cx - 15, gy - 17, 14, 18, '#1a1410'); px(cx - 14, gy - 16, 12, 17, '#5a4630'); for (let k = 0; k < 4; k++) px(cx - 14 + k * 3, gy - 16, 1, 17, '#44341f'); px(cx - 11, gy - 11, 7, 12, '#0c0a0c'); px(cx - 12, gy - 12, 9, 1, '#8a6a44'); px(cx - 12, gy - 12, 1, 13, '#8a6a44'); px(cx - 4, gy - 12, 1, 13, '#6a5236'); for (let k = 0; k < 9; k++) { px(cx - 16 + k, gy - 18 - Math.min(k, 3), 1, 2, '#2a2018'); px(cx - 1 - k, gy - 18 - Math.min(k, 3), 1, 2, '#2a2018'); } px(cx - 13, gy - 21, 10, 1, '#3a2c1e'); if (st === 'own') px(cx - 9, gy - 8, 3, 3, '#ffb640'); else { px(cx - 11, gy - 7, 7, 1, '#6a5236'); px(cx - 11, gy - 4, 7, 1, '#6a5236'); } }
+  if (kind === 'hunt') { /* two posts and what hangs between them */ for (const sx of [cx - 14, cx - 4]) { px(sx - 1, gy - 12, 4, 13, '#1a1410'); px(sx, gy - 11, 2, 12, '#6a5236'); px(sx + 1, gy - 11, 1, 12, '#8a6a44'); px(sx - 1, gy - 13, 4, 1, '#8a6a44'); } if (st === 'own') { px(cx - 12, gy - 3, 2, 1, '#8a8478'); px(cx - 11, gy - 2, 3, 1, '#8a8478'); } else for (let k = 0; k < 8; k++) px(cx - 12 + k, gy - 8 + (k < 4 ? k >> 1 : (7 - k) >> 1), 1, 1, k & 1 ? '#8a8478' : '#4a4640'); }
+  px(cx - 1, gy - 22, 4, 23, wood[0]); px(cx, gy - 21, 2, 22, wood[1]); px(cx + 1, gy - 21, 1, 22, wood[2]); // the post
+  px(cx - 8, gy - 31, 17, 12, wood[0]); px(cx - 7, gy - 30, 15, 10, wood[2]); px(cx - 7, gy - 30, 15, 1, wood[3]); px(cx - 7, gy - 21, 15, 1, wood[1]); px(cx - 7, gy - 26, 15, 1, wood[1]); // the board
+  const I = kind === 'spot' ? ['..#####..#', '.#########', '.###.#####', '..#####..#'] : kind === 'hunt' ? ['.#.#.#....', '.#.#.#....', '..###.....', '.#####....', '..###.....'] : ['.#######..', '#...#...#.', '....#.....', '....#.....', '....#.....'];
+  I.forEach((row, r) => { for (let c = 0; c < row.length; c++) if (row[c] === '#') px(cx - 5 + c + (kind === 'hunt' ? 2 : 0), gy - 29 + r + (kind === 'spot' ? 1 : 0), 1, 1, ink); });
+  if (st === 'own') { px(cx + 1, gy - 37 + 4, 1, 3, wood[0]); px(cx + 2, gy - 33, 5, 3, '#4fc08a'); px(cx + 2, gy - 33, 5, 1, '#8fe0b0'); px(cx + 6, gy - 32, 1, 1, '#1c2a1c'); }
+  else if (st === 'lock') { for (let k = 0; k < 9; k++) { px(cx - 5 + k, gy - 30 + k, 2, 1, '#c8362a'); px(cx + 4 - k, gy - 30 + k, 2, 1, '#c8362a'); } }
+  else { px(cx + 3, gy - 23, 4, 4, '#7a1c14'); px(cx + 4, gy - 22, 2, 2, '#c8362a'); px(cx + 4, gy - 19, 1, 2, '#7a1c14'); } /* a seal on it */
+  C = { cv, dark: darkOf(cv), cx, gy }; SIGN_C.set(key, C); return C;
+}
+function drawDeeds(l, DS, gy, t, nt) {
+  const gAt = X => X >= DS.SX ? shoreTop(l, Math.min(shoreW - 1, Math.max(0, (X - DS.SX) | 0))) : gy;
+  for (const d of deedsOf(l)) { const X = DS.xs[d.id] | 0, st = deedState(l, d.id), y = gAt(X), C = signSprite(d.kind, st);
+    g.drawImage(C.cv, X - C.cx, y - C.gy); if (nt > 0.02) { g.globalAlpha = nt * T_BANK.night; g.drawImage(C.dark, X - C.cx, y - C.gy); g.globalAlpha = 1; }
+    if (st === 'own') { const c = d.kind === 'spot' && S.spot !== d.id ? spotClosed(l, d.id) : null, yy = (y - T_DEED.sign + Math.sin(t / 300 + X) * 1.5) | 0; if (c) drawClosed(X, y, yy); else drawMark(X, yy); } }
+  drawFactor(l, DS.fx, gy, t, nt); drawMark(DS.fx, (gy - factorSprite(l).h - 7 + Math.sin(t / 300 + DS.fx) * 1.5) | 0);
+}
+// --- crossing the island ---
+// To a holding once it is bought, to a water of your own from the strip, to the Factor from a sign: he goes on foot and it is shown,
+// the island's own country going by behind him. A long way is shown in two cuts (he sets off; he arrives). A tap skips it.
+function trekTo(x, fn, say, face) {
+  if (!ISL) return; const K = T_DEED.trek, sp = T.walkSpeed * K.pace, d = Math.abs(x - ISL.px);
+  ISL.walk = 0; ISL.lying = false; ISL.auto = { kind: 'trek', x, t0: now(), fn, say: say || '', face: face || 0, moving: true, far: d / sp * 1000 > K.max, done: false };
+  isleUI = ''; renderIsle();
+}
+function stepTrek(dt) {
+  const A = ISL.auto, K = T_DEED.trek, sp = T.walkSpeed * K.pace, n = now(); let dx = A.x - ISL.px;
+  if (A.skip && !A.cutting) { ISL.px = A.x; dx = 0; }
+  if (Math.abs(dx) > 1) { ISL.px += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt); ISL.dir = Math.sign(dx); ISL.anim += dt * T.walkFps * K.pace; A.moving = true;
+    const tail = K.tail * sp / 1000; // a long way: he sets off, the picture goes dark, and he is nearly there
+    if (A.far && !A.cut && n - A.t0 > K.lead && Math.abs(dx) > tail + sp * 0.75) { A.cut = true; A.cutting = true; const dir = Math.sign(dx); fadeTo(() => { if (ISL && ISL.auto === A) { ISL.px = A.skip ? A.x : A.x - dir * tail; A.cutting = false; } }); }
+    return; }
+  if (A.cutting) return;
+  A.moving = false; if (!A.done) { A.done = true; const fn = A.fn; ISL.auto = null; ISL.px = A.x; if (A.face) ISL.dir = A.face; isleUI = ''; if (fn) fn(); if (MODE === 'island') renderIsle(); }
+}
+function trekSkip() { if (ISL && ISL.auto && ISL.auto.kind === 'trek') { ISL.auto.skip = true; return true; } return false; }
+// --- deals ---
+let dealId = '', dealSay = null;
+const dealStage = () => { if (!dealSay) return 9; const e = now() - dealSay.at, R = T_DEED.reckon; return e < R[0] ? 0 : e < R[1] ? 1 : e < R[2] ? 2 : 3; };
+function openDeal(id) { dealId = id; dealSay = null; openSheet('deal'); }
+// to the Factor about a holding: on foot if he is on the strip, by the cut if he is fishing
+function deedAsk(id) {
+  const l = loc(), d = deedOf(l, id); if (!d) return; closeSheet();
+  if (deedState(l, id) === 'lock') { toast(`${cap1(lowThe(d.name))}: shut to you. ${cap1(d.owner.name)} will not deal with you.`); return; }
+  const DS = deedSpots(l), open = () => openDeal(id);
+  if (MODE === 'island' && ISL && !ISL.lv && !ISL.auto) { if (Math.abs(ISL.px - DS.fw) < 5) { ISL.dir = -1; open(); } else trekTo(DS.fw, open, 'To the Factor, in the village.', -1); }
+  else fadeTo(() => { enterIsland('factor'); open(); });
+}
+// across the island to a holding of yours: a water and a ground are gone into, a working is walked to (a descent is begun when you say)
+function deedGo(id, bought) {
+  const l = loc(), d = deedOf(l, id); if (!d || deedState(l, id) !== 'own') return; closeSheet();
+  const go = () => { const sp = isleSpots(l).find(s => s.id === 'd:' + id); if (!sp || !ISL) return; if (sp.closed) { toast(sp.hint); return; }
+    trekTo(sp.x, () => { if (d.kind === 'mine') { if (bought) toast(`${cap1(d.name)}. The way down is yours when you want it.`); return; } startEntry(sp); }, `Across the island to ${lowThe(d.name)}.`); };
+  if (MODE !== 'island' || !ISL || ISL.lv) fadeTo(() => { enterIsland('factor'); go(); }); else go();
+}
+function deedPay() {
+  const l = loc(), d = deedOf(l, dealId); if (!d || deedState(l, d.id) !== 'sale' || dealStage() < 3) return;
+  const p = deedPrice(l, d); if (S.money < p) { toast(`You are ${money(p - S.money)} short.`); return; }
+  S.money -= p; const R = deedRecMake(l, d.id); R.st = 'own'; R.paid = p; clearTimeout(saveT); saveNow();
+  toast(`${cap1(lowThe(d.name))} is yours. ${cap1(d.owner.name)} ${d.owner.many ? 'have' : 'has'} signed.`); deedGo(d.id, true);
+}
+// One ask. It is settled and kept the moment it is made (shutting the page changes nothing); the Factor then takes a moment over it.
+function haggle(askId) {
+  const l = loc(), d = deedOf(l, dealId), A = T_DEED.asks.find(a => a.id === askId); if (!d || !A || deedState(l, d.id) !== 'sale' || dealStage() < 3) return;
+  const R = deedRecMake(l, d.id); if (R.last) return;
+  const risk = deedRisk(l, d, A), k0 = R.k == null ? 1 : R.k, p0 = deedPrice(l, d), fl = d.owner.floor, pick = a => a[(d.owner.voice + (R.n || 0)) % a.length]; let out;
+  R.h = (R.h || 0) + A.heat; R.n = (R.n || 0) + 1;
+  if (Math.random() < risk) { R.st = 'lock'; out = 'gone'; }
+  else if (k0 <= fl + 1e-9) { R.last = 1; out = 'no'; }
+  else { const k1 = k0 * (1 - A.cut); R.k = Math.max(fl, k1); out = k1 < fl - 1e-9 ? 'counter' : 'yes'; if (deedPrice(l, d) >= p0) { R.last = 1; out = 'no'; } }
+  clearTimeout(saveT); saveNow();
+  factorSent = now() + T_DEED.reckon[0];
+  dealSay = { at: now(), ask: A, offer: deedRound(d.ask0 * k0 * (1 - A.cut)), out, p0, p1: deedPrice(l, d), risk, quote: pick(OWN_SAY[out]) };
+  renderSheet(); T_DEED.reckon.forEach(ms => setTimeout(() => { if (sheetKind === 'deal' && dealSay) renderSheet(); }, ms + 30));
+}
+// the tape: what the Factor has printed so far
+function dealTape(l, d) {
+  const own = d.owner.name.toUpperCase(), F = factorOf(l), st = deedState(l, d.id);
+  if (!dealSay) return st === 'own' ? `DEED ON RECORD. ${lowThe(d.name).toUpperCase()} IS YOURS.` : st === 'lock' ? `${own} WILL NOT DEAL WITH YOU. THIS HOLDING IS SHUT TO YOU FOR GOOD.` : `RECKONED. ${own} ${d.owner.many ? 'ASK' : 'ASKS'} ${money(deedPrice(l, d))}. PAY IT, OR HAVE ME CARRY AN OFFER.`;
+  const sg = dealStage(), a = ['RECKONING AN OFFER…'];
+  if (sg >= 1) a.push(`${money(dealSay.offer)}. ${FACTOR_SEND[F.top]}.`);
+  if (sg >= 2) a.push(`WAITING ON ${own}…`);
+  if (sg >= 3) return `<b class="q">${dealSay.quote}</b>` + (dealSay.out === 'yes' ? `AGREED AT ${money(dealSay.p1)}.` : dealSay.out === 'counter' ? `COUNTERED AT ${money(dealSay.p1)}.` : dealSay.out === 'no' ? `NO LOWER THAN ${money(dealSay.p1)}. THE LAST WORD.` : 'OFFENCE TAKEN. SHUT TO YOU FOR GOOD.');
+  return a.join('<br>');
+}
+// the first time on an island with owners: what the engine in the village is
+function factorTell() { if (!deeded(loc()) || S.prologue || (S.told && S.told.factor) || tutHere()) return; S.told = S.told || {}; S.told.factor = 1; save(); setTimeout(() => toast('A brass engine stands in the village: the Factor. The better waters, a better ground and a better working here have owners, and it sells for them.'), 6800); }
 // ---------- fishing ----------
 const STRAYS = {}; // per island: the set of species that can stray in, computed once
 function straysTo(locId) {
@@ -11524,7 +11896,7 @@ function pool(locId, rig, baitId, t, spotId) {
   if (LOC[locId].noFish) return [];
   const ph = phaseAt(t), wx = weatherAt(t, locId), bt = BAITS[baitId].tier, out = [], sp = spotOf(locId, spotId === undefined ? S.spot : spotId);
   if (sp.boat && S.boat === 'none') return []; // open water: you need something that floats
-  const strays = rig === 'set' ? null : straysTo(locId), far = [], off = sp.boat && !S.prologue ? T.offshore : null, fresh = sp.hidden ? waterFresh(locId, sp.id) : 0, offLuck = (off ? offshoreLuck() : 0) + fresh * T_SIZE.water.luck + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), visit = off ? offVisitors(locId) : null;
+  const strays = rig === 'set' ? null : straysTo(locId), far = [], off = sp.boat && !S.prologue ? T.offshore : null, fresh = sp.hidden ? waterFresh(locId, sp.id) : 0, dw = waterPerk(locId, sp), offLuck = (off ? offshoreLuck() : 0) + fresh * T_SIZE.water.luck + (dw ? dw.luck : 0) + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), visit = off ? offVisitors(locId) : null;
   for (const s of SPECIES) {
     let mult = sp.fish[s.id] || (visit && visit[s.id]), stray = false; // a spot's own roster: overlapping, but each spot has fish the others lack
     if (!mult) { if (!strays || !strays.has(s)) continue; stray = true; } // ...or a stray, far from its own waters
@@ -11566,6 +11938,11 @@ function pool(locId, rig, baitId, t, spotId) {
     for (const x of fishy) { const r = RARITY_RANK[rarityOf(x[0])] || 0; x[1] *= SPT[r] + (RK[r] - SPT[r]) * fresh; }
     const T1 = sum(fishy); if (T1 > 0) for (const x of fishy) x[1] *= T0 / T1;
   }
+  if (dw) { // a private water: the rarer fish weighed up against the common by its grade, whatever the bait has made of the pool; its total stays what it was
+    const fishy = out.filter(x => !x[0].kind && !x[0].legend), sum = a => a.reduce((n, x) => n + x[1], 0), T0 = sum(fishy);
+    for (const x of fishy) x[1] *= dw.rank[RARITY_RANK[rarityOf(x[0])] || 0] || 1;
+    const T1 = sum(fishy); if (T1 > 0) for (const x of fishy) x[1] *= T0 / T1;
+  }
   if (LOC[locId].plenty) { // the one island of its tier: the rarer fish weighed up against the common, whatever else has had its say; the total stays what it was
     const fishy = out.filter(x => !x[0].kind && !x[0].legend), sum = a => a.reduce((n, x) => n + x[1], 0), T0 = sum(fishy), RK = T_PLENTY.rank.spot;
     for (const x of fishy) x[1] *= RK[RARITY_RANK[rarityOf(x[0])] || 0] || 1;
@@ -11594,6 +11971,7 @@ function rollCatch(locId, rig, baitId, t, waitMs) {
   const offS = offshore(locId); if (offS && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / T.offshore.tall)); // deep water grows them a little bigger
   { const hsp = spotOf(locId, S.spot), hf = hsp.hidden && !s.kind ? waterFresh(locId, hsp.id) : 0; if (hf > 0) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + T_SIZE.water.tall * hf))); } // and so does a water nobody fishes, while it is fresh
   if (LOC[locId].islet && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + T_ISLET.tall))); // an islet's water has never been fished
+  const dwp = waterPerk(locId, spotOf(locId, S.spot)); if (dwp && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + dwp.tall))); // a private water is kept: what is in it has had time to grow
   if (LOC[locId].plenty && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + T_PLENTY.tall))); // and so does the one island where nothing has ever gone hungry
   const soak = soakBonus(rig, waitMs || 0, baitId); if (soak > 0) f = Math.min(1, f + (1 - f) * soak * 0.95); // ...but the longer it soaks, the bigger what takes it
   let v = null; // the variant, if any
@@ -11610,11 +11988,11 @@ function rollCatch(locId, rig, baitId, t, waitMs) {
   const kg = s.kind ? 0 : kgOf(s, cm, rnd(-0.08, 0.08));
   const mult = v && !s.mutant ? VARIANTS[v].mult : 1;
   const bw = s.kind ? 1 : (BAITS[baitId].worth || 1); // a fish taken on better bait sells for more
-  return { id: s.id, cm, kg, value: Math.round(valueOf(s, f, trophy, rnd(-T_VALUE.jit, T_VALUE.jit)) * mult * bw * (s.kind ? 1 : wonderK(locId))), trophy, v, stray, capped, won: !s.kind && LOC[locId].wonder ? 1 : undefined, ple: !s.kind && LOC[locId].plenty ? 1 : undefined, off: offS || undefined, hid: spotOf(locId, S.spot).hidden ? 1 : undefined, wx: weatherAt(t, locId) };
+  return { id: s.id, cm, kg, value: Math.round(valueOf(s, f, trophy, rnd(-T_VALUE.jit, T_VALUE.jit)) * mult * bw * (s.kind ? 1 : wonderK(locId)) * (dwp && !s.kind ? dwp.worth : 1)), trophy, v, stray, capped, won: !s.kind && LOC[locId].wonder ? 1 : undefined, ple: !s.kind && LOC[locId].plenty ? 1 : undefined, off: offS || undefined, hid: spotOf(locId, S.spot).hidden ? 1 : undefined, own: dwp && !s.kind ? 1 : undefined, wx: weatherAt(t, locId) };
 }
 // The rod bites within a few seconds. A passive line soaks: a small chance every second, so the wait is exponential (memoryless), sampled
 // once at cast time so it survives closing the game. Nothing waits longer than soakCap means.
-const placeWait = () => LOC[S.loc] && LOC[S.loc].plenty ? T_PLENTY.wait : 1; // where the water is thick with fish every wait is shorter
+const placeWait = () => { const dw = LOC[S.loc] && LOC[S.loc].spots ? waterPerk(S.loc, spot()) : null; return (LOC[S.loc] && LOC[S.loc].plenty ? T_PLENTY.wait : 1) * (dw ? dw.wait : 1); }; // where the water is thick with fish every wait is shorter, and on a private water by its grade
 const passiveMean = (rig, baitId) => (rig === 'set' ? T.setMean : T.trophyMean) * (offshore() ? T.offshore.wait : 1) * placeWait() * (baitId ? baitWait(baitId, spot()) : 1); // offshore every line soaks longer; a bait can shorten or lengthen any wait
 function waitFor(rig, baitId) { if (rig === 'hand') { const w = S.prologue ? T.prologueWait : T.handWait; return rnd(w[0], w[1]) * (offshore() ? T.offshore.wait : 1) * placeWait() * (baitId ? baitWait(baitId, spot()) : 1); } const m = passiveMean(rig, baitId); return Math.min(m * T.soakCap, Math.max(1500, -m * Math.log(1 - Math.random()))); }
 // How much a long soak grows the fish: 0 at one mean or under, 1 at soakGrow means.
@@ -11663,6 +12041,7 @@ function land(i) {
     if (c.off) p.tags.push('Offshore');
     if (c.won) p.tags.push('Wonder');
     if (c.ple) p.tags.push('Plenty');
+    if (c.own) p.tags.push('Private water');
     if (c.hid) { p.tags.push('Hidden water'); if (spot().hidden) { const wk = waterKey(S.loc, S.spot); S.fished = S.fished || {}; S.fished[wk] = { n: waterPress(wk) + 1, t: now() }; } } // one more out of a small water
     if (c.capped) p.tags.push('Line held');
     if (s.weather) p.tags.push(WEATHER[p.wx].name + ' fish'); // it only shows under this sky
@@ -11994,6 +12373,7 @@ function waterText(t) {
   const wx = weatherAt(t, S.loc), skyfish = p.some(x => x[0].weather || (x[0].likes && x[0].likes[wx])); // something that minds this sky is in now
   const skyLine = { clear: 'the bright brings something up to look.', overcast: 'under the grey, something that shuns the sun.', rain: 'the rain has brought something down to the sea.', fog: 'something has come in close under the fog.', storm: 'the storm has brought something up from the deep.', snow: 'something moves under the falling snow.' }[wx];
   const mood = { dawn: ['the water is waking.', 'mist on the surface, and rings under it.', 'the first shapes are moving.'], day: ['small things flicker near the surface.', 'bright and still. Something watches the float.', 'the light goes a long way down today.'], dusk: ['the surface goes glassy. Shadows come up.', 'the last light, and the water changes hands.', 'something turns over, far out.'], night: ['dark, and something stirs in it.', 'you cannot see the float. Something can.', 'the water breathes slower at night.'] }[lastPhase];
+  if (h % 4 === 1 && waterDeed(S.loc, spot())) return ['your own water. Nobody else has a line in it.', 'kept water: what is in it has had time to grow.', 'private water, and it fishes like it.'][h % 3];
   if (spot().hidden && h % 2 === 0) { const fr = waterFresh(S.loc, S.spot); return fr > 0.75 ? 'nobody fishes this water, and it shows.' : fr > 0.3 ? 'this water is being fished down.' : fr > 0 ? 'nearly fished down. It will want resting.' : 'fished down: an ordinary water until it has rested.'; }
   const line = h % 3 === 0 && skyfish ? skyLine : h % 7 === 3 && legend ? 'something old is awake tonight.' : h % 5 === 1 && big > 0.2 ? 'something heavy moves below.' : h % 4 === 2 && rare ? 'a flash of colour, then nothing.' : h % 6 === 5 && stray ? 'a shape that does not belong here.' : mood[h % mood.length];
   return line;
@@ -12115,7 +12495,7 @@ function renderSheet() {
         : st === 'known' ? (l.range > R ? 'Rumored. Needs ' + anA(need ? need.name.toLowerCase() : 'bigger boat') + '.' : far ? `Rumored, ${dayTxt}. Too far for your ${boat.name.toLowerCase()}.` : 'Rumored: ' + l.rumor) : (far ? `${dayTxt}: too far for your ${boat.name.toLowerCase()}. ` : '') + l.blurb;
       const ups = st === 'visited' ? shopUpgrades(l) : 0; // what its shop holds that would better what you carry now
       const out = l.range > R || far; // not to be sailed to from here with this boat: an island you have landed on keeps its name and its flag at full strength all the same
-      return { range: l.range, html: `<button class="row st-${st} ${l.id === mapSel ? 'sel' : ''} ${st !== 'visited' && (st === 'fog' || out) ? 'dim' : ''} ${st === 'visited' && out ? 'far' : ''}" data-act="node" data-k="${l.id}"><span class="mk ${st}"></span><div class="name"><span class="nm">${name}</span> <span class="ttag">tier ${l.range}</span>${l.islet ? '<span class="ttag sz">islet</span>' : l.id !== 'stars' && !l.noFish && isleSize(l) ? `<span class="ttag sz">${SIZE_NAME[isleSize(l)]} island</span>` : ''}${l.wonder && st !== 'fog' ? '<span class="mtag wonder">✦ wonder</span>' : ''}${l.plenty && st !== 'fog' ? '<span class="mtag sole">◈ alone in its tier</span>' : ''}${st === 'visited' ? '<span class="vtag visited">visited</span>' : st === 'known' ? '<span class="vtag not">not visited</span>' : ''}${st === 'visited' ? (l.shop ? '<span class="mtag shop">shop</span>' : l.sell ? '<span class="mtag sell">traders only · no shop</span>' : '<span class="mtag none">no market</span>') : ''}${st === 'visited' && ups ? `<span class="mtag up">▲ ${ups} upgrade${ups > 1 ? 's' : ''} for you</span>` : ''}${st === 'visited' && hidN(l) ? `<span class="mtag hid">◆ ${hidN(l)} hidden place${hidN(l) > 1 ? 's' : ''} found</span>` : ''}<small>${sub}</small></div>${l.id === S.loc ? '<div class="here">you are here</div>' : ''}</button>` };
+      return { range: l.range, html: `<button class="row st-${st} ${l.id === mapSel ? 'sel' : ''} ${st !== 'visited' && (st === 'fog' || out) ? 'dim' : ''} ${st === 'visited' && out ? 'far' : ''}" data-act="node" data-k="${l.id}"><span class="mk ${st}"></span><div class="name"><span class="nm">${name}</span> <span class="ttag">tier ${l.range}</span>${l.islet ? '<span class="ttag sz">islet</span>' : l.id !== 'stars' && !l.noFish && isleSize(l) ? `<span class="ttag sz">${SIZE_NAME[isleSize(l)]} island</span>` : ''}${l.wonder && st !== 'fog' ? '<span class="mtag wonder">✦ wonder</span>' : ''}${l.plenty && st !== 'fog' ? '<span class="mtag sole">◈ alone in its tier</span>' : ''}${st === 'visited' ? '<span class="vtag visited">visited</span>' : st === 'known' ? '<span class="vtag not">not visited</span>' : ''}${st === 'visited' ? (l.shop ? '<span class="mtag shop">shop</span>' : l.sell ? '<span class="mtag sell">traders only · no shop</span>' : '<span class="mtag none">no market</span>') : ''}${st === 'visited' && ups ? `<span class="mtag up">▲ ${ups} upgrade${ups > 1 ? 's' : ''} for you</span>` : ''}${st === 'visited' && hidN(l) ? `<span class="mtag hid">◆ ${hidN(l)} hidden place${hidN(l) > 1 ? 's' : ''} found</span>` : ''}${st === 'visited' && deedsMine(l) ? `<span class="mtag deed">▣ ${deedsMine(l)} holding${deedsMine(l) > 1 ? 's' : ''} yours</span>` : ''}<small>${sub}</small></div>${l.id === S.loc ? '<div class="here">you are here</div>' : ''}</button>` };
     }).reduce((acc, row) => { // the legend is grouped by tier, each group headed by the boat that reaches it
       if (row.range !== acc.last) { const b = BOATS.find(x => x.range === row.range); acc.out.push(`<div class="tierhead">Tier ${row.range}${row.range === 0 ? ' · where you washed up' : b ? ' · ' + (row.range <= R ? 'your boat reaches it' : 'needs ' + anA(b.name.toLowerCase())) : ''}${row.range > 0 && tierAll[row.range] ? `<span class="more">${tierAll[row.range] === 1 ? 'the only island of its tier' : (tierOn[row.range] || 0) < tierAll[row.range] ? `${tierOn[row.range]} on your chart · more beyond` : 'every island of it is on your chart'}</span>` : ''}</div>`); acc.last = row.range; }
       acc.out.push(row.html); return acc; }, { out: [], last: -1 }).out.join('');
@@ -12178,8 +12558,35 @@ function renderSheet() {
     const l = loc();
     const shut = spotClosed(l);
     const Fd = foundAt(l), hid = hiddenSpots(l).filter(sp => Fd[sp.id]); // the hidden waters you have found: one tap away from then on
-    const rows = l.spots.concat(hid).map(sp => { const locked = sp.boat && S.boat === 'none', cl = sp.id === S.spot ? null : sp.hidden ? closedAt(l, 'spot', sp.id) : shut && shut.spot.id === sp.id ? shut : null; return `<button class="row ${sp.id === S.spot ? 'sel' : ''} ${locked || cl ? 'dim' : ''}" data-act="spot" data-k="${sp.id}"><div class="name">${sp.name}${sp.hidden ? ' <span class="hidtag">HIDDEN</span>' : ''}${cl ? ' <span class="shuttag">CLOSED</span>' : ''}<small><b class="kind">${(KIND_NAME[sp.kind] || 'Shore').toUpperCase()}${sp.boat ? ' · FROM THE BOAT' : ''}${sp.hidden ? ' · ' + levelName(l, sp.hidden).toUpperCase() : ''}</b>${sp.hidden ? ` · <span class="${waterFresh(l.id, sp.id) > 0.3 ? 'freshw' : 'shutsay'}">${waterSay(l.id, sp.id)}</span>` : ''} · ${cl ? `<span class="shutsay">${closedSay(cl)}</span> ` : ''}${locked ? 'Needs a boat. ' : ''}${sp.known}${sp.boat ? ' <i class="offnote">Slower bites, rarer and bigger fish.</i>' : ''}</small></div>${sp.id === S.spot ? '<div class="here">fishing here</div>' : ''}</button>`; }).join('');
-    el.innerHTML = `<div class="head"><h2>Spots · ${l.name}</h2><button class="x" data-act="close">✕</button></div><div class="note">${l.spots.length + hid.length} places to fish here${hid.length ? `, ${hid.length} of them hidden` : ''}. Offshore is fished from your own boat: every line waits longer out there, and rare fish come far more often. Moving pulls in your lines.</div><div class="legend">${rows}</div>`;
+    const rows = l.spots.concat(hid).map(sp => { const locked = sp.boat && S.boat === 'none', cl = sp.id === S.spot ? null : sp.hidden ? closedAt(l, 'spot', sp.id) : shut && shut.spot.id === sp.id ? shut : null, dw = waterDeed(l.id, sp), dst = dw ? deedState(l, dw.id) : '', priv = !!dw && dst !== 'own'; // a water that is somebody's: its grade, and whether it is yours, for sale or shut to you
+      return `<button class="row ${sp.id === S.spot ? 'sel' : ''} ${locked || cl || priv ? 'dim' : ''} ${dw ? 'deed st-' + dst : ''}" data-act="spot" data-k="${sp.id}"><div class="name">${sp.name}${sp.hidden ? ' <span class="hidtag">HIDDEN</span>' : ''}${dw ? ` <span class="dtag gr g${dw.grade}">GRADE ${DEED_GRADE[dw.grade]}</span> <span class="dtag ${dst}">${dst === 'sale' ? 'PRIVATE · ' + money(deedPrice(l, dw)) : DEED_TAG[dst]}</span>` : ''}${cl ? ' <span class="shuttag">CLOSED</span>' : ''}<small><b class="kind">${(KIND_NAME[sp.kind] || 'Shore').toUpperCase()}${sp.boat ? ' · FROM THE BOAT' : ''}${sp.hidden ? ' · ' + levelName(l, sp.hidden).toUpperCase() : ''}</b>${sp.hidden ? ` · <span class="${waterFresh(l.id, sp.id) > 0.3 ? 'freshw' : 'shutsay'}">${waterSay(l.id, sp.id)}</span>` : ''} · ${cl ? `<span class="shutsay">${closedSay(cl)}</span> ` : ''}${locked ? 'Needs a boat. ' : ''}${priv ? (dst === 'lock' ? `<span class="shutsay">${cap1(dw.owner.name)} will not deal with you.</span> ` : `${ownersOf(dw.owner)} water. `) : ''}${sp.known}${dw ? ` <i class="offnote">${deedBrief(dw)}</i>` : ''}${sp.boat ? ' <i class="offnote">Slower bites, rarer and bigger fish.</i>' : ''}</small></div>${sp.id === S.spot ? '<div class="here">fishing here</div>' : ''}</button>`; }).join('');
+    const dws = deedsOf(l).filter(d => d.kind === 'spot'), dmine = dws.filter(d => deedState(l, d.id) === 'own').length;
+    el.innerHTML = `<div class="head"><h2>Spots · ${l.name}</h2><button class="x" data-act="close">✕</button></div><div class="note">${l.spots.length + hid.length} places to fish here${hid.length ? `, ${hid.length} of them hidden` : ''}.${dws.length ? ` The first water and the sea off it are anybody's. The other ${dws.length > 1 ? dws.length + ' have owners and are' : 'has an owner and is'} better water${dmine ? ` (${dmine} yours)` : ''}: the Factor in the village sells ${dws.length > 1 ? 'them' : 'it'}.` : ''} Offshore is fished from your own boat: every line waits longer out there, and rare fish come far more often. Moving pulls in your lines.</div><div class="legend">${rows}</div>`;
+  } else if (sheetKind === 'land') {
+    // The Factor's list: every holding on the island, whose it is, what it gives and what is asked for it.
+    const l = loc(), D = deedsOf(l), mine = deedsMine(l), F = factorOf(l);
+    const rows = D.map(d => { const st = deedState(l, d.id), r = deedRec(l, d.id) || {}, p = deedPrice(l, d), cut = st === 'sale' && r.k != null && r.k < 1;
+      return `<div class="row deed st-${st}">${icon('deed:' + d.kind)}<div class="name" style="flex:1">${cap1(lowThe(d.name))}${d.grade ? ` <span class="dtag gr g${d.grade}">GRADE ${DEED_GRADE[d.grade]}</span>` : ''} <span class="dtag ${st}">${DEED_TAG[st]}</span><small><b class="kind">${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}</b> · ${cap1(d.owner.name)}${st === 'sale' ? ', ' + temperWord(d.owner) : ''}. ${deedBrief(d)}</small></div><div style="display:grid;gap:4px;justify-items:end">${st === 'sale' ? `<div class="price">${money(p)}</div>${cut ? `<div class="stock"><s>${money(d.ask0)}</s></div>` : ''}<button class="buy" data-act="deal" data-k="${d.id}">DEAL</button>` : st === 'own' ? `<div class="stock">${r.paid ? 'paid ' + money(r.paid) : 'yours'}</div><button class="buy" data-act="deedgo" data-k="${d.id}">GO THERE</button>` : '<button class="buy" disabled>SHUT</button>'}</div></div>`; }).join('');
+    el.innerHTML = `<div class="head"><h2>The Factor · ${l.name}</h2><button class="x" data-act="close">✕</button></div>
+      ${factorBox(l, FACTOR_SAY[(F.no + mine) % FACTOR_SAY.length])}
+      <div class="note">The first water here and the sea off it are anybody's. What is below is somebody's, and better: pay its owner once and it is yours for good. You have ${money(S.money)}.${mine ? ` <b class="upsay">${mine} of ${D.length} yours.</b>` : ''}</div>
+      <div class="list">${rows}</div>`;
+    drawIcons(el); factorDraw();
+  } else if (sheetKind === 'deal') {
+    // One holding: what it is, what its owner asks, and the three things that can be asked of them.
+    const l = loc(), d = deedOf(l, dealId); if (!d) { sheetKind = 'land'; renderSheet(); return; }
+    const st = deedState(l, d.id), r = deedRec(l, d.id) || {}, busy = dealStage() < 3, lost = st === 'lock' && !busy, mineNow = st === 'own', p = busy ? dealSay.p0 : deedPrice(l, d), cut = p < d.ask0;
+    const asks = T_DEED.asks.map(A => { const rk = deedRisk(l, d, A), pc = rk * 100; return `<button class="hag" data-act="haggle" data-k="${A.id}" ${busy ? 'disabled' : ''}><span class="n">${A.name}</span><span class="v">up to ${Math.round(A.cut * 100)}% off</span><span class="risk r${rk < 0.06 ? 0 : rk < 0.15 ? 1 : 2}">RISK ${pc < 10 ? pc.toFixed(1) : Math.round(pc)}%</span></button>`; }).join('');
+    el.innerHTML = `<div class="head"><h2>${cap1(lowThe(d.name))}</h2><button class="x" data-act="close">✕</button></div>
+      ${factorBox(l, dealTape(l, d), lost ? 'bad' : '', true)}
+      <div class="box deal"><h3>${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}${d.grade ? ' · GRADE ' + DEED_GRADE[d.grade] : ''}</h3><div class="note">${d.kind === 'spot' ? d.line : d.line + '.'}</div>${deedPerks(d).map(s => `<div class="perk">▲ ${s}</div>`).join('')}${st === 'lock' ? '' : deedPickNote(l, d)}<div class="note">Owner: ${d.owner.name}, ${temperWord(d.owner)}.</div></div>
+      ${mineNow && !busy ? `<div class="dealprice"><span class="lbl">YOURS</span><span class="have">${r.paid ? 'paid' : 'yours since before the owners came'}</span><b>${r.paid ? money(r.paid) : 'kept'}</b></div><button class="cta" data-act="deedgo" data-k="${d.id}">Go there</button>`
+        : lost ? `<div class="note bad">Shut to you for good. ${cap1(d.owner.name)} will not deal with you, and the Factor will not carry another offer.</div>`
+        : `<div class="dealprice"><span class="lbl">${d.owner.many ? 'THEY ASK' : 'THE OWNER ASKS'}</span><span class="have">you have ${money(S.money)}</span><b>${money(p)}</b>${cut ? `<s>${money(d.ask0)}</s>` : ''}</div>
+      <button class="cta" data-act="deedpay" ${busy || S.money < p ? 'disabled' : ''}>${S.money < p ? `Pay ${money(p)} · ${money(p - S.money)} short` : `Pay ${money(p)}`}</button>
+      <div class="box deal haggle"><h3>HAGGLE</h3><div class="note">An owner who takes offence shuts this to you <b class="bad">for good</b>. The risk grows with every ask${r.n ? ` (${r.n} so far)` : ''}.</div>${r.last && !busy ? '<div class="note">The owner has said a last word. There is nothing more to ask.</div>' : `<div class="hagrow">${asks}</div>`}</div>`}
+      <button class="cta alt" data-act="land">The Factor's list</button>`;
+    factorDraw();
   } else if (sheetKind === 'index') {
     // Thousands of entries: one record at a time (fish, game, minerals), filtered (this island, caught, everything), a screenful at
     // a time. Rows and their sprites are only built as the list is scrolled (indexMore), so the sheet opens at once.
@@ -12947,7 +13354,7 @@ function showCatch() {
   const rarLine = rar ? `<div class="rar"><span class="badge" style="color:${RARITY[rar].col}">${RARITY[rar].name.toUpperCase()}</span>${V ? `<span class="badge" style="color:${V.col}">${V.name.toUpperCase()}${s.mutant ? '' : V.mult < 1 ? ' · HALF WORTH' : ' · ×' + V.mult + ' WORTH'}</span>` : ''}</div>` : '';
   $('#card').className = 'card catch';
   $('#card').innerHTML = `<div class="head" ${headCol}>${head}</div>
-    ${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Trophy size' || t === 'Legend' || t === 'Wanted' ? 'gold' : t === 'Far from home' ? 'far' : t === 'Offshore' ? 'off' : t === 'Hidden water' ? 'hid' : t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
+    ${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Trophy size' || t === 'Legend' || t === 'Wanted' ? 'gold' : t === 'Far from home' ? 'far' : t === 'Offshore' ? 'off' : t === 'Hidden water' ? 'hid' : t === 'Private water' ? 'own' : t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
     <canvas class="art" id="ccv" width="192" height="96"></canvas>
     <div class="fish">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${s.name}</div>
     ${rarLine}
@@ -16027,6 +16434,12 @@ const ICON_MASKS = {
   alarm: ['....................', '..bbb..........bbb..', '.bcccb........bcccb.', '.bccccb..ee..bccccb.', '..bcccb.bbbb.bcccb..', '...bbbbbaaaabbbbb...', '....bbaaaaaaaabb....', '...bbaaaaadaaaabb...', '...baaaaaadaaaaab...', '...baaaaaadaaaaab...',
           '...baaaaaaddddaab...', '...baaaaaaaaaaaab...', '...bbaaaaaaaaaabb...', '....bbaaaaaaaabb....', '.....bbbbbbbbbb.....', '....bb........bb....', '...bb..........bb...', '....................', '....................', '....................'],
   rockfall: ['....................', '......bb............', '.....bacb.....bb....', '.....baab....bacb...', '......bb.....baab...', '..............bb....', '..........bb........', '.........bacb.......', '...bb....baab.......', '..bacb....bb........', '..baab..............', '...bb.....bbbb......', '.........baacab.....', '....bbbbbaaaaaabb...', '...bacaabaaaaabaab..', '..baaaaaabaaabaacab.', '..baaaaaaabbbaaaaab.', '.bbbbbbbbbbbbbbbbbbb', '....................', '....................'],
+  deedwater: ['....................', '..bbbbbbbbbbbbbbbb..', '..baaaaaaaaaaaaaab..', '..baaaaaaaaaaaaaab..', '..baaaacccccaacaab..', '..baaacccccccaccab..', '..baaccbcccccccaab..', '..baaacccccccaccab..', '..baaaacccccaacaab..', '..baaaaaaaaaaaaaab..',
+    '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '......bbbbbbbb......'],
+  deedground: ['....................', '..bbbbbbbbbbbbbbbb..', '..baaaaaaaaaaaaaab..', '..baaaaaaaaaaaaaab..', '..baaacaaccaacaaab..', '..baaacaaccaacaaab..', '..baaaaaaaaaaaaaab..', '..baaaaaccccaaaaab..', '..baaaaccccccaaaab..', '..baaaaaccccaaaaab..',
+    '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '......bbbbbbbb......'],
+  deedworking: ['....................', '..bbbbbbbbbbbbbbbb..', '..baaaaaaaaaaaaaab..', '..baaaccccccccaaab..', '..baaccaaccaaccaab..', '..baacaaaccaaacaab..', '..baaaaaaccaaaaaab..', '..baaaaaaccaaaaaab..', '..baaaaaaccaaaaaab..', '..baaaaaaccaaaaaab..',
+    '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '.........bd.........', '......bbbbbbbb......'],
   boat: ['....................', '.........bb.........', '.........bab........', '.........ba.b.......', '.........ba..b......', '.........baddb......', '.........badddb.....', '.........baddddb....', '.........baddddb....', '.........baddb......',
          '.........bab........', '.........bab........', '..bbbbbbbbabbbbbbbb.', '..baaaaaaaaaaaaaaab.', '...baaaaaaaaaaaaab..', '....bccccccccccccb..', '.....bbbbbbbbbbbb...', '....................', '....................', '....................'],
 };
@@ -16036,6 +16449,9 @@ const ICON_PAL = {
   'tool:tally': ['tally', { a: '#b8905a', b: '#4a3222', c: '#d8d0c0', d: '#d8b47a' }],
   'tool:alarm': ['alarm', { a: '#f4ecd8', b: '#3a2a12', c: '#f0c050', d: '#2a2420', e: '#d7362a' }],
   'tool:rockfall': ['rockfall', { a: '#8a7a68', b: '#2a2420', c: '#c8b8a0' }],
+  'deed:spot': ['deedwater', { a: '#4a6a8a', b: '#1a2230', c: '#f4ecd8', d: '#8a6236' }],
+  'deed:hunt': ['deedground', { a: '#4a7a4a', b: '#162416', c: '#f4ecd8', d: '#8a6236' }],
+  'deed:mine': ['deedworking', { a: '#8a6a44', b: '#2a1c10', c: '#f4ecd8', d: '#8a6236' }],
   'rig:hand': ['rod', { a: '#8a6a44', b: '#5a3a22', c: '#d8d0c0', d: '#e8e8e8', e: '#d7362a' }], 'rig:set': ['rigset', { a: '#8a6a44', b: '#4a3222', c: '#e0e0e0' }], 'rig:trophy': ['rigtrophy', { a: '#d7362a', b: '#5a1a12', c: '#e0e0e0', d: '#ffffff' }],
   'bait:scraps': ['scraps', { a: '#e8dcc8', b: '#8a7a60', c: '#f0a0a0' }],
   'bait:bread': ['paste', { a: '#e8d8a8', b: '#7a6238', d: '#fff4d0' }], 'bait:worm': ['worm', { a: '#d08878', b: '#6a3028', c: '#f0b0a0', d: '#f8d0c8' }], 'bait:limpet': ['limpet', { a: '#b8b0a0', b: '#4a4438', c: '#8a8272', d: '#e8e0d0' }],
@@ -17199,13 +17615,20 @@ function isleSpots(l) { if (l.noFish) return [{ id: 'shop', x: W + 0.5 * W + 14,
   sp.push({ id: 'hunt', x: o + 0.5 * W, label: hc ? 'Closed' : 'Into ' + (l.hunt.name || 'the wild'), hint: hc ? `${cap1(l.hunt.name || 'the ground')}: closed. ${closedSay(hc)}` : l.hunt.gate, closed: hc },
     { id: 'shop', x: o + W + 0.5 * W + 14, label: l.shop ? 'Into the shop' : l.sell ? 'Sell to the traders' : 'The camp', hint: l.shop ? (l.keeper ? l.keeper.name + ' keeps the shop.' : 'The shop.') : l.sell ? (l.keeper ? l.keeper.name + ' buys the whole haul.' : 'They buy the whole haul.') : 'Your bucket and your bag.' },
     { id: 'fish', x: o + 2 * W + shoreW - 16, label: 'Fishing spots', hint: l.spots.length + ' places to fish. Pick one.' });
+  const DS = deedSpots(l); // an island with owners: the Factor in the village, and a sign to every holding
+  if (DS) { sp.push({ id: 'factor', x: DS.fw, label: 'The Factor', hint: 'A brass engine. It deals in water, ground and rock for the people who own them.' });
+    const KW = { spot: 'water', hunt: 'ground', mine: 'working' };
+    for (const d of deedsOf(l)) { const st = deedState(l, d.id), nm = lowThe(d.name), dn = d.kind === 'mine' && S.mine && S.mine.loc === l.id && S.mine.place === d.id, c = st === 'own' && d.kind === 'spot' && S.spot !== d.id ? spotClosed(l, d.id) : null;
+      sp.push({ id: 'd:' + d.id, deed: d, st, place: st === 'own' ? d : null, x: DS.xs[d.id] + T_DEED.signBeside, sx: DS.xs[d.id], closed: c,
+        label: c ? 'Closed' : st === 'own' ? (d.kind === 'spot' ? 'Fish here' : d.kind === 'hunt' ? 'Hunt here' : dn ? `Back down (level ${S.mine.level})` : 'Go down') : st === 'lock' ? 'Shut to you' : 'Private ' + KW[d.kind],
+        hint: c ? `${cap1(nm)}: closed. ${closedSay(c)}` : st === 'own' ? `${cap1(nm)}. Yours.` : st === 'lock' ? `${cap1(nm)}. ${cap1(d.owner.name)} will not deal with you.` : `Private ${KW[d.kind]}: ${nm}. It belongs to ${d.owner.name}. The Factor in the village sells it.` }); } }
   return sp; }
 function enterIsland(at) {
   const l = loc(); MODE = 'island'; $('#game').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#isle').hidden = false; layout(); GRD = null;
   const spots = isleSpots(l), P = at && at.slice(0, 2) === 'p:' ? placeOf(l, at.slice(2)) : null;
-  if (!ISL || ISL.loc !== l.id) ISL = { loc: l.id, px: spots[spots.length - 1].x, dir: -1, walk: 0, anim: 0, lv: '' }; // the spaceport has only the one place to press
+  if (!ISL || ISL.loc !== l.id) ISL = { loc: l.id, px: (spots.find(s => s.id === 'fish') || spots[spots.length - 1]).x, dir: -1, walk: 0, anim: 0, lv: '' }; // the spaceport has only the one place to press
   if (P) { const G = lvGeo(l, P.lv); ISL.lv = P.lv; ISL.px = G.xs[G.ps.indexOf(P)] + (typeof placeDX === 'function' ? placeDX(l, P) : 0); ISL.dir = 1; ISL.walk = 0; lvFound(l, P.lv, P); } // back from a hidden place: on its own level, at its door
-  else { ISL.lv = ''; const sp = spots.find(s => s.id === at); if (sp) ISL.px = sp.x; ISL.dir = at === 'fish' ? -1 : 1; ISL.walk = 0; }
+  else { ISL.lv = ''; const sp = spots.find(s => s.id === at); if (sp) ISL.px = sp.x; ISL.dir = at === 'fish' || at === 'factor' ? -1 : 1; ISL.walk = 0; }
   isleHead(); isleUI = ''; renderIsle(); window.scrollTo(0, 0);
 }
 // the strip's title and the line under it: the island's, or the level's
@@ -17260,20 +17683,22 @@ function tutMineText() {
   if (!MI.struck) return '<b>Tap a rock tile</b> to strike it. Every strike burns lamp oil. A glint at a tile\'s edge means something lies beside it; a green haze means gas.';
   return '<b>Read the glints and strike again.</b> Deeper costs oil and so does the climb back; when the lamp runs low, climb out with what you have. The clock waits for this first lesson: after it, it runs.';
 }
-function tutFinishHunt() { if (S.tut === 'hunt') { if (loc().mine) { tutSet('mine'); setTimeout(() => toast('One more thing worth knowing: the shaft, past the gate.'), 900); } else { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, sell, sail. The sea is yours.'), 900); } } }
-function tutFinishMine() { if (S.tut === 'mine') { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, dig, sell, sail. The sea is yours.'), 1200); } }
+function tutFinishHunt() { if (S.tut === 'hunt') { if (loc().mine) { tutSet('mine'); setTimeout(() => toast('One more thing worth knowing: the shaft, past the gate.'), 900); } else { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, sell, sail. The sea is yours.'), 900); factorTell(); } } }
+function tutFinishMine() { if (S.tut === 'mine') { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, dig, sell, sail. The sea is yours.'), 1200); factorTell(); } }
 function enterFishing() { MODE = 'game'; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; render(); window.scrollTo(0, 0); }
 // Pressing a door, a gate or an adit walks you into it first: the walker steps to it (up the stair at a gate, down into the
 // adit at a shaft head, in through the door at a shop), then the cut. ISL.auto carries the walk; input waits for it.
 function startEntry(sp) {
   const l = loc(); let fn;
   if (sp.closed) { toast(sp.hint); return; } // shut for now: the hint says why and for how long
+  if (sp.id === 'factor') { ISL.walk = 0; dealSay = null; openSheet('land'); return; } // the engine in the village: its list
+  if (sp.deed && sp.st !== 'own') { deedAsk(sp.deed.id); return; } // somebody's: to the Factor about it
   if (!sp.briefed && (sp.id === 'mine' || (sp.place && sp.place.kind === 'mine')) && mineBriefDue(sp.place ? sp.place.id : '')) { mineBrief(() => startEntry(Object.assign({}, sp, { briefed: 1 }))); return; } // how a mine works, before a new descent (skippable)
   if (sp.id === 'up' || sp.id === 'down' || sp.id === 'back') { // a ladder: up it hand over hand, or down it out of sight; then the level, or the island again
     const from = ISL.lv, to = sp.id === 'back' ? '' : sp.id, up = sp.id === 'up' || (sp.id === 'back' && from === 'down'), E = up ? { kind: 'climb', rise: sp.id === 'up' ? backSprite(l, W).rise : T_SIZE.climb } : { kind: 'down', sink: 34 };
     ISL.walk = 0; ISL.auto = { kind: 'ladder', en: E, x0: sp.x, x: sp.x, t0: now(), arr: 0, after: up ? Math.max(500, E.rise * 1000 / T.climbSpeed) : T.entryMs * 0.8, fn: () => enterLevel(to, from), done: false }; renderIsle(); return; }
   if (sp.place) { const P = sp.place; fn = P.kind === 'spot' ? () => goHidden(P) : P.kind === 'hunt' ? () => enterHunt(P.id) : () => enterMine(P.id);
-    ISL.walk = 0; ISL.auto = { kind: 'place', x0: sp.x - 20, x: sp.x, t0: now(), dur: T.entryMs, fn, done: false }; renderIsle(); return; }
+    ISL.walk = 0; ISL.auto = { kind: 'place', x0: sp.x - 20, x: sp.sx != null ? sp.sx : sp.x, t0: now(), dur: T.entryMs, fn, done: false }; renderIsle(); return; }
   if (sp.id === 'hunt') fn = () => { if (tutAt('gate')) tutSet('hunt'); enterHunt(); };
   else if (sp.id === 'mine') fn = enterMine;
   else fn = () => { if (tutAt('village')) tutSet(l.keeper ? 'talk' : haulCount() ? 'sell' : 'gate'); openSheet(l.shop ? 'shop' : 'inv'); };
@@ -17297,15 +17722,17 @@ try { if (localStorage.getItem(HUD_KEY)) document.documentElement.classList.add(
 function renderIsle() {
   if (MODE !== 'island') return;
   const sp = nearSpot(), l = loc(), tt = tutHere() ? tutStripText() : '', scr = Math.floor(ISL.px / W), nL = isleScreens(l), huntScr = nL - 2, villScr = nL - 1, lv = ISL.lv, Hd = lv || isleBack(l) ? islePlaces(l) : null;
-  const hint = lv ? (sp ? `<b>${sp.hint}</b>` : lv === 'up' ? `${cap1(Hd.upName)}. The island lies below you.` : `${cap1(Hd.downName)}. It goes on into the dark.`) : tt || (sp ? `<b>${sp.hint}</b>` : Hd && scr < 1 ? 'The back of the island. Few come this far.' : scr < huntScr ? `${cap1(l.mine.name || 'the shaft')} lies this way.` : scr === huntScr ? `${l.hunt.name ? cap1(l.hunt.name) : 'The wild'} lies this way.` : scr === villScr ? (l.shop ? 'The village. Walk up to the door.' : l.sell ? 'The traders\' camp.' : 'Your camp.') : 'The shore. Your lines are to the right.');
-  const key = [S.money, clockText(now()), sp ? sp.id + sp.label : '', hint, wantsBeacon(), lv].join('|'); if (key === isleUI) return; isleUI = key; // nothing it shows has changed: leave the page alone (this runs on every frame of a walk)
+  const trek = ISL.auto && ISL.auto.kind === 'trek' ? ISL.auto : null;
+  const hint = trek ? `<b>${trek.say}</b> Tap to skip the walk.` : lv ? (sp ? `<b>${sp.hint}</b>` : lv === 'up' ? `${cap1(Hd.upName)}. The island lies below you.` : `${cap1(Hd.downName)}. It goes on into the dark.`) : tt || (sp ? `<b>${sp.hint}</b>` : Hd && scr < 1 ? 'The back of the island. Few come this far.' : scr < huntScr ? `${cap1(l.mine.name || 'the shaft')} lies this way.` : scr === huntScr ? `${l.hunt.name ? cap1(l.hunt.name) : 'The wild'} lies this way.` : scr === villScr ? (l.shop ? 'The village. Walk up to the door.' : l.sell ? 'The traders\' camp.' : 'Your camp.') : 'The shore. Your lines are to the right.');
+  const key = [S.money, clockText(now()), sp ? sp.id + sp.label : '', hint, wantsBeacon(), lv, trek ? 1 : 0].join('|'); if (key === isleUI) return; isleUI = key; // nothing it shows has changed: leave the page alone (this runs on every frame of a walk)
   mapBeacon(); $('#iMoney').textContent = money(S.money); $('#iClock').textContent = clockText(now());
-  const b = $('#iAct'); b.classList.toggle('ghost', !sp); b.classList.toggle('shut', !!(sp && sp.closed)); b.textContent = sp ? sp.label : '·'; b.dataset.k = sp ? sp.id : '';
+  const b = $('#iAct'); b.classList.toggle('ghost', !sp && !trek); b.classList.toggle('shut', !trek && !!(sp && sp.closed)); b.classList.toggle('priv', !trek && !!(sp && sp.deed && sp.st !== 'own')); b.textContent = trek ? 'Skip the walk' : sp ? sp.label : '·'; b.dataset.k = sp ? sp.id : '';
   $('#iHint').classList.toggle('tut', !!tt); $('#iHint').innerHTML = hint;
 }
 let isleUI = '';
 function stepIsle(dt) {
   if (!ISL) return; const l = loc(), nL = isleScreens(l), LG = ISL.lv ? lvGeo(l, ISL.lv) : null, maxX = LG ? LG.LW - (ISL.lv === 'up' ? 15 : 8) : l.noFish ? 2 * W - 8 : nL * W + shoreW - 6, Hb = !LG && isleBack(l) ? islePlaces(l) : null, minX = LG ? (ISL.lv === 'up' ? 34 : 8) : l.noFish ? W + 8 : Hb ? (Hb.up.length ? backX(l, 'up') - 2 : Math.round(W * T_LVL.headland) + 8) : 8; // the back of a larger island ends at its bluff (or its headland), the heights at their crag // on the heights the ground ends at the edge he climbed over
+  if (ISL.auto && ISL.auto.kind === 'trek') { stepTrek(dt); return; } // across the island to a holding or to the Factor
   if (ISL.auto && ISL.auto.kind === 'mine') { const A = ISL.auto, R = T.cartRide, n = now(); // walk to the cart, hop in, ride it to the adit, go down
     if (!A.at) { const dx = A.x - ISL.px; A.moving = Math.abs(dx) > 1; if (A.moving && n - A.t0 < 4000) { ISL.px += Math.sign(dx) * Math.min(Math.abs(dx), T.walkSpeed * dt); ISL.dir = Math.sign(dx); ISL.anim += dt * T.walkFps; } else { A.at = n; A.moving = false; ISL.px = A.x; ISL.dir = 1; } return; }
     const u = n - A.at, ru = u - R.hop - R.wait;
@@ -17394,7 +17821,8 @@ function drawIsland(t) {
   drawVillage(l, isleSpots(l).find(sp => sp.id === 'shop').x, gy, t, nt); // the village building, at the walker's own scale, its smoke and lamps live
   sceneFx(l, t, nt);
   // the things you can press: a bobbing brass mark above each
-  { for (const sp of isleSpots(l)) { const up = sp.id === 'fish' ? 38 : sp.id === 'shop' ? villageSprite(l).doorH + 30 : sp.id === 'up' || sp.id === 'down' ? backSprite(l, W).mark[sp.id] : Math.min(sp.id === 'mine' ? pitSprite(l, W).G.mark : wildSprite(l, W).mark + 14, gy - 70), yy = (gy - up + Math.sin(t / 300 + sp.x) * 1.5) | 0;
+  { const DS = deedSpots(l); if (DS) drawDeeds(l, DS, gy, t, nt); /* the Factor and the holdings' signs, with their own marks */
+    for (const sp of isleSpots(l)) { if (sp.id === 'factor' || sp.deed) continue; const up = sp.id === 'fish' ? 38 : sp.id === 'shop' ? villageSprite(l).doorH + 30 : sp.id === 'up' || sp.id === 'down' ? backSprite(l, W).mark[sp.id] : Math.min(sp.id === 'mine' ? pitSprite(l, W).G.mark : wildSprite(l, W).mark + 14, gy - 70), yy = (gy - up + Math.sin(t / 300 + sp.x) * 1.5) | 0;
       if (sp.closed) { drawClosed(sp.x | 0, gy, yy); continue; }
       drawMark(sp.x, yy); } }
   // the fisherman
@@ -20491,7 +20919,7 @@ function huntDesc(l) { const k = l.hunt ? l.hunt.kind : 'dunes', o = wildOf(l), 
 const HUNT_C = new Map();
 function huntSprite(l, w, fh, pl) { // pl: a hidden ground (its own floor and its own far line: hiddenHuntDesc)
   const key = l.id + '|' + w + '|' + fh + '|' + (pl ? pl.id : ''); let C = HUNT_C.get(key); if (C) return C; if (HUNT_C.size > 1) HUNT_C.clear();
-  const D = pl ? hiddenHuntDesc(l, pl) : huntDesc(l), head = T_HUNTART.head, P = new Paint(w, head + fh), s = (groundSeed(l) + 191 + (pl ? 53 + strHash(pl.id) % 401 : 0)) % 9973, TH = T_HUNTART; P.seed = s;
+  const D = pl && !pl.own ? hiddenHuntDesc(l, pl) : huntDesc(l), head = T_HUNTART.head, P = new Paint(w, head + fh), s = (groundSeed(l) + 191 + (pl ? 53 + strHash(pl.id) % 401 : 0)) % 9973, TH = T_HUNTART; P.seed = s;
   try {
     // what stands on the far line, a little hazed
     const Wf = { w, ox: 0, openL: true, openR: true, gy: head, u: TH.uFar, s, l, top: null }; wildItems(P, Wf, D.far, head, TH.uFar, s + 2, null); wildHaze(P, D.haze || '#b4c6d8', D.fade == null ? TH.fade : D.fade);
@@ -26845,9 +27273,9 @@ shopSay({
 let HU = null, GRD = null; // GRD: the hidden ground being hunted (a place of islePlaces), or null on the island's own
 const huntKey = () => S.loc + (GRD ? '/' + GRD.id : ''); // overhunting is kept per ground
 function enterHunt(pid) {
-  const l = loc(), P = pid ? placeOf(l, pid) : null, nm = P ? P.name : l.hunt.name, hcl = P ? closedAt(l, 'hunt', P.id) : huntClosed(l); if (hcl) { toast(`${cap1(nm || 'the ground')}: closed. ${closedSay(hcl)}`); if (MODE !== 'island') enterIsland(P ? 'p:' + P.id : 'hunt'); return; }
+  const l = loc(), P = pid ? placeOf(l, pid) : null, nm = P ? P.name : l.hunt.name, hcl = P ? (P.own ? null : closedAt(l, 'hunt', P.id)) : huntClosed(l); if (P && P.own && deedState(l, P.id) !== 'own') { if (MODE !== 'island') enterIsland('hunt'); return; } /* a private ground is never shut, and never entered by anyone but its owner */ if (hcl) { toast(`${cap1(nm || 'the ground')}: closed. ${closedSay(hcl)}`); if (MODE !== 'island') enterIsland(P ? 'p:' + P.id : 'hunt'); return; }
   MODE = 'hunt'; $('#isle').hidden = true; $('#game').hidden = true; $('#hunt').hidden = false; HU = { phase: 'idle' }; GRD = P;
-  $('#hName').textContent = nm ? cap1(nm) : 'The wild'; $('#hSub').textContent = `${islandLabel(l)} · ${locTitle(l)}` + (P ? ' · ' + levelName(l, P.lv) : '');
+  $('#hName').textContent = nm ? cap1(nm) : 'The wild'; $('#hSub').textContent = `${islandLabel(l)} · ${locTitle(l)}` + (P ? ' · ' + (P.own ? 'private ground' : levelName(l, P.lv)) : '');
   renderHunt(); window.scrollTo(0, 0);
 }
 // Overhunting: every animal taken puts a point of pressure on its species here that fades over T_HUNT.recoverMs; the species comes
@@ -26883,11 +27311,11 @@ function thinBarUpdate() {
   const G = groundThin(huntKey()); box.className = 'meter game l' + G.lvl; $('#hgame').style.width = (G.left * 100).toFixed(1) + '%'; $('#hgameWord').textContent = THIN_WORD[G.lvl]; $('#hgameTxt').innerHTML = thinText(G);
 }
 function gamePool(locId, t, P) { // what is out there at this hour that your weapon can bring down; shot and calls tilt it toward the rarer, and overhunting thins it; P: a hidden ground, where the rare are more than doubled
-  const key = P ? locId + '/' + P.id : locId, RK = P ? T_SIZE.rank.hunt : null, ph = phaseAt(t), power = WEAPON().power, luck = (SHOT[shotOf()].luck || 0) + (CALLS[callOf()].luck || 0) + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), PK = LOC[locId].plenty ? T_PLENTY.rank.hunt : null, shun = (SHOT[shotOf()].shun || 1) * (CALLS[callOf()].shun || 1);
-  const fits = !P ? null : P.lv === 'down' || isUnder(LOC[locId], P.lv) ? c => T_SIZE.under.includes(c.sil) : c => !T_SIZE.notUp.includes(c.sil); // a hidden ground has what would live there: no deer in a cave, no seal on a moor
+  const key = P ? locId + '/' + P.id : locId, RK = P ? (P.own ? T_DEED.hunt.rank : T_SIZE.rank.hunt) : null, FB = P && P.own ? T_DEED.hunt.fabled : T_SIZE.fabled, ph = phaseAt(t), power = WEAPON().power, luck = (SHOT[shotOf()].luck || 0) + (CALLS[callOf()].luck || 0) + (P && P.own ? T_DEED.hunt.luck : 0) + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), PK = LOC[locId].plenty ? T_PLENTY.rank.hunt : null, shun = (SHOT[shotOf()].shun || 1) * (CALLS[callOf()].shun || 1);
+  const fits = !P || P.own ? null : P.lv === 'down' || isUnder(LOC[locId], P.lv) ? c => T_SIZE.under.includes(c.sil) : c => !T_SIZE.notUp.includes(c.sil); // a hidden ground has what would live there: no deer in a cave, no seal on a moor
   let list = GAME.filter(c => c.loc[locId] && (!c.time || c.time.includes(ph)) && c.kg[0] <= power && !(c.legend && onceGone(c.id)));
   if (fits) { const f = list.filter(c => c.legend || fits(c)); if (f.filter(c => !c.legend).length >= 2) list = f; } // (where that would leave next to nothing, the island's game as it is)
-  return list.map(c => { const rk = gameRank(c, locId); return [c, c.loc[locId] * (1 + rk * luck * 0.5) * (rk === 0 ? shun : 1) * Math.pow(T_HUNT.pressDrop, pressOf(key, c.id)) * (RK ? (c.legend ? T_SIZE.fabled : RK[rk] || 1) : 1) * (PK && !c.legend ? PK[rk] || 1 : 1)]; });
+  return list.map(c => { const rk = gameRank(c, locId); return [c, c.loc[locId] * (1 + rk * luck * 0.5) * (rk === 0 ? shun : 1) * Math.pow(T_HUNT.pressDrop, pressOf(key, c.id)) * (RK ? (c.legend ? FB : RK[rk] || 1) : 1) * (PK && !c.legend ? PK[rk] || 1 : 1)]; });
 }
 function rollGame() {
   const p = gamePool(S.loc, now(), GRD); if (!p.length) return null;
@@ -26901,9 +27329,9 @@ function startStalk() {
   const roll = rollGame(); if (!roll) { toast('Nothing stirs here at this hour.'); return; }
   const winds = ['face', 'cross', 'cross', 'back'], call = CALLS[callOf()], shot = SHOT[shotOf()];
   if (callOf() !== 'none') S.calls[callOf()]--; // a call is spent on the stalk
-  const wait = rnd(T_HUNT.wait[0], T_HUNT.wait[1]) * (call.wait || 1) * (S.scattered > now() ? (WEAPON().loud || 1.5) : 1) * (1 + Math.min(T_HUNT.waitPressMax, T_HUNT.waitPress * groundPress(huntKey()))) * (loc().plenty ? T_PLENTY.signs : 1); S.scattered = 0; // a hunted-out ground is slow to show anything
+  const wait = rnd(T_HUNT.wait[0], T_HUNT.wait[1]) * (call.wait || 1) * (S.scattered > now() ? (WEAPON().loud || 1.5) : 1) * (1 + Math.min(T_HUNT.waitPressMax, T_HUNT.waitPress * groundPress(huntKey()))) * (loc().plenty ? T_PLENTY.signs : 1) * (GRD && GRD.own ? T_DEED.hunt.signs : 1); S.scattered = 0; // a hunted-out ground is slow to show anything
   const flock = !roll.c.legend && roll.c.kg[1] <= T_HUNT.flockMaxKg && Math.random() < T_HUNT.flockOdds ? Math.floor(rnd(T_HUNT.flockN[0], T_HUNT.flockN[1] + 1)) : 0; // once in a while the whole flock comes down
-  HU = { phase: 'wait', at: now() + wait, roll, tx: rnd(0.18, 0.82), ph: rnd(0, 6), hold: false, breath: 1, flee: 0, wind: winds[Math.floor(Math.random() * winds.length)], alert: 0, steps: call.near || 0, look: false, lookAt: 0, shot: shotOf(), call: callOf(), calm: CLOAK().calm * (shot.calm || 1) * (loc().islet ? T_ISLET.calm : 1), flock, flockN: flock };
+  HU = { phase: 'wait', at: now() + wait, roll, tx: rnd(0.18, 0.82), ph: rnd(0, 6), hold: false, breath: 1, flee: 0, wind: winds[Math.floor(Math.random() * winds.length)], alert: 0, steps: call.near || 0, look: false, lookAt: 0, shot: shotOf(), call: callOf(), calm: CLOAK().calm * (shot.calm || 1) * (loc().islet ? T_ISLET.calm : 1) * (GRD && GRD.own ? T_DEED.hunt.calm : 1), flock, flockN: flock };
   save();
   renderHunt();
 }
@@ -26955,7 +27383,7 @@ function take() {
   if (HU.shot !== 'stones') tags.push(SHOT[HU.shot].name);
   const gx = S.gindex[c.id] || (S.gindex[c.id] = { n: 0, best: 0 });
   if (gx.n === 0) tags.push('New species'); if (kg > gx.best) { if (gx.n > 0) tags.push('New record'); gx.best = kg; } gx.n++;
-  if (GRD) tags.push('Hidden ground');
+  if (GRD) tags.push(GRD.own ? 'Private ground' : 'Hidden ground');
   if (loc().wonder) tags.push('Wonder'); if (loc().plenty) tags.push('Plenty');
   if (!c.legend) { const hk = huntKey(), hd = S.hunted[hk] = S.hunted[hk] || {}; hd[c.id] = { n: pressOf(hk, c.id) + 1, t: now() }; } // one more taken from this ground
   let line = '';
@@ -26972,11 +27400,11 @@ function showTaken(c, kg, value, tags, line) {
   const head = c.legend ? 'FABLED!' : tags.includes('New record') ? 'NEW RECORD!' : tags.includes('New species') ? 'NEW SPECIES!' : 'TAKEN!';
   const pills = tags.filter(t => t.toUpperCase() + '!' !== head && !(c.legend && t === 'New species')), gr = gameRarityOf(c);
   $('#card').className = 'card catch';
-  $('#card').innerHTML = `<div class="head">${head}</div>${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
+  $('#card').innerHTML = `<div class="head">${head}</div>${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : /^Private/.test(t) ? 'own' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
     <canvas class="art" id="ccv" width="192" height="112"></canvas><div class="fish">${c.name}</div>
     <div class="rar"><span class="badge" style="color:${RARITY[gr].col}">${RARITY[gr].name.toUpperCase()}</span>${c.legend ? '<span class="badge" style="color:' + RARITY.fabled.col + '">ONCE EVER</span>' : ''}</div>
     <div class="size"><span>${fmtKg(kg)}</span></div><div class="sub">${gearShort(WEAPON()).toLowerCase()} · from ${DIST_NAME[HU ? HU.steps : 0]} · wind ${WIND_NAME[HU ? HU.wind : 'cross']} · ${PHASE_NAME[phaseAt(now())].toLowerCase()}</div>
-    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(value)}</div></div><div class="stat"><div class="n">WEAPON</div><div class="v">${gearShort(WEAPON())}</div></div><div class="stat"><div class="n">GROUND</div><div class="v">${loc().hunt.name.replace(/^the /, '')}</div></div></div>
+    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(value)}</div></div><div class="stat"><div class="n">WEAPON</div><div class="v">${gearShort(WEAPON())}</div></div><div class="stat"><div class="n">GROUND</div><div class="v">${(GRD ? GRD.name : loc().hunt.name).replace(/^the /, '')}</div></div></div>
     ${c.legend ? `<div class="note">${BEAST_LORE[c.id]} There is only one${onceGone(c.id) ? ', and it is in your bag' : ''}.</div>` : ''}<div class="note">${line}</div><div class="acts"><button class="cta" data-act="closecard">Bag it</button></div>`;
   $('#cardWrap').hidden = false;
   const x = $('#ccv').getContext('2d'); x.imageSmoothingEnabled = false;
@@ -27045,7 +27473,7 @@ function drawHunter(gy, t) {
 function drawHunt(t) {
   const l = loc(), h = hourAt(t), gy = SURF + 10, under = !!GRD && isUnder(l, GRD.lv); let nt;
   if (under) { nt = T_SIZE.gloom; drawHollow(l, t, gy); } // a ground under the island: the cavern's own wall where the sky would be
-  else { nt = drawSkyBase(h, t, { l }); sceneWeather(l, t, nt); drawLandscape(l, W, gy, t, nt, { mode: 'hunt', dy: GRD ? upDrop() : 0 }); } // the country behind the gate (lower, from a ground on the heights)
+  else { nt = drawSkyBase(h, t, { l }); sceneWeather(l, t, nt); drawLandscape(l, W, gy, t, nt, { mode: 'hunt', dy: GRD && !GRD.own ? upDrop() : 0 }); } // the country behind the gate (lower, from a ground on the heights)
   g.drawImage(layer('hunt', W, H, `${l.id}|${SURF}|${GRD ? GRD.id : ''}`, () => drawHuntGround(l, gy, t, nt, GRD)), 0, 0); // the island's own ground, painted (huntSprite): a layer, so what little moves on it is redrawn a few times a second
   if (HU && HU.phase === 'seen' || (HU && HU.phase === 'taken')) {
     const c = HU.roll.c, cx = (HU.tx * SW) | 0, bob = HU.look ? 0 : Math.sin(t / 260) > 0.6 ? 1 : 0, sc = HU.steps >= 2 ? 2 : 1;
@@ -27074,7 +27502,7 @@ function drawHunt(t) {
 // and the decision every face asks is the stalk's: push your luck or go up with what you have.
 let MI = null;
 const theOre = m => /^the /i.test(m.name) ? m.name.replace(/^The /, 'the ') : 'the ' + m.name.toLowerCase(); // "the First Folio", "the quartz": never "the the"
-function minePool(locId, level, P) { const RK = P ? T_SIZE.rank.mine : null, WK = LOC[locId].wonder ? T_WONDER.rank : LOC[locId].plenty ? T_PLENTY.rank.mine : null; return MINERALS.filter(m => m.loc[locId] && level >= m.depth[0] && level <= m.depth[1] && !(m.relic && onceGone(m.id))).map(m => { const r = RARITY_RANK[mineralRarityOf(m)] || 0; return [m, m.loc[locId] * (RK ? (m.relic ? T_SIZE.fabled : RK[r]) : 1) * (WK && !m.relic ? WK[r] : 1)]; }); } // P: a hidden working, richer in the rare
+function minePool(locId, level, P) { const RK = P ? (P.own ? T_DEED.mine.rank : T_SIZE.rank.mine) : null, RL = P && P.own ? T_DEED.mine.relic : T_SIZE.fabled, WK = LOC[locId].wonder ? T_WONDER.rank : LOC[locId].plenty ? T_PLENTY.rank.mine : null; return MINERALS.filter(m => m.loc[locId] && level >= m.depth[0] && level <= m.depth[1] && !(m.relic && onceGone(m.id))).map(m => { const r = RARITY_RANK[mineralRarityOf(m)] || 0; return [m, m.loc[locId] * (RK ? (m.relic ? RL : RK[r]) : 1) * (WK && !m.relic ? WK[r] : 1)]; }); } // P: a hidden working, richer in the rare
 const minePlace = () => MI && MI.place ? placeOf(LOC[MI.loc], MI.place) : null;
 function rollMineral(locId, level, P) {
   let p = minePool(locId, level, P);
@@ -27085,7 +27513,7 @@ function rollMineral(locId, level, P) {
 }
 function genFace(locId, level, P) {
   const n = T_MINE.cols * T_MINE.rows, tiles = Array.from({ length: n }, () => ({ s: 'rock', m: null, hz: null }));
-  const pockets = Math.min(n >> 1, Math.round((T_MINE.pockets[0] + Math.floor(Math.random() * (T_MINE.pockets[1] - T_MINE.pockets[0] + 1)) + (level >> 1)) * (P && P.quarry ? T_SIZE.quarry.pockets : 1) * (LOC[locId].plenty ? T_PLENTY.pockets : 1)));
+  const pockets = Math.min(n >> 1, Math.round((T_MINE.pockets[0] + Math.floor(Math.random() * (T_MINE.pockets[1] - T_MINE.pockets[0] + 1)) + (level >> 1)) * (P && P.quarry ? T_SIZE.quarry.pockets : P && P.own ? T_DEED.mine.pockets : 1) * (LOC[locId].plenty ? T_PLENTY.pockets : 1)));
   const order = tiles.map((_, i) => i).sort(() => Math.random() - 0.5);
   for (let k = 0; k < pockets; k++) { const m = rollMineral(locId, level, P); if (m) tiles[order[k]].m = m.id; }
   const gas = T_MINE.gasOdds[0] + T_MINE.gasOdds[1] * level, water = T_MINE.waterOdds[0] + T_MINE.waterOdds[1] * level;
@@ -27096,11 +27524,11 @@ const tileAt = (c, r) => MI.tiles[r * T_MINE.cols + c];
 function startDescent(P) { // P: a hidden working (islePlaces): a deep one starts levels down, an upper quarry is shallow, safe and full
   const l = loc(), aid = aidOf(), lv0 = P ? P.start : 1; if (aid !== 'none') S.aids[aid]--; // an aid is spent on the descent
   MI = { loc: l.id, level: lv0, oil: LAMP().oil, oilMax: LAMP().oil, roof: 0, tiles: genFace(l.id, lv0, P), finds: [], aid, blast: false, pry: null, swing: 0, sel: null, struck: 0, clock: 0, sec: 0 };
-  if (P) { MI.place = P.id; MI.base = lv0; MI.max = P.max; MI.quarry = !!P.quarry; } else if (l.islet) MI.max = T_ISLET.mine; // an islet's diggings: a few levels and no more
+  if (P) { MI.place = P.id; MI.base = lv0; MI.max = P.max; MI.quarry = !!P.quarry; if (P.own) MI.safe = T_DEED.mine.safe; } else if (l.islet) MI.max = T_ISLET.mine; // an islet's diggings: a few levels and no more
   S.mine = MI; save();
 }
 function enterMine(pid) {
-  const l = loc(); if (!l.mine) return; const P = pid ? placeOf(l, pid) : null, nm = P ? P.name : l.mine.name, same = !!(S.mine && S.mine.loc === l.id && (S.mine.place || '') === (P ? P.id : '')), mcl = same ? null : closedAt(l, 'mine', P ? P.id : undefined); if (mcl) { toast(`${cap1(nm || 'the mine')}: closed. ${closedSay(mcl)}`); if (MODE !== 'island') enterIsland(P ? 'p:' + P.id : 'mine'); return; }
+  const l = loc(); if (!l.mine) return; const P = pid ? placeOf(l, pid) : null, nm = P ? P.name : l.mine.name, same = !!(S.mine && S.mine.loc === l.id && (S.mine.place || '') === (P ? P.id : '')), mcl = same || (P && P.own) ? null : closedAt(l, 'mine', P ? P.id : undefined); if (P && P.own && deedState(l, P.id) !== 'own') { if (MODE !== 'island') enterIsland('mine'); return; } if (mcl) { toast(`${cap1(nm || 'the mine')}: closed. ${closedSay(mcl)}`); if (MODE !== 'island') enterIsland(P ? 'p:' + P.id : 'mine'); return; }
   MODE = 'mine'; $('#isle').hidden = true; $('#game').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = false;
   if (same) { MI = S.mine; MI.pry = null; MI.blast = false; MI.going = null; MI.ending = false; MI.clock = MI.clock || 0; MI.sec = Math.floor(MI.clock); } else startDescent(P);
   mineClockT = 0; mineShown = ''; minePanelHold(true); $('#mface').classList.remove('shake', 'quake');
@@ -27181,7 +27609,7 @@ function mineClockShow() {
 // (T_MINE.collapse.goods: once-evers go back to where they came from, to be had again) and a share of his money; he comes to at the way in.
 function mineCollapse() {
   if (!MI || MI.out) return; const C = T_MINE.collapse, pl = minePlace();
-  const K = { level: MI.level, clock: MI.clock || 0, lost: {}, name: pl ? pl.name : (loc().mine && loc().mine.name) || 'the mine', back: pl ? 'p:' + pl.id : 'mine' };
+  const K = { level: MI.level, clock: MI.clock || 0, lost: {}, name: pl ? pl.name : (loc().mine && loc().mine.name) || 'the mine', back: pl ? (pl.own ? 'd:' : 'p:') + pl.id : 'mine' };
   for (const k of ['sack', 'pack', 'bucket']) { const on = C.goods.includes(k), list = on ? S[k] || [] : []; K.lost[k] = { n: list.length, v: list.reduce((a, f) => a + (f.value || 0), 0) }; if (on) { for (const f of list) onceFree(f.id); S[k] = []; } }
   if (S.mpending) { onceFree(S.mpending.id); S.mpending = null; }
   const share = rnd(C.money[0], C.money[1]); K.fee = Math.min(S.money, Math.round(S.money * share)); K.pct = share; S.money -= K.fee;
@@ -27245,7 +27673,7 @@ function found(m, how) {
   if (how === 'chipped') v = 'chipped';
   else if (!m.relic) { const r = Math.random(); if (r < T_MINE.flawless) v = 'flawless'; else if (r < T_MINE.flawless + T_MINE.giant) { v = 'giant'; kg = m.kg[1] * (1.1 + Math.random() * 0.4); } }
   kg = Math.round(kg * 10000) / 10000;
-  const value = Math.round(mineralValue(m, kg, rnd(-T_VALUE.jit, T_VALUE.jit)) * (v ? MINERAL_VARIANTS[v].mult : 1) * wonderK(S.loc)), tags = []; if (loc().wonder) tags.push('Wonder'); if (loc().plenty) tags.push('Plenty');
+  const value = Math.round(mineralValue(m, kg, rnd(-T_VALUE.jit, T_VALUE.jit)) * (v ? MINERAL_VARIANTS[v].mult : 1) * wonderK(S.loc)), tags = []; if (loc().wonder) tags.push('Wonder'); if (loc().plenty) tags.push('Plenty'); { const pl = minePlace(); if (pl && pl.own) tags.push('Private working'); }
   const mx = S.mindex[m.id] || (S.mindex[m.id] = { n: 0, best: 0 });
   if (mx.n === 0) tags.push('New find'); if (kg > mx.best) { if (mx.n > 0) tags.push('New record'); mx.best = kg; } mx.n++;
   if (v) { mx.v = mx.v || {}; mx.v[v] = (mx.v[v] || 0) + 1; }
@@ -27262,11 +27690,11 @@ function showFound(m, find, tags, line) {
   const head = m.relic ? 'RELIC!' : find.v === 'flawless' ? 'FLAWLESS!' : find.v === 'giant' ? 'GIANT!' : tags.includes('New record') ? 'NEW RECORD!' : tags.includes('New find') ? 'NEW FIND!' : 'FOUND!';
   const pills = tags.filter(t => t.toUpperCase() + '!' !== head && !(m.relic && t === 'New find')), full = !!S.mpending;
   $('#card').className = 'card catch';
-  $('#card').innerHTML = `<div class="head" ${V && find.v !== 'chipped' ? `style="color:${V.col}"` : ''}>${head}</div>${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
+  $('#card').innerHTML = `<div class="head" ${V && find.v !== 'chipped' ? `style="color:${V.col}"` : ''}>${head}</div>${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : /^Private/.test(t) ? 'own' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
     <canvas class="art" id="ccv" width="192" height="112"></canvas><div class="fish">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}</div>
     <div class="rar"><span class="badge" style="color:${RARITY[mr].col}">${RARITY[mr].name.toUpperCase()}</span>${V ? `<span class="badge" style="color:${V.col}">${V.name.toUpperCase()}${V.mult < 1 ? ' · HALF WORTH' : ' · ×' + V.mult + ' WORTH'}</span>` : ''}${m.relic ? '<span class="badge" style="color:' + RARITY.relic.col + '">ONCE EVER</span>' : ''}</div>
     <div class="size"><span>${fmtKg(find.kg)}</span></div><div class="sub">${gearShort(PICK()).toLowerCase()} · level ${find.level} · ${HARD_NAME[m.hard]}</div>
-    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(find.value)}</div></div><div class="stat"><div class="n">HARDNESS</div><div class="v">${m.hard} of 10</div></div><div class="stat"><div class="n">MINE</div><div class="v">${cap1(loc().mine.name.replace(/^the /, ''))}</div></div></div>
+    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(find.value)}</div></div><div class="stat"><div class="n">HARDNESS</div><div class="v">${m.hard} of 10</div></div><div class="stat"><div class="n">MINE</div><div class="v">${cap1((minePlace() ? minePlace().name : loc().mine.name).replace(/^the /, ''))}</div></div></div>
     ${m.relic ? `<div class="note">${RELIC_LORE[m.id]} There is only one. Sold, it is gone for good; dropped or left, it is still down here.</div>` : ''}<div class="note">${line}</div>
     <div class="acts">${full ? '<button class="cta" data-act="open" data-k="inv">Make room</button><button class="cta alt" data-act="leavefind">Leave it</button>' : '<button class="cta" data-act="closecard">Sack it</button>'}</div>`;
   $('#cardWrap').hidden = false;
@@ -27289,7 +27717,7 @@ function descend() {
 const sackDrop = () => { const d = SACK().drop; return d == null ? 1 : d; };
 const sackIndexOf = f => S.sack.findIndex(x => x === f || (x.id === f.id && x.kg === f.kg && x.value === f.value && x.level === f.level)); // a descent picked up again after a reload holds copies, not the sack's own
 function climbOut(why) {
-  if (!MI) return; const cost = climbCost(), dark = MI.oil < cost, lvl = MI.level - (MI.base || 1) + 1, had = MI.finds.length, pl = minePlace(), out = pl && pl.lv === 'down' ? 'Back in the hollows.' : 'Daylight.', back = pl ? 'p:' + pl.id : 'mine'; let dropped = null;
+  if (!MI) return; const cost = climbCost(), dark = MI.oil < cost, lvl = MI.level - (MI.base || 1) + 1, had = MI.finds.length, pl = minePlace(), out = pl && pl.lv === 'down' ? 'Back in the hollows.' : 'Daylight.', back = pl ? (pl.own ? 'd:' : 'p:') + pl.id : 'mine'; let dropped = null;
   // The lamp dies on the ladder: a find may go in the dark. The sack says how likely (its drop), and it is the heaviest that slips.
   if (dark && had && Math.random() < sackDrop()) { const heavy = MI.finds.reduce((a, b) => b.kg > a.kg ? b : a), j = sackIndexOf(heavy); if (j >= 0) { dropped = S.sack.splice(j, 1)[0]; onceFree(dropped.id); } }
   if (S.mpending) onceFree(S.mpending.id); // what was waiting on room stays in the rock
@@ -27767,7 +28195,7 @@ function finishSail() {
   if (first && !L.noFish && !L.islet && S.order.filter(id => id !== 'shoal' && !(LOC[id] && LOC[id].islet)).length === 1) tutStart(to); // the first island after the shoal teaches the village and the wild
   save();
   fadeTo(() => { $('#cut').hidden = true; if (L.noFish) { ISL = null; enterIsland('shop'); } else enterFishing();
-    toast(`${first ? 'Landfall: ' : 'Sailed to '}${L.name}.` + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '') + (first && L.vibe ? ' ' + L.vibe : '')); closedTell(L);
+    toast(`${first ? 'Landfall: ' : 'Sailed to '}${L.name}.` + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '') + (first && L.vibe ? ' ' + L.vibe : '')); closedTell(L); factorTell();
     if (first && L.islet) setTimeout(() => { if (S.loc === to) toast('An islet. Nobody lives here: nobody fishes it, nothing on it has learned to be afraid, and whatever you take you carry away.'); }, 3400);
     if (first && L.plenty) setTimeout(() => { if (S.loc === to) toast('The only island of its tier. Its water is thick with fish, its ground with game and its rock with ore, and nobody has ever taken much of any of it.'); }, 3400);
     if (first && L.wonder) setTimeout(() => { if (S.loc === to) toast('A wonder. What comes out of its water, its wild and its rock is worth half as much again, and runs rarer.'); }, 3400);
@@ -28128,6 +28556,14 @@ const TIP_RULES = [
   [/^HIDDEN WATER$/, () => `Caught in a hidden water of a larger island. Nobody fishes it, so its fish run rarer and larger, until it is fished down and has to rest.`],
   [/^HIDDEN GROUND$/, () => `Taken on a hidden ground of a larger island: rarer game than the island's own ground, with its own count of what has been taken.`],
   [/^HIDDEN$/, () => `A hidden place you found on this island's heights or in its hollows.`],
+  [/^PRIVATE WATER( · .*)?$/, () => `A private water, bought from its owner through the Factor. A fish out of it sells for ${tipX(T_DEED.water[0].worth)} to ${tipX(T_DEED.water[2].worth)} by its grade, and its fish run rarer and bigger than the island's free water, and bite sooner.`],
+  [/^PRIVATE GROUND$/, () => `A private ground, bought from its owner: kept ground, with rarer and calmer game than the island's own, its own count of what is taken, and never shut.`],
+  [/^PRIVATE WORKING$/, () => `A private working, bought from its owner: it begins ${T_DEED.mine.start - 1} levels down, with rarer stone, fuller faces and a sounder roof than the island's own mine, and it is never shut.`],
+  [/^GRADE (I|II|III)$/, m => { const P = T_DEED.water[{ I: 0, II: 1, III: 2 }[m[1]]]; return `How good this private water is, I to III. At this grade a fish out of it sells for ${tipX(P.worth)}; against the common fish the rare come ${tipX(Math.round(P.rank[2] / P.rank[0] * 10) / 10)} as often; luck +${P.luck}; every wait ${pctOff(P.wait)}% shorter. The higher the grade, the more its owner asks.`; }],
+  [/^(FOR SALE|PRIVATE · .*)$/, () => `Somebody owns this. The Factor, the brass engine in the village, deals for the owner: pay once and it is yours for good. You can haggle, at a risk.`],
+  [/^YOURS$/, () => `You bought this holding from its owner. It is yours for good.`],
+  [/^SHUT TO YOU$/, () => `Its owner took offence at your haggling. They will not sell it to you, now or ever.`],
+  [/^▣/, () => `Holdings you have bought on this island from their owners: private water, a private ground, a private working.`],
   [/^LINE HELD$/, () => `This fish ran heavier than your line's test weight, and the line held it down to what it can carry. A heavier line lands all of it.`],
   [/^FAR FROM HOME$/, () => `A stray. It lives on an island a tier away and wandered here; only the rod and the trophy line meet one.`],
   [/^(CLEAR|OVERCAST|RAIN|FOG|STORM|SNOW) FISH$/, m => `It bites only under this sky: ${m[1].toLowerCase()}.`],
@@ -28168,7 +28604,7 @@ function tipOf(el) {
   for (const [re, fn] of TIP_RULES) { const m = re.exec(up); if (m) { const t = fn(m, el); if (t) return t; } }
   return '';
 }
-const TIP_SEL = '[data-tip],.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.legend small .kind';
+const TIP_SEL = '[data-tip],.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend small .kind';
 let tipEl = null, tipT = 0, tipW = 0, lastPT = 'mouse';
 function tipShow(el) {
   const txt = tipOf(el); if (!txt) return false; const box = $('#tip'), head = el.dataset.tipname || (el.dataset.tip ? '' : el.textContent.trim());
@@ -28206,10 +28642,15 @@ document.addEventListener('click', e => {
   else if (a === 'change') { rigOpen = !rigOpen; render(); }
   else if (a === 'catch') resolveCatch(k);
   else if (a === 'talk') talk();
-  else if (a === 'spot') { const spx = spotOf(S.loc, k); if (spx.boat && S.boat === 'none') { toast('You need a boat to fish out there.'); return; } const shutc = k === S.spot ? null : spx.hidden ? closedAt(loc(), 'spot', k) : spotClosed(loc(), k); if (shutc) { toast(`${spx.name}: closed. ${closedSay(shutc)}`); return; } if (k !== S.spot) { let pulled = 0; S.lines.forEach(L => { if (L && L.phase !== 'idle') { L.phase = 'idle'; L.c = null; pulled++; } }); if (spx.boat && !spot().boat) S.shoreSpot = S.spot; S.spot = k; reseedFish(); save(); toast(`${spot().name}.` + (spx.boat ? ' Offshore: slower bites, rarer fish.' : '') + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '')); } closeSheet(); if (MODE !== 'game') fadeTo(enterFishing); else render(); }
-  else if (a === 'walk') { if (!S.prologue) { if (tutAt('exit')) tutSet('village'); const back = spot().hidden ? 'p:' + S.spot : 'fish'; fadeTo(() => enterIsland(back)); } } // from a hidden water you step back onto its own level
-  else if (a === 'enter') { const sp = nearSpot(); if (!sp || (ISL && ISL.auto)) return; if (sp.id === 'fish') openSheet('spots'); else startEntry(sp); }
-  else if (a === 'leavehunt') { closeSheet(); const back = GRD ? 'p:' + GRD.id : 'hunt'; fadeTo(() => enterIsland(back)); }
+  else if (a === 'land') { dealSay = null; openSheet('land'); }
+  else if (a === 'deal') openDeal(k);
+  else if (a === 'deedpay') deedPay();
+  else if (a === 'haggle') haggle(k);
+  else if (a === 'deedgo') deedGo(k);
+  else if (a === 'spot') { const spx = spotOf(S.loc, k); if (spx.boat && S.boat === 'none') { toast('You need a boat to fish out there.'); return; } const dwd = waterDeed(S.loc, spx); if (dwd && deedState(loc(), dwd.id) !== 'own') { deedAsk(dwd.id); return; } /* somebody's water: to the Factor about it */ const shutc = k === S.spot ? null : spx.hidden ? closedAt(loc(), 'spot', k) : spotClosed(loc(), k); if (shutc) { toast(`${spx.name}: closed. ${closedSay(shutc)}`); return; } if (dwd && k !== S.spot && MODE === 'island' && ISL && !ISL.lv) { deedGo(dwd.id); return; } /* your own water, from the strip: across the island to it */ if (k !== S.spot) { let pulled = 0; S.lines.forEach(L => { if (L && L.phase !== 'idle') { L.phase = 'idle'; L.c = null; pulled++; } }); if (spx.boat && !spot().boat) S.shoreSpot = S.spot; S.spot = k; reseedFish(); save(); toast(`${spot().name}.` + (spx.boat ? ' Offshore: slower bites, rarer fish.' : '') + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '')); } closeSheet(); if (MODE !== 'game') fadeTo(enterFishing); else render(); }
+  else if (a === 'walk') { if (!S.prologue) { if (tutAt('exit')) tutSet('village'); const back = spot().hidden ? 'p:' + S.spot : waterDeed(S.loc, spot()) ? 'd:' + S.spot : 'fish'; fadeTo(() => enterIsland(back)); } } // from a hidden water you step back onto its own level
+  else if (a === 'enter') { if (trekSkip()) return; const sp = nearSpot(); if (!sp || (ISL && ISL.auto)) return; if (sp.id === 'fish') openSheet('spots'); else startEntry(sp); }
+  else if (a === 'leavehunt') { closeSheet(); const back = GRD ? (GRD.own ? 'd:' : 'p:') + GRD.id : 'hunt'; fadeTo(() => enterIsland(back)); }
   else if (a === 'climb') { if (MI && (MI.going || MI.out || MI.ending)) return; closeSheet(); climbOut(''); }
   else if (a === 'deeper') descend();
   else if (a === 'blast') { if (MI && chargeOf() !== 'none') { MI.blast = !MI.blast; renderMine(); } }
@@ -28267,7 +28708,7 @@ document.querySelectorAll('.walk').forEach(b => {
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
 const isleScene = document.querySelector('#isle .spacer');
-const sceneWalk = x => { if (ISL && MODE === 'island') ISL.walk = x < window.innerWidth / 2 ? -1 : 1; };
+const sceneWalk = x => { if (ISL && MODE === 'island') { if (trekSkip()) return; ISL.walk = x < window.innerWidth / 2 ? -1 : 1; } }; // (a tap skips a walk across the island)
 isleScene.addEventListener('pointerdown', e => { e.preventDefault(); sceneWalk(e.clientX); try { isleScene.setPointerCapture(e.pointerId); } catch (x) {} });
 ['pointerup', 'pointercancel'].forEach(ev => isleScene.addEventListener(ev, walkOff));
 isleScene.addEventListener('touchstart', e => { e.preventDefault(); sceneWalk(e.touches[0].clientX); }, { passive: false }); ['touchend', 'touchcancel'].forEach(ev => isleScene.addEventListener(ev, e => { e.preventDefault(); walkOff(); }, { passive: false }));
