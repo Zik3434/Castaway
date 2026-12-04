@@ -189,6 +189,7 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .row .price{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brass)}
 .buy{font-family:var(--display);font-size:9px;padding:8px 10px;background:var(--panel-2);border:2px solid var(--edge);white-space:nowrap}
 .buy[disabled]{opacity:.4;cursor:default}
+.buy.off{opacity:.5}
 .list .row.away .name{color:var(--muted);letter-spacing:2px}
 .list .row.away .name small{letter-spacing:0}
 .list .row.away .price{opacity:.7}
@@ -297,7 +298,7 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .fightbox .note{font-size:14px;max-width:176px;line-height:1.1}
 #tip{position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#0e1730;border:2px solid var(--brass);box-shadow:0 4px 0 rgba(0,0,0,.5);padding:7px 9px 8px;font-size:17px;line-height:1.15;color:var(--text);pointer-events:none;text-align:left}
 #tip b{display:block;font-family:var(--display);font-size:8px;line-height:1.4;letter-spacing:.5px;color:var(--brass);margin-bottom:4px;font-weight:normal;text-transform:uppercase}
-@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend small .kind,[data-tip]{cursor:help}}
+@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend .kind,[data-tip]{cursor:help}}
 .toasts{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:30;padding:0 16px}
 .toast{background:var(--panel-2);border:2px solid var(--brass);padding:7px 12px;font-size:19px;max-width:420px;text-align:center}
 #newbuild{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:29;display:flex;gap:8px;align-items:center;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);background:var(--panel-solid);border:2px solid var(--good);padding:6px 8px 6px 12px;font-size:19px;line-height:1.1;box-shadow:0 4px 16px rgba(0,0,0,.6)}
@@ -485,7 +486,86 @@ html.land .toasts{right:360px}
 #mface.quake{animation:shake .09s linear infinite alternate;opacity:.4}
 @keyframes shake{from{transform:translate(-3px,1px)}to{transform:translate(3px,-1px)}}
 #mNote .hz,.note .hz{color:#e26b5a}
-@media (prefers-reduced-motion:reduce){.mclock.ring{animation:none}.cta.hit{animation:none}.cta:active{transform:none}.tabs button.pulse{animation:none;box-shadow:0 0 10px 3px rgba(240,192,80,.7)}}
+@media (prefers-reduced-motion:reduce){.mclock.ring{animation:none}.cta.hit{animation:none}.cta:active{transform:none}.tabs button.pulse{animation:none;box-shadow:0 0 10px 3px rgba(240,192,80,.7)}.whisper,.whisper.on{transition:none}}
+/* ---- the quiet screen: the scene first, words when they are wanted ----
+   What the world says is a caption under the HUD that fades (.whisper). What is taught is a brass box in the same place, there
+   until the thing is done or the box is tapped (.lesson). Toasts sit above the panel, not on it. The panels hold controls. */
+#say{position:fixed;left:0;right:0;top:var(--hud-b,110px);z-index:6;display:grid;gap:8px;justify-items:center;pointer-events:none;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+html.land #say{right:360px}
+.whisper{max-width:330px;text-align:center;font-size:19px;line-height:1.15;color:var(--text);opacity:0;transition:opacity 1.1s;will-change:opacity;transform:translateZ(0);
+  text-shadow:1px 1px 0 #0a1020,-1px 0 0 #0a1020,0 -1px 0 #0a1020,1px 0 0 #0a1020,0 2px 0 #0a1020,0 0 8px rgba(10,16,32,.9)}
+.whisper.on{opacity:1;transition:opacity .7s}
+.whisper b{display:block;font-family:var(--display);font-size:10px;line-height:1.5;letter-spacing:1px;color:var(--brass);font-weight:normal;margin-bottom:3px;text-transform:uppercase}
+.whisper i{display:block;font-style:normal;font-size:16px;color:#c8d0e0;margin:-1px 0 3px}
+.lesson{pointer-events:auto;width:100%;max-width:400px;background:rgba(24,19,8,.92);border:2px solid var(--brass-2);box-shadow:0 3px 0 rgba(0,0,0,.45);padding:8px 10px;font-size:18px;line-height:1.15;color:var(--text);text-align:left}
+.lesson b{color:var(--brass);font-weight:normal}
+.lesson[data-act]{cursor:pointer}
+.lesson .ok{float:right;font-family:var(--display);font-size:8px;color:var(--brass);border:1px solid var(--brass-2);padding:5px 6px 4px;margin:1px 0 2px 8px}
+.toasts{bottom:calc(min(var(--panel-h,0px),55vh) + 10px + env(safe-area-inset-bottom,0px))}
+html.land .toasts{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body:has(#sheetWrap:not([hidden])) .toasts,body:has(#cardWrap:not([hidden])) .toasts{bottom:calc(14px + env(safe-area-inset-bottom,0px))} /* under a sheet or a card a toast goes back to the foot of the screen, out of the way of what is being read */
+.tide:empty{display:none}
+#hClock{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+/* the fishing panel: the line's kit as two pictures, the one big button, the bucket */
+.mainrow{display:flex;gap:8px;align-items:stretch}
+.mainrow .cta{flex:1;min-width:0}
+.cta small{display:block;font-family:var(--display);font-size:8px;margin-top:6px;letter-spacing:.5px;opacity:.9}
+.kit{flex:none;display:flex;align-items:center;justify-content:center;gap:2px;position:relative;padding:5px 6px;background:rgba(10,16,32,.6);border:2px solid var(--edge);min-width:0;color:var(--text)}
+.kit canvas.icon{width:36px;height:36px}
+.kit i{font-style:normal;font-family:var(--display);font-size:8px;color:var(--text);text-shadow:1px 1px 0 #0a1020;font-variant-numeric:tabular-nums}
+.kit.rig i{position:absolute;right:4px;bottom:3px}
+.kit.inv{flex-direction:column;gap:2px;padding:4px 8px 5px;min-width:58px}
+.kit.inv canvas.icon{width:30px;height:30px}
+.kit.inv.full{border-color:var(--bad)}.kit.inv.full i{color:var(--bad)}
+.kit:active{border-color:var(--brass)}
+.slots{grid-template-columns:repeat(var(--n,4),1fr)}
+.slot{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 4px;position:relative;min-height:36px}
+.slot canvas.icon{width:26px;height:26px}
+.slot .n{position:absolute;left:4px;top:3px;font-size:7px}
+.slot .st:empty{display:none}
+#extra{display:flex;flex-wrap:wrap;gap:8px}
+#extra:empty{display:none}
+#extra .cta{flex:1 1 100%}
+.chipb{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:5px 10px;font-family:var(--display);font-size:9px;background:rgba(10,16,32,.6);border:2px solid var(--edge);color:var(--text);text-transform:uppercase;white-space:nowrap;min-height:38px}
+.chipb canvas.icon{width:26px;height:26px}
+.chipb.sea{background:rgba(10,30,52,.7);border-color:#2f6f9c;color:#bfe4ff}
+.chipb.sea.out{border-color:var(--brass);color:var(--brass)}
+.chipb.sell{border-color:var(--brass-2);color:var(--brass)}
+.pips{flex:1 1 100%;display:flex;gap:5px;justify-content:center;align-items:center;padding:3px 0 1px}
+.pips i{width:26px;height:10px;background:rgba(10,16,32,.6);border:2px solid var(--edge)}
+.pips i.on{background:#8a6a44;border-color:#b08a5a;box-shadow:inset 0 2px 0 #c8a070}
+.note.broke{font-size:16px;line-height:1.1}
+/* sheets: what a thing is called, its picture and its tags. Its sentences open on a tap of its row; a sheet's own explaining is
+   behind the ? at its head. A row marked .sel (the one in use, the one chosen) is open; small.d is data and always shows. */
+#sheet:not(.help) .how{display:none}
+#sheet:not(.help) .row:not(.open):not(.sel) .name small:not(.d){display:none}
+#sheet div.row.fold{cursor:pointer}
+.row .chev{font-style:normal;color:var(--muted);margin-left:6px;font-size:13px}
+.row .chev::before{content:'▸'}
+#sheet.help .row.fold .chev::before,.row.fold.open .chev::before,.row.fold.sel .chev::before{content:'▾'}
+.sheet .head h2{flex:1;min-width:0}
+.x.q{margin-right:6px;color:var(--brass)}
+.x.q.on{background:var(--brass);color:#1a1408;border-color:var(--brass)}
+.x.q.new{border-color:var(--brass);animation:beacon 1.1s ease-in-out infinite alternate}
+.legend div.row{padding:6px 6px 6px 10px;border:2px solid transparent}
+.legend div.row.sel{border-color:var(--brass);background:var(--panel-2)}
+.legend div.row.dim .name,.legend div.row.dim .here{opacity:.6}
+.legend div.row .buy{width:auto;text-align:center;background:var(--panel-2);border:2px solid var(--edge);padding:8px 10px;color:var(--text)}
+.legend .name>.kind{color:var(--brass-2);font-family:var(--display);font-size:8px;letter-spacing:.5px;margin-left:6px;font-weight:normal}
+.guide .row .name{color:var(--brass)}
+.guide .row .name small{color:var(--text);margin-top:4px}
+.guide .row .name small b{color:var(--brass);font-weight:normal}
+/* the strip, the hunt and the mine: panels of controls */
+#iVibe{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#hNote .look{font-weight:normal}
+#mpry{position:absolute;left:8px;right:8px;top:8px;background:rgba(7,10,20,.9);border:2px solid var(--brass-2);padding:5px 8px 7px;display:grid;gap:5px;pointer-events:none}
+#mpry.low{top:auto;bottom:8px}
+#mpry .nm{font-size:17px;line-height:1.1;color:var(--text);text-align:center}
+#mpry .nm b{color:var(--brass);font-weight:normal}
+.cta.wide{width:100%}
+/* a phone held sideways: a short panel sits at the foot of its column and the scene shows above it */
+html.land #panel,html.land #ipanel,html.land #hpanel{align-self:flex-end;border-top:2px solid rgba(240,192,80,.55)}
 </style>
 
 <canvas id="scene" width="195" height="375"></canvas>
@@ -518,8 +598,8 @@ html.land .toasts{right:360px}
 <div id="game" hidden>
   <header id="hud">
     <div class="top">
-      <div><div class="loc" id="hLoc" data-act="hud" role="button" aria-label="Show or hide the buttons under the title">Wreck Shoal</div><div class="sub" id="hClock">06:00 · Dawn</div></div>
-      <div class="right"><div class="money" id="hMoney">$0</div><div class="sub" id="hBucket">Bucket 0/20</div></div>
+      <div><div class="loc" id="hLoc" data-act="hud" role="button" aria-label="Show or hide the buttons under the title">Wreck Shoal</div><div class="sub" id="hClock" data-act="water" role="button" aria-label="What the water is doing">06:00 · Dawn</div></div>
+      <div class="right"><div class="money" id="hMoney">$0</div></div>
     </div>
     <nav class="tabs">
       <button data-act="open" data-k="map" id="tMap">Map</button>
@@ -532,18 +612,16 @@ html.land .toasts{right:360px}
   </header>
   <div class="spacer"></div>
   <section id="panel">
-    <div class="tide" id="tide"></div>
-    <div class="lhead"><h3>LINES</h3><div class="note" id="ready"></div></div>
-    <div class="slots" id="slots"></div>
+    <div class="slots" id="slots" hidden></div>
     <div class="box" id="action"></div>
-    <div id="extra" style="display:grid;gap:8px"></div>
+    <div id="extra"></div>
   </section>
 </div>
 
 <div id="isle" hidden>
   <header class="ihud">
     <div class="top">
-      <div><div class="loc" id="iName" data-act="hud" role="button" aria-label="Show or hide the buttons under the title"></div><div class="sub" id="iVibe"></div></div>
+      <div><div class="loc" id="iName" data-act="hud" role="button" aria-label="Show or hide the buttons under the title"></div><div class="sub" id="iVibe" data-act="vibe" role="button" aria-label="What this place is like"></div></div>
       <div class="right"><div class="money" id="iMoney"></div><div class="sub" id="iClock"></div></div>
     </div>
     <nav class="tabs">
@@ -555,7 +633,6 @@ html.land .toasts{right:360px}
   </header>
   <div class="spacer"></div>
   <section id="ipanel">
-    <div class="tide" id="iHint"></div>
     <div class="walkrow"><button class="walk" data-hold="-1" aria-label="walk left">◀</button><button class="cta" id="iAct" data-act="enter"></button><button class="walk" data-hold="1" aria-label="walk right">▶</button></div>
   </section>
 </div>
@@ -563,14 +640,14 @@ html.land .toasts{right:360px}
   <header class="ihud">
     <div class="top">
       <div><div class="loc" id="hName" data-act="hud" role="button" aria-label="Show or hide the buttons under the title"></div><div class="sub" id="hSub"></div></div>
-      <div class="right"><div class="money" id="hMoney"></div><div class="sub" id="hBag"></div></div>
+      <div class="right"><div class="money" id="hMoney"></div></div>
     </div>
-    <nav class="tabs"><button data-act="leavehunt">Back to the village</button><button data-act="open" data-k="kit">Kit</button><button data-act="open" data-k="inv">Bag</button></nav>
+    <nav class="tabs"><button data-act="leavehunt">Leave</button><button data-act="open" data-k="kit">Kit</button><button data-act="open" data-k="inv" id="hBagTab">Bag</button></nav>
   </header>
   <div class="spacer"></div>
   <section id="hpanel">
     <div class="tide" id="hNote"></div>
-    <div class="hbar" id="hbar"><div class="hband" id="hband"></div><div class="hmark" id="hmark"></div></div>
+    <div class="hbar" id="hbar" hidden><div class="hband" id="hband"></div><div class="hmark" id="hmark"></div></div>
     <div class="box" id="hbox"></div>
   </section>
 </div>
@@ -584,13 +661,13 @@ html.land .toasts{right:360px}
   </header>
   <div class="spacer"></div>
   <section id="mpanel"><div id="mpin">
-    <div class="tide" id="mNote"></div>
     <div class="meters mine"><div class="meter"><span class="lbl">CLOCK</span><div class="mclock" id="mclock" data-tip="clock"><canvas id="mclockIc" width="20" height="20"></canvas><b id="mclockN">0:00</b><i id="mclockAdd"></i></div></div><div class="meter" data-tip="lampbar"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter" data-tip="roofbar"><span class="lbl" id="mroofLbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
-    <div class="facewrap"><canvas id="mface" width="288" height="144"></canvas><div id="mfaceMsg" hidden></div></div>
+    <div class="facewrap"><canvas id="mface" width="288" height="144"></canvas><div id="mfaceMsg" hidden></div><div id="mpry" hidden></div></div>
     <div class="box" id="mbox"></div>
   </div></section>
 </div>
 <div class="toasts" id="toasts"></div>
+<div id="say" hidden><div class="lesson" id="sayL" hidden></div><div class="whisper" id="sayW"></div></div>
 <div id="tip" role="tooltip" hidden></div>
 <div id="newbuild" hidden></div>
 <div class="overlay" id="sheetWrap" style="z-index:21" hidden><div class="sheet" id="sheet"></div></div>
@@ -630,7 +707,6 @@ const T = {
   indexPage: 40,                 // the index builds this many rows (and their sprites) at a time, more as it is scrolled
   trophyMinKg: 0.3,              // the trophy line never hooks a species whose largest adult is under this
   weatherFadeMs: 60000,          // a new sky fades in over the first game hour of its slot, the old one fading out under it
-  islePanel: 190,                // the strip: the panel's height in CSS px (the ground line sits just above it)
   cartRide: { hop: 340, wait: 120, roll: 700, sink: 520, lift: 11, drop: 28 }, // the way into a mine: ms of the hop into the cart, the beat before it moves, the roll to the adit and the sink down the incline; how many px his feet stand above the ground in the cart, and how far the cart sinks
   entryMs: 900,                  // the walk into a door, a gate or an adit before the cut: ms
   climbSpeed: 70,                // how fast he goes up a ladder at a gate: px/s
@@ -785,6 +861,27 @@ function boatSub(b, V) { const mine = V.v === 'inuse', nm = V.than.name.replace(
   const head = V.v === 'up' ? `Better than your ${nm}.` : V.v === 'trade' ? `Against your ${nm}: better one way, worse another.` : V.v === 'nobetter' ? `No better than the ${nm} you sail.` : V.v === 'owned' ? 'You own her: change boats from the rig sheet.' : 'This is the boat you sail.';
   return `<span class="gsay ${V.v}">${head}</span>${b.say ? `<span class="gmade">${b.say}</span>` : ''}${lines}`; }
 const SLOT_PRICES = [0, 60, 150, 450]; // you start with one line; the rest are sold in shops
+// The quiet screen (the quiet-pass section of CLAUDE.md): how long the world's own lines stay up, how long a lesson waits to be read,
+// and the tallest each screen's panel gets, which is what sets that screen's ground line.
+const T_QUIET = {
+  whisperMs: 5200,                 // a caption under the HUD stays this long before it fades
+  placeMs: 6800,                   // ...and a place's card (its name and its line) on arriving
+  readMs: 45,                      // a longer caption stays this much longer for every character past fifty
+  lessonMs: 40000,                 // a lesson nobody taps is taken as read after this long in plain sight
+  seenMs: 4000,                    // a lesson whose moment passes counts as read if it was up this long
+  gapMs: 9000,                     // after one lesson, no other for this long
+  toast: [2200, 42, 7000],         // a toast stays a base, plus so many ms a character, and never longer than this
+  surf: [0.40, 0.60],              // fishing, a screen held upright: the surface line is never above or below these shares of the height
+  brief: 76,                       // an island's air on arriving is cut to about this many characters (the whole of it is a tap on the island's line)
+  fightHints: 3,                   // the fight says how it is fought for this many fights after the prologue
+  panel: { game: 196, island: 84, hunt: 210, mine: 132 }, // CSS px: the tallest the fishing panel gets, the strip's, the hunt's; and the mine's without its face
+  water: 62,                       // fishing: this many rows of water always show above the tallest panel
+  hunter: 110,                     // the hunt: the far line stands this many rows above the panel (the hunter kneels 46 under it and is 52 tall)
+  dwellMs: 900,                    // stand this long beside a thing on the strip and it says its line
+  blast: 53,                       // the mine: what a charge's button adds to its panel, CSS px
+  foot: 14,                        // the strip and the mine: this many rows of ground show between his feet and the panel
+  sideways: 0.86,                  // the strip on a phone held sideways, where the panel is a column at the side: the ground line's share of the height
+};
 // The far end of the world. A keeper on a tier-5+ island mentions the starship at these odds per talk; the chart that finds the
 // spaceport is in stock at a tier-5+ shop on a given real day at these odds (percent), at this price.
 const T_WORLD = { shopShelves: 5, stock: { bait: [4, 9], shot: [3, 6], call: [2, 4], charge: [2, 4], aid: [2, 4] }, starRumor: 0.07, chartOdds: 12, chartPrice: 150000,
@@ -11272,7 +11369,7 @@ function freshState() {
     weaponsOwned: ['sling'], cloak: 'none', cloaksOwned: ['none'], boots: 'bare', bootsOwned: ['bare'], pack_: 'satchel', packsOwned: ['satchel'], shot: {}, shotSel: 'stones', calls: {}, callSel: 'none', scattered: 0, // the hunting kit
     sack: [], pick: 'maul', picksOwned: ['maul'], lamp: 'candle', lampsOwned: ['candle'], sack_: 'oresack', sacksOwned: ['oresack'], charges: {}, chargeSel: 'none', aids: {}, aidSel: 'none', mindex: {}, mine: null, mpending: null, // mining: the ore sack, the kit in use and everything owned, the mineral record, a descent in progress, a find waiting on room
     seen: {}, // every bait, shot, call and rig ever owned: the pickers show a silhouette and ??? for the rest
-    told: {}, // what has been explained and asked not to be explained again (mine: how a mine works, said before a descent)
+    told: { q: 1 }, // what has been explained and need not be again (mine: how a mine works; a lesson's id; q: a voyage begun on the quiet screen, see lessonsHad)
     bounties: {}, // per island: { at, list: [{ id, mult, done }] }, the shop's wanted posters
     bait: { shrimp: 0, squid: 0 },
     lines: [{ rig: 'hand', bait: 'scraps', phase: 'idle' }, null, null, null],
@@ -11372,6 +11469,7 @@ function load(seed) {
     d.v = 22; }
   if (d && d.v > SAVE_V) { newerSave(d); return; } // saved by a later build than this one: not ours to open, and not ours to overwrite
   if (d && d.v === SAVE_V) S = Object.assign(freshState(), d);
+  if (d && d.v === SAVE_V) lessonsHad(); // a voyage from before the quiet screen is not taught what it has plainly met
   if (d && d.v === SAVE_V) { S.sighted = S.sighted || {}; seeIslets(); // islets that stand close to where it has been (a save from before there were any)
     if ((S.boatsOwned || []).includes('barque') && LOC.plenty && !S.visited.plenty) S.known.plenty = true; } // and whoever has the great barque has her chart
   S.seen = S.seen || {}; for (const k in S.bait) if (S.bait[k] > 0) S.seen['bait:' + k] = true; for (const k in S.shot) if (S.shot[k] > 0) S.seen['shot:' + k] = true; for (const k in S.calls) if (S.calls[k] > 0) S.seen['call:' + k] = true; for (const k in S.charges || {}) if (S.charges[k] > 0) S.seen['charge:' + k] = true; for (const k in S.aids || {}) if (S.aids[k] > 0) S.seen['aid:' + k] = true; if (S.trophyRig) S.seen['rig:trophy'] = true; // things you hold now, you have seen
@@ -11381,6 +11479,7 @@ const loc = () => LOC[S.loc];
 const locTitle = l => (l.wonder ? '✦ ' : '') + (l.title || l.name); // what kind of island this is; the name is a placeholder until the world is named
 function islandNo(id) { if (id === 'sea') return 0; if (!S.order.includes(id)) S.order.push(id); return S.order.indexOf(id) + 1; }
 const islandLabel = l => l.id === 'sea' ? 'Open sea' : `Island ${islandNo(l.id)}`;
+const hudLine = t => `${islandLabel(loc())} · ${clockText(t)}`; // the fishing HUD's second line: which island this is, the hour, and the sky when it is not clear (a tap on it says what the water is doing)
 const boatRange = () => BOATS.find(b => b.id === S.boat).range;
 // Once-evers: a legend fish, a fabled creature, a relic. There is one of each. It is out of its water, its ground or its rock only
 // while you hold it, and for good once it is sold: dropped in the dark, left for want of room or let go, it is where it was and can be
@@ -11402,7 +11501,7 @@ const RARITY_RANK = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 1 };
 const cmFor = (sp, kg) => Math.floor(Math.cbrt(kg * 1000 / (sp.k || K_SHAPE[sp.shape] || 0.01)));
 const hourAt = t => (t / T.hourMs) % 24;
 const phaseAt = t => { const h = hourAt(t); return h >= 5 && h < 7 ? 'dawn' : h >= 7 && h < 18 ? 'day' : h >= 18 && h < 20 ? 'dusk' : 'night'; };
-function clockText(t) { const h = hourAt(t), hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return `${pad(hh)}:${pad(mm)} · ${PHASE_NAME[phaseAt(t)]} · ${WEATHER[weatherAt(t, S.loc)].name}`; }
+function clockText(t) { const h = hourAt(t), hh = Math.floor(h), mm = Math.floor((h - hh) * 60); const wx = weatherAt(t, S.loc); return `${pad(hh)}:${pad(mm)} · ${PHASE_NAME[phaseAt(t)]}${wx === 'clear' ? '' : ' · ' + WEATHER[wx].name}`; }
 function climateOf(l) {
   const sc = l.scene; if (l.id === 'sea' || l.noFish) return 'still';
   if (!sc) return l.id === 'fjord' ? 'cold' : l.id === 'trench' ? 'wet' : 'mild'; // the hand-drawn shores
@@ -11769,7 +11868,7 @@ function factorDraw() {
   if (!factorTimer) factorTimer = setInterval(factorDraw, 90);
 }
 const factorBox = (l, say, cls, deal) => { const F = factorOf(l); if (deal) return `<div class="box keeper factor deal"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="tape ${cls || ''}" id="ftape"><span class="hd">THE FACTOR · No. ${F.no}</span>${say}</div></div></div>`;
-  return `<div class="box keeper factor"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="kside"><div class="name">The Factor<small>No. ${F.no} · ${F.metal}, with ${FACTOR_HOW[F.top]}. It stands for the landowners of ${l.name}: it reckons an offer, sends it, and prints what they answer.</small></div></div></div><div class="tape ${cls || ''}" id="ftape">${say}</div></div>`; };
+  return `<div class="box keeper factor"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="kside"><div class="name">The Factor<small>No. ${F.no} · ${F.metal}, with ${FACTOR_HOW[F.top]}.<span class="how"> It stands for the landowners of ${l.name}: it reckons an offer, sends it, and prints what they answer.</span></small></div></div></div><div class="tape ${cls || ''}" id="ftape">${say}</div></div>`; };
 // --- a holding's sign on the strip ---
 // A post and a board with what it is on it (a fish, a track, a pick): grey and sealed while it is somebody's, fresh with a pennant once
 // it is yours, struck through where its owner will not deal with you. The private ground has a chain across its way in, the private
@@ -11803,7 +11902,7 @@ function drawDeeds(l, DS, gy, t, nt) {
 function trekTo(x, fn, say, face) {
   if (!ISL) return; const K = T_DEED.trek, sp = T.walkSpeed * K.pace, d = Math.abs(x - ISL.px);
   ISL.walk = 0; ISL.lying = false; ISL.auto = { kind: 'trek', x, t0: now(), fn, say: say || '', face: face || 0, moving: true, far: d / sp * 1000 > K.max, done: false };
-  isleUI = ''; renderIsle();
+  if (say) whisper('', say); isleUI = ''; renderIsle();
 }
 function stepTrek(dt) {
   const A = ISL.auto, K = T_DEED.trek, sp = T.walkSpeed * K.pace, n = now(); let dx = A.x - ISL.px;
@@ -11866,7 +11965,7 @@ function dealTape(l, d) {
   return a.join('<br>');
 }
 // the first time on an island with owners: what the engine in the village is
-function factorTell() { if (!deeded(loc()) || S.prologue || (S.told && S.told.factor) || tutHere()) return; S.told = S.told || {}; S.told.factor = 1; save(); setTimeout(() => toast('A brass engine stands in the village: the Factor. The better waters, a better ground and a better working here have owners, and it sells for them.'), 6800); }
+function factorTell() {} // what the engine in the village is: a lesson now (LESSON.factor), said on the strip the first time an island has owners
 // ---------- fishing ----------
 const STRAYS = {}; // per island: the set of species that can stray in, computed once
 function straysTo(locId) {
@@ -12312,10 +12411,11 @@ function snapLine(L, i, quiet) {
   L.phase = 'idle'; L.c = null; const b = S.broke && S.broke.line === S.line ? S.broke : (S.broke = { line: S.line, n: 0 }); b.n++;
   if (!quiet) toast(`Line ${i + 1}: SNAP. Something too heavy for your ${lineOf().lb} lb line took it and broke off.` + (b.n >= 3 ? ` That is ${b.n} now. You need a heavier line.` : ''));
 }
-const brokeNote = () => S.broke && S.broke.line === S.line && S.broke.n ? `<div class="note broke">Broke off ×${S.broke.n} on this ${lineOf().lb} lb line. Something here is too heavy for it: the shops sell heavier line.</div>` : '';
+const brokeNote = () => S.broke && S.broke.line === S.line && S.broke.n ? `<div class="note broke" data-tip="broke" data-tipname="Broke off">Broke off ×${S.broke.n} · ${lineOf().lb} lb line too light</div>` : ''; /* one row: what it means is a tap on it (TIPS.broke) */
 // ---------- ticking ----------
 let lastPhase = null, lastWx = null;
 function tick() {
+  sayTick();
   if (MODE === 'title' || MODE === 'cut') return;
   const t = now(); let changed = false;
   S.lines.forEach((L, i) => {
@@ -12333,37 +12433,165 @@ function tick() {
   });
   if (changed) { save(); render(); renderIsle(); return; }
   if (MODE === 'island') { $('#iClock').textContent = clockText(t); return; }
+  if (MODE === 'hunt') { $('#hSub').textContent = clockText(t); return; }
   if (MODE !== 'game') return;
-  $('#hClock').textContent = (S.prologue ? '' : islandLabel(loc()) + ' · ' + spot().name + ' · ') + clockText(t);
-  const ph = phaseAt(t); if (ph !== lastPhase || weatherAt(t, S.loc) !== lastWx) renderTide(); // the hour or the sky turned
-  $('#ready').textContent = readyText();
-  document.querySelectorAll('[data-line]').forEach(el => {
-    const L = S.lines[+el.dataset.line]; if (!L) return;
-    el.textContent = el.classList.contains('st') ? slotStatus(L) : waitNote(L);
-  });
+  $('#hClock').textContent = hudLine(t);
+  waterTell(); // the hour or the sky turned: the water says so, once
+  document.querySelectorAll('[data-line]').forEach(el => { const L = S.lines[+el.dataset.line]; if (L) el.textContent = slotStatus(L); });
+  document.querySelectorAll('[data-soak]').forEach(el => { const L = S.lines[+el.dataset.soak]; if (L && L.phase === 'waiting') el.textContent = soakText(L); });
 }
 
 // ---------- rendering (DOM) ----------
-function render() { if (MODE !== 'game') return; renderHUD(); renderTide(); renderSlots(); renderAction(); renderExtra(); }
+// ---------- the quiet screen: captions and lessons under the HUD ----------
+// (CLAUDE.md, the quiet pass.) One box, #say, right under the HUD. What the world says goes there as a caption that fades (a
+// whisper). What is taught goes there in brass (a tutorial's line, or a lesson) and stays until the thing is done or it is tapped.
+// Nothing else on a screen is a sentence: the panels hold controls, and a toast is for something that just happened.
+let WH = null, WHN = 0, sayKey = '', LS = { id: '', ms: 0, at: 0, gap: 0 };
+const playing = () => MODE === 'game' || MODE === 'island' || MODE === 'hunt' || MODE === 'mine';
+const overlaid = () => !$('#sheetWrap').hidden || !$('#cardWrap').hidden;
+function whisper(head, line, ms) {
+  const html = (head ? `<b>${head}</b>` : '') + (line || ''); if (!html) return;
+  const len = html.replace(/<[^>]+>/g, '').length;
+  WH = { html, mode: MODE, n: ++WHN, until: now() + Math.max(ms || T_QUIET.whisperMs, T_QUIET.whisperMs + (len - 50) * T_QUIET.readMs) };
+  renderSay();
+}
+// the head of a long line: cut at a comma or a full stop near n characters, so an island's air is a glance and not a paragraph
+function brief(v, n) {
+  n = n || T_QUIET.brief; if (v.length <= n + 14) return v;
+  let cutAt = -1; for (let i = 0; i < v.length && i <= n + 14; i++) { const c = v[i]; if ((c === ',' || c === '.' || c === ';' || c === ':') && i >= 24) { if (i <= n || cutAt < 0) cutAt = i; } }
+  if (cutAt < 0) { cutAt = v.lastIndexOf(' ', n); return v.slice(0, cutAt) + '…'; }
+  return v.slice(0, cutAt) + '.';
+}
+const told = id => !!(S.told && S.told[id]);
+// a thing a card says the first n times it is true, and then no more (counted on the card that is waiting, so a card redrawn says it again)
+let onceFor = null, onceSaid = {};
+function once(id, n) { const p = S.pending || S.mpending || 1; if (onceFor !== p) { onceFor = p; onceSaid = {}; } if (onceSaid[id]) return true; S.told = S.told || {}; if ((S.told[id] || 0) >= (n || 1)) return false; S.told[id] = (S.told[id] || 0) + 1; onceSaid[id] = 1; save(); return true; }
+function tell(id) { S.told = S.told || {}; if (!S.told[id]) { S.told[id] = 1; save(); } LS.gap = now() + T_QUIET.gapMs; }
+// A lesson is said once, the first time it matters, where the screen it is about is showing. It goes when its box is tapped, when
+// its moment has passed, or after T_QUIET.lessonMs in plain sight; the Guide in the Menu keeps every one that has been told.
+// in: the screen it shows on ('land': the shore or the strip, for what an island is). when: whether it is due. t: its name in the
+// Guide. g: what the Guide says, where the lesson's own words lean on the moment. had: whether a voyage begun before the quiet
+// screen has plainly met it already: load() marks those as told, so an old hand is not taught what the old screens said in words
+// all day. The table's order is the order they are said in when several are due: what kind of island this is comes first.
+const vet = () => S.order.length > 2; // a voyage that has landed on two islands past the shoal
+const hunted3 = () => Object.keys(S.gindex || {}).length >= 3;
+const LESSON = {
+  wood:   { in: 'game', t: 'Driftwood', when: () => S.loc === 'shoal' && !S.raft && S.wood < T.raftWood, had: () => !!S.raft || S.order.length > 1,
+            say: () => `<b>Driftwood</b> comes up on the line now and then. ${T.raftWood} planks make a raft, and a raft gets you off this sand.` },
+  chart:  { in: 'game', t: 'The chart', when: () => wantsBeacon(), had: () => S.order.length > 1,
+            say: () => `<b>The raft floats.</b> Open the <b>Map</b>, pick an island inside the dotted ring, and sail.`,
+            g: () => `The <b>Map</b> is the chart. A boat reaches the islands inside her dotted ring; a green flag is where you have been, a star what you have heard of, a question mark land only sighted.` },
+  islet:  { in: 'land', t: 'Islets', when: () => !!loc().islet, had: () => LOCS.some(l => l.islet && S.visited[l.id]),
+            say: () => `<b>An islet.</b> Nobody lives here and nobody buys. Nothing on it has learned to be afraid, and whatever you take you carry away.` },
+  wonder: { in: 'land', t: 'Wonders', when: () => !!loc().wonder, had: () => LOCS.some(l => l.wonder && S.visited[l.id]),
+            say: () => `<b>A wonder.</b> What comes out of its water, its wild and its rock sells for ×${T_WONDER.worth}, and runs rarer.` },
+  plenty: { in: 'land', t: 'The Plenty', when: () => !!loc().plenty, had: () => !!S.visited.plenty,
+            say: () => `<b>The only island of its tier.</b> Its water is thick with fish, its ground with game and its rock with ore, and nobody has taken much of any of it.` },
+  size:   { in: 'land', t: 'Larger islands', when: () => !loc().noFish && !!isleSize(loc()), had: () => LOCS.some(l => S.visited[l.id] && l.id !== 'sea' && !l.noFish && !!isleSize(l)),
+            say: () => `<b>${cap1(anA(SIZE_NAME[isleSize(loc())]))} island.</b> There is more of it than the shore shows.`,
+            g: () => `Some islands are <b>larger</b> than their shore shows. Walk to the back of one.` },
+  lines:  { in: 'game', t: 'More than one line', when: () => S.slots >= 2, had: () => vet() && S.slots >= 2,
+            say: () => `<b>Two lines.</b> Each has a card: tap one to take that line in hand. Each keeps its own rig and bait.` },
+  bait:   { in: 'game', t: 'Bait', when: () => Object.keys(S.bait).some(k => S.bait[k] > 0), had: () => vet() && Object.keys(S.seen || {}).some(k => k.indexOf('bait:') === 0 && k !== 'bait:scraps'),
+            say: () => `<b>Bait.</b> The button left of the big one opens the rig: put bait on a line there. Bait brings fish that scraps never will, bigger, and worth more.` },
+  set:    { in: 'game', t: 'The set line', when: () => { const L = S.lines[S.sel]; return !!L && L.rig === 'set'; }, had: vet,
+            say: () => `<b>A set line</b> fishes by itself: set it and leave it. It hooks common fish with no fight, and the longer it soaks the bigger they run.` },
+  trophy: { in: 'game', t: 'The trophy line', when: () => { const L = S.lines[S.sel]; return !!L && L.rig === 'trophy'; }, had: () => vet() && !!S.trophyRig,
+            say: () => `<b>The trophy line</b> waits a long while for a big fish, and you still have to fight it in when you come back.` },
+  snap:   { in: 'game', t: 'A line that breaks', when: () => !!(S.broke && S.broke.n), had: vet,
+            say: () => `<b>Snap.</b> Something too heavy for a ${lineOf().lb} lb line took the bait and broke off. A heavier line holds it: every shop makes its own.` },
+  off:    { in: 'game', t: 'Offshore', when: () => !!spot().boat && !!shoreSpot(loc()), had: () => vet() && S.boat !== 'none',
+            say: () => `<b>Offshore.</b> Bites come slower out here, and what bites is rarer. It pays with bait on the hook, and hardly at all without.` },
+  sky:    { in: 'game', t: 'The sky', when: () => S.order.length > 1 && weatherAt(now(), S.loc) !== 'clear', had: vet,
+            say: () => `<b>The sky turned.</b> Some fish bite only under one sky, and some like one better. The index says which.` },
+  hours:  { in: 'game', t: 'The hour', when: () => S.order.length > 1 && ['dusk', 'night'].includes(phaseAt(now())), had: vet,
+            say: () => `<b>The light is going.</b> Fish keep hours: some come only at dusk or in the dark. Tap the hour to hear what the water is doing.` },
+  quiet:  { in: 'game', t: 'This screen', when: () => S.order.length > 1,
+            say: () => `<b>A quiet screen.</b> Tap the hour to hear the water, a tag or a gauge to learn what it is, the island's yellow name to clear even this away. The Menu keeps a guide.` },
+  factor: { in: 'island', t: 'The Factor', when: () => deeded(loc()) && !!ISL && !ISL.lv, had: () => !!(S.told && S.told.factor),
+            say: () => `<b>The Factor.</b> The brass engine by the door deals for the island's landowners. The better waters, a better ground and a better working are theirs, and for sale.` },
+  hidden: { in: 'island', t: 'Hidden places', when: () => !!(ISL && ISL.lv) && hidN(loc()) > 0, had: () => LOCS.some(l => S.found && S.found[l.id] && hidN(l) > 0),
+            say: () => `<b>A hidden place.</b> Nobody fishes, hunts or digs it but you. It is richer than the island's own, and small. The chart remembers it.` },
+  wind:   { in: 'hunt', t: 'The wind', when: () => !!HU && HU.phase === 'seen' && HU.wind === 'back', had: hunted3,
+            say: () => `<b>The wind is at your back.</b> It carries your scent: every step closer costs nearly double. The drifting seeds show which way it blows.` },
+  look:   { in: 'hunt', t: 'Head up', when: () => !!HU && HU.phase === 'seen' && !!HU.look, had: hunted3,
+            say: () => `<b>Its head is up.</b> It is looking your way. Do not move until it feeds again.` },
+  flock:  { in: 'hunt', t: 'A flock', when: () => !!HU && HU.phase === 'seen' && HU.flockN > 1, had: hunted3,
+            say: () => `<b>A flock.</b> Take one and the next stands where it fell, until you miss or they scatter.` },
+  thin:   { in: 'hunt', t: 'A thinning ground', when: () => !!HU && HU.phase === 'idle' && !!pressWord(huntKey()), had: hunted3,
+            say: () => `<b>The ground thins</b> as you take from it: signs come slower and what you keep taking comes less. Leave it alone and it rests.${S.tally ? '' : ' A tracker\'s tally, sold in the shops, shows how thin.'}` },
+};
+const lessonOn = D => D.in === 'land' ? MODE === 'game' || MODE === 'island' : D.in === MODE;
+const lessonDue = (id, D) => !told(id) && lessonOn(D) && D.when();
+// A voyage begun before the quiet screen (no S.told.q): what it has plainly met already counts as told, and the rest comes as it comes.
+function lessonsHad() { S.told = S.told || {}; if (S.told.q) return; S.told.q = 1; for (const id in LESSON) { let h = false; try { h = !!(LESSON[id].had && LESSON[id].had()); } catch (e) {} if (h) S.told[id] = 1; } }
+function lessonId() {
+  if (S.prologue || !playing() || tutHere() || now() < LS.gap) return '';
+  if (LS.id && LESSON[LS.id] && lessonDue(LS.id, LESSON[LS.id])) return LS.id; // the one that is up stays up
+  for (const id in LESSON) if (lessonDue(id, LESSON[id])) return id;
+  return '';
+}
+// what the brass box says now: a tutorial's line while one is running, else a lesson that is due
+function sayNow() {
+  if (!playing() || (F && !F.over)) return null; // the fight says its own (its hint, in its box)
+  let h = '';
+  if (MODE === 'game') h = S.prologue ? tutorialText() : tutAt('exit') ? '<b>Land.</b> The green <b>EXIT</b> takes you ashore: the village and the wild are that way.' : '';
+  else if (MODE === 'island') h = ISL && ISL.auto && ISL.auto.kind === 'trek' ? '' : tutHere() ? tutStripText() : '';
+  else if (MODE === 'hunt') h = tutHere() && HU ? tutHuntText(HU.phase) : '';
+  else if (MODE === 'mine') h = tutHere() ? tutMineText() : '';
+  if (h) return { id: '', html: h };
+  const id = lessonId(); return id ? { id, html: LESSON[id].say() } : null;
+}
+function renderSay() {
+  const el = $('#say'); if (!el) return;
+  const on = playing(), L = on ? sayNow() : null, n = now(), wOn = on && !!WH && n < WH.until && WH.mode === MODE && !(F && !F.over);
+  const key = (on ? 1 : 0) + '|' + (L ? L.id + '~' + L.html : '') + '|' + (WH ? WH.n : 0) + (wOn ? '+' : '-');
+  if (key === sayKey) return; sayKey = key;
+  el.hidden = !on; if (!on) return;
+  const box = $('#sayL'), w = $('#sayW');
+  box.hidden = !L;
+  if (L) { box.innerHTML = (L.id ? '<span class="ok">OK</span>' : '') + L.html; if (L.id) { box.dataset.act = 'lesson'; box.dataset.k = L.id; } else { delete box.dataset.act; delete box.dataset.k; } }
+  if (LS.id !== (L ? L.id : '')) { // another lesson, or none: the one that was up counts as read if it was up long enough
+    if (LS.id && !told(LS.id) && LS.ms >= T_QUIET.seenMs) { const gap = LS.gap; tell(LS.id); LS.gap = gap; }
+    LS.id = L ? L.id : ''; LS.ms = 0; LS.at = n;
+  }
+  if (wOn) { if (w.dataset.n !== String(WH.n)) { w.dataset.n = WH.n; w.classList.remove('on'); w.innerHTML = WH.html; void w.offsetWidth; } w.classList.add('on'); }
+  else w.classList.remove('on');
+}
+// twice a second: a lesson's time in plain sight, a caption's end
+function sayTick() {
+  const n = now();
+  if (LS.id && playing() && !overlaid() && !document.hidden) { LS.ms += Math.min(1000, n - LS.at); if (LS.ms >= T_QUIET.lessonMs) tell(LS.id); }
+  LS.at = n; renderSay();
+}
+// Where the box and the toasts sit: under whichever HUD is showing, above whichever panel is.
+function seat() {
+  const vis = sel => { for (const el of document.querySelectorAll(sel)) if (el.getClientRects().length) return el; return null; };
+  const h = vis('#hud,.ihud'), p = vis('#panel,#ipanel,#hpanel,#mpanel'), st = document.documentElement.style;
+  st.setProperty('--hud-b', (h ? Math.round(h.getBoundingClientRect().bottom) + 4 : 54) + 'px');
+  st.setProperty('--panel-h', (p ? Math.max(0, Math.round(window.innerHeight - p.getBoundingClientRect().top)) : 0) + 'px');
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => seat()); document.querySelectorAll('#hud,.ihud,#panel,#ipanel,#hpanel,#mpanel').forEach(el => ro.observe(el)); }
+window.addEventListener('scroll', seat, { passive: true });
+
+function render() { if (MODE !== 'game') return; renderHUD(); renderSlots(); renderAction(); renderExtra(); renderSay(); }
 function renderHUD() {
   $('#hLoc').textContent = locTitle(loc());
-  $('#hClock').textContent = (S.prologue ? '' : islandLabel(loc()) + ' · ' + spot().name + ' · ') + clockText(now());
+  $('#hClock').textContent = hudLine(now());
   $('#hMoney').textContent = money(S.money);
-  $('#hBucket').textContent = `Bucket ${S.bucket.length}/${bucketCap()}`;
   $('#tShop').hidden = true; $('#tWalk').hidden = !!S.prologue; $('#tSpots').hidden = !!S.prologue;
-  $('#tMap').hidden = S.prologue; $('#hMoney').hidden = S.prologue; // money does not exist yet
+  $('#tMap').hidden = S.prologue; $('#hMoney').hidden = S.prologue;
   mapBeacon(); $('#tWalk').classList.toggle('pulse', tutAt('exit')); if (tutAt('exit')) hudShow();
 }
-// The prologue is the tutorial. Each line answers "what does the game want from me right now?"
 function tutorialText() {
   const L = S.lines[0];
   if (S.proCaught >= 2) return '<b>The light is going.</b>';
-  if (F && !F.over) return '<b>Hold</b> anywhere to lift the net, let go to drop it. Keep the shadow inside the net until the bar fills.';
-  if (S.pending) return '<b>Landed.</b> Keep it for supper, or let it go. Either way it goes in your index.';
-  if (!L || L.phase === 'idle') return S.casts === 0 ? '<b>Tutorial.</b> Tap <b>CAST</b>. The rod goes out to the float.' : S.proCaught === 0 ? '<b>Cast again.</b> The next bite will not be long.' : '<b>One more.</b> Cast again. Bigger fish fight harder: the bar drains faster when they slip out of the net.';
-  if (L.phase === 'waiting') return '<b>Watch the float</b> on the water. When it dips you have three seconds.';
-  if (L.phase === 'bite') return '<b>Now!</b> Tap <b>REEL IN</b> before it spits the hook.';
-  return '<b>Calm sea.</b>';
+  if (F && !F.over) return '<b>Hold</b> to lift the net, let go to drop it. Keep the shadow inside.';
+  if (S.pending) return '<b>Landed.</b> Keep it or let it go: either way it is in your index.';
+  if (!L || L.phase === 'idle') return S.casts === 0 ? '<b>Tap CAST.</b>' : S.proCaught === 0 ? '<b>Cast again.</b>' : '<b>One more.</b> Bigger fish fight harder.';
+  if (L.phase === 'waiting') return '<b>Watch the float.</b> When it dips, reel.';
+  if (L.phase === 'bite') return '<b>Now!</b> Tap <b>REEL IN</b>.';
+  return '';
 }
 // What the water says, without saying what is in it: read from the pool's shape, not its names.
 function waterText(t) {
@@ -12372,93 +12600,77 @@ function waterText(t) {
   const big = p.filter(x => x[0].big || x[0].shape === 'big').reduce((a, x) => a + x[1], 0) / tot, legend = p.some(x => x[0].legend), rare = p.some(x => x[0].rare && !x[0].legend), stray = p.some(x => x[2]);
   const wx = weatherAt(t, S.loc), skyfish = p.some(x => x[0].weather || (x[0].likes && x[0].likes[wx])); // something that minds this sky is in now
   const skyLine = { clear: 'the bright brings something up to look.', overcast: 'under the grey, something that shuns the sun.', rain: 'the rain has brought something down to the sea.', fog: 'something has come in close under the fog.', storm: 'the storm has brought something up from the deep.', snow: 'something moves under the falling snow.' }[wx];
-  const mood = { dawn: ['the water is waking.', 'mist on the surface, and rings under it.', 'the first shapes are moving.'], day: ['small things flicker near the surface.', 'bright and still. Something watches the float.', 'the light goes a long way down today.'], dusk: ['the surface goes glassy. Shadows come up.', 'the last light, and the water changes hands.', 'something turns over, far out.'], night: ['dark, and something stirs in it.', 'you cannot see the float. Something can.', 'the water breathes slower at night.'] }[lastPhase];
+  const mood = { dawn: ['the water is waking.', 'mist on the surface, and rings under it.', 'the first shapes are moving.'], day: ['small things flicker near the surface.', 'bright and still. Something watches the float.', 'the light goes a long way down today.'], dusk: ['the surface goes glassy. Shadows come up.', 'the last light, and the water changes hands.', 'something turns over, far out.'], night: ['dark, and something stirs in it.', 'you cannot see the float. Something can.', 'the water breathes slower at night.'] }[phaseAt(t)];
   if (h % 4 === 1 && waterDeed(S.loc, spot())) return ['your own water. Nobody else has a line in it.', 'kept water: what is in it has had time to grow.', 'private water, and it fishes like it.'][h % 3];
   if (spot().hidden && h % 2 === 0) { const fr = waterFresh(S.loc, S.spot); return fr > 0.75 ? 'nobody fishes this water, and it shows.' : fr > 0.3 ? 'this water is being fished down.' : fr > 0 ? 'nearly fished down. It will want resting.' : 'fished down: an ordinary water until it has rested.'; }
   const line = h % 3 === 0 && skyfish ? skyLine : h % 7 === 3 && legend ? 'something old is awake tonight.' : h % 5 === 1 && big > 0.2 ? 'something heavy moves below.' : h % 4 === 2 && rare ? 'a flash of colour, then nothing.' : h % 6 === 5 && stray ? 'a shape that does not belong here.' : mood[h % mood.length];
   return line;
 }
-function renderTide() {
-  const t = now(); lastPhase = phaseAt(t);
-  if (S.prologue) { $('#tide').innerHTML = tutorialText(); $('#tide').classList.add('tut'); return; }
-  if (tutAt('exit')) { $('#tide').innerHTML = '<b>Land.</b> Tap the green <b>EXIT</b> to go ashore. The village and the wild are that way.'; $('#tide').classList.add('tut'); return; }
-  $('#tide').classList.remove('tut');
-  const wx = weatherAt(t, S.loc); lastWx = wx;
-  $('#tide').innerHTML = `<b>${PHASE_NAME[lastPhase]}${wx === 'clear' ? '' : ' · ' + WEATHER[wx].name.toLowerCase()}</b> · ${waterText(t)}`;
+// What the water is doing is no longer a line in the panel: it is said once, as a caption under the HUD, when you come to a water,
+// when the hour or the sky turns, and whenever the hour in the HUD is tapped.
+function waterTell(force) {
+  const t = now(), ph = phaseAt(t), wx = weatherAt(t, S.loc), ch = ph !== lastPhase || wx !== lastWx; lastPhase = ph; lastWx = wx;
+  if (S.prologue || MODE !== 'game' || !(ch || force)) return;
+  whisper(PHASE_NAME[ph] + (wx === 'clear' ? '' : ' · ' + WEATHER[wx].name.toLowerCase()), cap1(waterText(t)));
 }
-const RIG_NAME = { hand: 'rod', set: 'set', trophy: 'trophy' };
+const isleWord = l => l.plenty ? 'alone in its tier' : l.wonder ? 'a wonder' : l.islet ? 'an islet' : !l.noFish && isleSize(l) ? anA(SIZE_NAME[isleSize(l)]) + ' island' : ''; // what kind of land this is, in a word or two
+// Arriving: from the sea, the island's own name, what it is and its air; otherwise the water's name and what it is doing.
+function placeSay(l) {
+  if (S.prologue || MODE !== 'game') return; const t = now(); lastPhase = phaseAt(t); lastWx = weatherAt(t, S.loc);
+  if (l) whisper(l.name, (isleWord(l) ? `<i>${isleWord(l)}</i>` : '') + brief(l.vibe || ''), T_QUIET.placeMs);
+  else whisper(spot().name, cap1(waterText(t)), T_QUIET.placeMs);
+}
 function secsLeft(L) { return Math.max(1, Math.ceil((L.at - now()) / 1000)); }
+const soakText = L => fmtDur(now() - L.t0) + ' out'; // a passive line: how long it has soaked
 function slotStatus(L) {
-  if (L.phase === 'idle') return RIG_NAME[L.rig];
-  if (L.phase === 'waiting') return L.rig === 'hand' ? 'waiting…' : `${fmtDur(now() - L.t0)} out`;
+  if (L.phase === 'idle') return '';
+  if (L.phase === 'waiting') return L.rig === 'hand' ? '…' : fmtDur(now() - L.t0);
   if (L.phase === 'bite') return 'HIT!';
   return 'BITE!'; // a passive line with a fish on it
 }
-function waitNote(L) {
-  if (L.rig === 'hand') return 'Waiting for a bite…';
-  const m = passiveMean(L.rig, L.bait), soaked = now() - L.t0; return `${BAITS[L.bait].name} on, soaking ${fmtDur(soaked)}. A chance every second, even with the game closed.${soaked > m * 1.5 ? ' Whatever takes it now will not be small.' : ''}`;
-}
-function rigNote(L) { return rigNote0(L) + (offshore() ? ' <span class="offnote">Offshore: the wait is longer, the fish rarer.</span>' : ''); }
-function rigNote0(L) {
-  if (L.rig === 'hand') return 'Tap Reel on the hit, then keep the fish in the net.';
-  if (L.rig === 'set') return 'Soaks until something takes it, a chance every second, even while you are away. The longer it soaks, the bigger the fish. No fight.';
-  return 'Soaks for minutes. Hooks big fish, bigger the longer it waits. Needs shrimp, squid or their like. You still land it.';
-}
-function readyText() { const n = S.lines.filter(L => L && L.phase === 'idle').length, hot = S.lines.filter(L => L && (L.phase === 'bite' || L.phase === 'hooked')).length; return hot ? `${hot} on!` : `${n} line${n === 1 ? '' : 's'} ready`; }
+// The lines: a card each, a picture of its rig and a word only when something is happening on it. One line is no choice, so with
+// one line there are no cards at all. A line not yet bought has no card: lines are sold in the shops.
 function renderSlots() {
-  $('#ready').textContent = readyText();
-  $('#slots').classList.toggle('solo', !!S.prologue);
-  let h = '';
-  for (let i = 0; i < (S.prologue ? 1 : 4); i++) {
-    const L = S.lines[i];
-    if (i >= S.slots || !L) { h += `<div class="slot lock"><div class="n">LINE ${i + 1}</div><div class="st">shop</div></div>`; continue; } // lines are bought at a shop, never from here
+  const el = $('#slots'), n = S.prologue ? 1 : S.lines.slice(0, Math.min(4, S.slots)).filter(Boolean).length; el.hidden = n < 2; if (n < 2) { el.innerHTML = ''; return; }
+  el.style.setProperty('--n', n); let h = '';
+  for (let i = 0; i < Math.min(4, S.slots); i++) { const L = S.lines[i]; if (!L) continue;
     const cls = ['slot', i === S.sel ? 'sel' : '', L.phase === 'bite' || L.phase === 'hooked' ? 'hot' : '', L.phase === 'waiting' ? 'on' : ''].join(' '); // a bite on any line glows red
-    h += `<button class="${cls}" data-act="sel" data-i="${i}"><div class="n">LINE ${i + 1}</div><div class="st" data-line="${i}">${slotStatus(L)}</div></button>`;
-  }
-  $('#slots').innerHTML = h;
+    h += `<button class="${cls}" data-act="sel" data-i="${i}" aria-label="Line ${i + 1}"><span class="n">${i + 1}</span>${icon('rig:' + L.rig)}<span class="st" data-line="${i}">${slotStatus(L)}</span></button>`; }
+  el.innerHTML = h; drawIcons(el);
 }
-let rigOpen = false; // the rig and bait pickers are folded behind CHANGE unless you open them
 const RIG_LABEL = { hand: 'ROD', set: 'SET LINE', trophy: 'TROPHY' };
-function baitLabel(k) { return k === 'scraps' ? 'SCRAPS' : BAITS[k].name.toUpperCase() + ' ×' + (S.bait[k] || 0); }
 function rigsFor() { return S.prologue ? ['hand'] : ['hand', 'set'].concat(S.trophyRig ? ['trophy'] : []); }
 function baitsFor(L) { return Object.keys(BAITS).filter(k => k === 'scraps' ? L.rig !== 'trophy' : S.bait[k] > 0 && (L.rig !== 'trophy' || BAITS[k].tier >= 1)); }
 const trophyBait = () => Object.keys(BAITS).find(k => BAITS[k].tier >= 1 && S.bait[k] > 0) || 'scraps'; // the first bait you hold that a trophy line can carry
 function cycleRig(L) { const r = rigsFor(), j = r.indexOf(L.rig); L.rig = r[(j + 1) % r.length]; if (L.rig === 'trophy' && BAITS[L.bait].tier < 1) L.bait = trophyBait(); }
 function cycleBait(L) { const b = baitsFor(L); if (!b.length) return; const j = b.indexOf(L.bait); L.bait = b[(j + 1) % b.length]; }
+// The selected line, in one row: its rig and its bait as two pictures (press them for the rig sheet), the one big button, and the
+// bucket with its count (press it for the inventory). No sentence lives here: how a rig works is a lesson the first time it is on.
 function renderAction() {
-  const i = S.sel, L = S.lines[i], box = $('#action');
-  if (!L) { box.innerHTML = '<div class="note">Pick a line.</div>'; return; }
-  if (L.phase === 'idle') {
-    box.innerHTML = `<div class="rigrow"><div class="rigsum"><div class="l1">${RIG_LABEL[L.rig]} · ${baitLabel(L.bait)}</div><div class="l2">${gearShort(rodOf())} · ${gearShort(lineOf())}</div></div>${S.prologue ? '' : '<button class="rigbtn" data-act="open" data-k="rig">Change rig</button>'}</div>
-      <div class="note">${S.prologue && S.casts === 0 ? 'Cast the rod. When the float dips, tap Reel, then keep the fish inside the net.' : rigNote(L)}</div>${brokeNote()}
-      <button class="cta go ${S.prologue ? 'tut' : ''}" data-act="cast" data-i="${i}">${L.rig === 'hand' ? 'Cast' : 'Set the line'}</button>`;
-  } else if (L.phase === 'waiting') {
-    box.innerHTML = `<div class="rigrow"><span class="chip">${RIG_LABEL[L.rig]}</span><span class="dot">·</span><span class="chip">${baitLabel(L.bait)}</span></div><div class="note" data-line="${i}">${waitNote(L)}</div><button class="cta alt" data-act="pull" data-i="${i}">Pull in</button>`;
-  } else if (L.phase === 'bite') {
-    box.innerHTML = `<h3>LINE ${i + 1}</h3><div class="note">Something hit it. Now or never.</div><button class="cta hit" data-act="reel" data-i="${i}">Reel in!</button>`;
-  } else {
-    const big = L.rig === 'trophy';
-    box.innerHTML = `<h3>LINE ${i + 1}</h3><div class="note">${big ? 'Something heavy is on. It will not come in by itself.' : 'The float went under a while ago. Still on.'}</div><button class="cta ${big ? 'hit' : ''}" data-act="haul" data-i="${i}">${big ? 'Fight it' : 'Haul in'}</button>`;
-  }
+  const i = S.sel, L = S.lines[i], box = $('#action'); if (!L) { box.innerHTML = ''; return; }
+  const full = S.bucket.length >= bucketCap(), big = L.rig === 'trophy';
+  const kit = S.prologue ? '' : `<button class="kit rig" data-act="open" data-k="rig" aria-label="Rig and bait">${icon('rig:' + L.rig)}${icon('bait:' + L.bait)}${L.bait !== 'scraps' ? `<i>${S.bait[L.bait] || 0}</i>` : ''}</button>`;
+  const inv = `<button class="kit inv ${full ? 'full' : ''}" data-act="open" data-k="inv" aria-label="Inventory">${icon('pail:' + S.pail)}<i>${S.bucket.length}/${bucketCap()}</i></button>`;
+  const main = L.phase === 'idle' ? `<button class="cta go ${S.prologue ? 'tut' : ''}" data-act="cast" data-i="${i}">${L.rig === 'hand' ? 'Cast' : 'Set the line'}</button>`
+    : L.phase === 'waiting' ? `<button class="cta alt" data-act="pull" data-i="${i}">Pull in${L.rig === 'hand' ? '' : `<small data-soak="${i}">${soakText(L)}</small>`}</button>`
+    : L.phase === 'bite' ? `<button class="cta hit" data-act="reel" data-i="${i}">Reel in!</button>`
+    : `<button class="cta ${big ? 'hit' : ''}" data-act="haul" data-i="${i}">${big ? 'Fight it' : 'Haul in'}</button>`;
+  box.innerHTML = `${L.phase === 'idle' ? brokeNote() : ''}<div class="mainrow">${kit}${main}${inv}</div>`; drawIcons(box);
 }
 function bucketTotal() { return S.bucket.reduce((a, b) => a + b.value, 0); }
 function renderExtra() {
   let h = '';
-  if (S.loc === 'shoal' && !S.raft) {
-    h += `<div class="box"><div class="row"><div>Driftwood <b>${S.wood}/${T.raftWood}</b> for a raft</div><div class="note">no market here</div></div>${S.wood >= T.raftWood ? '<button class="cta" data-act="build">Build the raft</button>' : ''}</div>`;
-  }
-  const total = haulTotal(), cnt = haulCount();
-  h += `<div class="bar"><button class="tool" data-act="open" data-k="inv"><span class="n">INVENTORY</span><span class="v">${S.bucket.length}/${bucketCap()} fish${S.pack.length ? ' · ' + S.pack.length + ' game' : ''}${S.sack.length ? ' · ' + S.sack.length + ' ore' : ''}${!S.prologue && (S.raft || S.loc !== 'shoal') ? ' · ' + money(total) : ''}</span></button>`;
-  if (loc().sell) h += `<button class="tool sell" data-act="sell" ${cnt ? '' : 'disabled'}><span class="n">MARKET</span><span class="v">${cnt ? 'Sell haul ' + money(total) : 'Nothing to sell'}</span></button>`;
-  h += '</div>';
+  if (S.loc === 'shoal' && !S.raft) // the raft: a pip a plank, and the button when there are enough
+    h += S.wood >= T.raftWood ? '<button class="cta" data-act="build">Build the raft</button>' : `<div class="pips" data-tip="raft" data-tipname="The raft">${Array.from({ length: T.raftWood }, (_, k) => `<i class="${k < S.wood ? 'on' : ''}"></i>`).join('')}</div>`;
   const os = offSpot(loc()); // offshore fishing: out on your own boat, or back in
-  if (os && S.boat !== 'none' && !S.prologue && !spot().hidden) { const out = spot().boat, to = out ? shoreSpot(loc()) : os; h = `<button class="tool sea ${out ? 'out' : ''}" data-act="spot" data-k="${to.id}"><span class="n">${out ? 'OFFSHORE · ' + boatName().toUpperCase() : 'YOUR ' + boatName().toUpperCase()}</span><span class="v">${out ? 'Back to shore' : 'Go offshore'}<small>${out ? 'slower bites · rarer fish' : 'slower bites, rarer fish'}</small></span></button>` + h; }
-  $('#extra').innerHTML = h;
+  if (os && S.boat !== 'none' && !S.prologue && !spot().hidden) { const out = spot().boat, to = out ? shoreSpot(loc()) : os; h += `<button class="chipb sea ${out ? 'out' : ''}" data-act="spot" data-k="${to.id}">${icon('boat:' + S.boat)}<span>${out ? 'Ashore' : 'Offshore'}</span></button>`; }
+  if (loc().sell && haulCount()) h += `<button class="chipb sell" data-act="sell">Sell ${money(haulTotal())}</button>`;
+  $('#extra').innerHTML = h; drawIcons($('#extra'));
 }
 
 // ---------- sheets ----------
 let sheetKind = null, mapSel = 'shoal', talkLine = '', talkN = 0, talkExpr = 'neutral';
-function openSheet(k) { sheetKind = k; if (k === 'menu') buildCheck(true).then(() => { if (sheetKind === 'menu' && !$('#sheetWrap').hidden) renderSheet(); }); if (k === 'map') mapSel = S.loc; if (k === 'shop' || k === 'inv') { talkLine = ''; talkExpr = 'neutral'; } $('#sheetWrap').hidden = false; renderSheet(); }
+function openSheet(k) { if (k !== sheetKind) { sheetHelp = false; sheetOpen.clear(); } sheetKind = k; if (k === 'menu') buildCheck(true).then(() => { if (sheetKind === 'menu' && !$('#sheetWrap').hidden) renderSheet(); }); if (k === 'map') mapSel = S.loc; if (k === 'shop' || k === 'inv') { talkLine = ''; talkExpr = 'neutral'; } $('#sheetWrap').hidden = false; renderSheet(); }
 // Shopkeepers talk. Every few lines, one who hears rumors names an island you have not seen: it appears on the chart.
 function talk() {
   const kp = loc().keeper; if (!kp) return;
@@ -12480,9 +12692,48 @@ function talk() {
   renderSheet(); animateTalk(talkExpr);
 }
 function closeSheet() { const was = sheetKind; sheetKind = null; $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; ixList = []; if ((was === 'shop' || was === 'inv') && tutAt('talk', 'sell', 'buy')) tutSet('gate'); if (MODE === 'island') renderIsle(); }
-function renderSheet() {
+// ---------- quiet sheets ----------
+// A sheet says what things are called. Every explaining note (.note, unless it is marked keep) is behind the ? at the sheet's head
+// (sheetHelp), and a row's own sentences (its <small>, unless it is data: small.d) open when the row is tapped (sheetOpen keeps
+// which, by name, while the sheet is up). The row in use or chosen (.sel) is open already. A ? that has never been pressed glows.
+let sheetHelp = false; const sheetOpen = new Set();
+const rowKey = row => { const n = row.querySelector('.name'); return n ? sheetKind + '|' + ((n.firstChild && n.firstChild.textContent) || n.textContent).trim().slice(0, 48) : ''; };
+function foldRows(el) {
+  el.querySelectorAll('.row').forEach(row => { if (row.classList.contains('fold')) return; const sm = row.querySelector('.name small:not(.d)'); if (!sm) return;
+    row.classList.add('fold'); if (row.tagName === 'BUTTON') return;
+    row.querySelector('.name small').insertAdjacentHTML('beforebegin', '<i class="chev"></i>'); if (sheetOpen.has(rowKey(row))) row.classList.add('open'); });
+}
+function quietSheet(el) {
+  el.classList.toggle('help', sheetHelp); el.classList.toggle('guide', sheetKind === 'guide');
+  if (!sheetKind || sheetKind === 'deal') return; // a deal is a decision: everything about it stays in sight
+  el.querySelectorAll('.note:not(.keep)').forEach(n => n.classList.add('how'));
+  foldRows(el);
+  const head = el.querySelector('.head'), x = head && head.querySelector('.x');
+  if (x && (el.querySelector('.how') || el.querySelector('.row.fold'))) x.insertAdjacentHTML('beforebegin', `<button class="x q ${sheetHelp ? 'on' : ''} ${told('s:' + sheetKind) ? '' : 'new'}" data-act="sheethelp" aria-label="Explain what is on this sheet" aria-pressed="${sheetHelp}">?</button>`);
+}
+function renderSheet() { renderSheet0(); quietSheet($('#sheet')); }
+// The Guide: what has been taught so far, to read again. A thing not yet met is not in it. The first entries are what the
+// tutorials teach by doing; after them, every lesson that has been told (LESSON).
+const GUIDE = [
+  { t: 'The rod', met: () => true, say: () => `Cast, and watch the float. When it dips, reel in; then <b>hold</b> to lift the net and let go to drop it. Keep the fish inside until the bar fills.` },
+  { t: 'Keep, sell, let go', met: () => !S.prologue, say: () => `A landed fish goes in the bucket, is sold on the spot where there is a market, or is let go. Either way it is in your index.` },
+  { t: 'Ashore', met: () => S.order.length > 1, say: () => `The green <b>EXIT</b> leaves the water. An island is a short walk: the shore, the village, the gate to the wild, the way down. Stand by a thing and press its button; stand a moment and it says what it is.` },
+  { t: 'The village', met: () => S.order.length > 1, say: () => `A keeper buys your haul and sells gear made on that island and nowhere else. <b>TALK</b> to them: keepers name islands you have not seen.` },
+  { t: 'The hunt', met: () => S.tut === 'done' || Object.keys(S.gindex || {}).length > 0, say: () => `Wait for a sign. When something shows, <b>hold DRAW</b> and let go with the mark inside the band. Creeping closer widens the band and may alarm it. Never move while its head is up.` },
+  { t: 'The mine', met: () => S.tut === 'done' || told('mine') || Object.keys(S.mindex || {}).length > 0, say: () => `Strike a tile (it costs oil), read the glints, pry what you open. The lamp is the whole budget, and a clock runs: the longer a descent, the likelier the mine comes down, and that takes what you carry. <b>Sell before you go down.</b>` },
+  { t: 'Rarity', met: () => Object.keys(S.index || {}).length > 2, say: () => `Silver is common, green uncommon, blue rare, purple epic, gold a legend. Rarity is the price, almost exactly. Tap a badge and it says what it is worth.` },
+  { t: 'Once ever', met: () => Object.keys(S.once || {}).length > 0, say: () => `A legend, a fabled creature and a relic are each one of a kind. Sold, it is gone for good; let go, dropped or left, it can be had again.` },
+  { t: 'Boats', met: () => S.boat !== 'none', say: () => `A boat reaches the islands of her tier that lie inside her ring. A yard builds one class: the tier's own, one built to fish from, or one built to go far. The shop measures each against yours.` },
+];
+function guideRows() {
+  const rows = GUIDE.filter(g => g.met()).map(g => [g.t, g.say()]).concat(Object.keys(LESSON).filter(told).map(id => [LESSON[id].t, (LESSON[id].g || LESSON[id].say)().replace(/^<b>[^<]*<\/b>\s*/, m => /[.?!]<\/b>\s*$/.test(m) ? '' : m)]));
+  return rows.map(([t, say]) => `<div class="row"><div class="name" style="flex:1">${t}<small>${say}</small></div></div>`).join('');
+}
+function renderSheet0() {
   const el = $('#sheet');
-  if (sheetKind === 'map') {
+  if (sheetKind === 'guide') {
+    el.innerHTML = `<div class="head"><h2>How things work</h2><button class="x" data-act="close">✕</button></div><div class="list">${guideRows()}</div><div class="note keep">There is more to learn further out.</div>${told('mine') || S.tut === 'done' ? '<button class="buy more" data-act="brief">The mine, in full</button>' : ''}`;
+  } else if (sheetKind === 'map') {
     const R = boatRange(), boat = BOATS.find(b => b.id === S.boat);
     const rankOf = l => l.id === S.loc ? 0 : ({ visited: 1, known: 2, fog: 3 })[mapState(l)] || 4, landed = id => { const i = S.order.indexOf(id); return i < 0 ? 1e9 : i; }; // within a tier: where you are, then where you have been (in the order you landed), then what you have heard of, then land only sighted
     const shown = LOCS.filter(l => mapState(l) !== 'hidden'), tally = { visited: 0, known: 0, fog: 0 }; for (const l of shown) if (l.id !== 'stars') tally[mapState(l)]++;
@@ -12503,7 +12754,7 @@ function renderSheet() {
     const tooFar = sel && sel.id !== S.loc && !withinReach(sel);
     const canSail = sel && !sel.locked && sel.range <= R && !tooFar && sel.id !== S.loc && mapState(sel) !== 'hidden';
     el.innerHTML = `<div class="head"><h2>Chart</h2><button class="x" data-act="close">✕</button></div>
-      <div class="note">Boat: ${boat.name.toLowerCase()}${boat.reach ? ` · the ring is how far it can take you in one voyage (about ${Math.max(1, Math.round(boat.reach / 30))} day${Math.round(boat.reach / 30) > 1 ? 's' : ''} of sailing)` : ''}. The world is dark until you sail it. Land within sight of a place you have been shows as ???; a shopkeeper's rumor, or the chart that comes with a boat, names an island from afar.</div>
+      <div class="note">${boat.reach ? `The ring is how far your ${boat.name.toLowerCase()} goes in one voyage (about ${Math.max(1, Math.round(boat.reach / 30))} day${Math.round(boat.reach / 30) > 1 ? 's' : ''}).` : 'No boat yet.'} The world is dark until you sail it. ??? is land sighted; a keeper's rumor, or the chart that comes with a boat, names an island from afar. Tap an island for what is known of it.</div>
       <canvas id="mapcv" width="${MW}" height="${MH}"></canvas>
       <div class="mapkey"><span class="v"><span class="mk visited"></span><b>${tally.visited}</b> visited</span><span><span class="mk known"></span><b>${tally.known}</b> rumored</span><span><span class="mk fog"></span><b>${tally.fog}</b> land sighted</span>${(S.wake || []).length ? '<span><span class="wk"></span>your wake</span>' : ''}${isletsFound() ? `<span class="il">◦ <b>${isletsFound()}</b> islet${isletsFound() > 1 ? 's' : ''} found</span>` : ''}${wondersFound() ? `<span class="wn">✦ <b>${wondersFound()}</b> wonder${wondersFound() > 1 ? 's' : ''} found</span>` : ''}</div>
       <div class="legend">${rows}</div>
@@ -12516,7 +12767,7 @@ function renderSheet() {
     const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled><div class="slot"></div><span>empty</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, false);
     el.innerHTML = `<div class="head"><h2>Rig · Line ${S.sel + 1}</h2><button class="x" data-act="close">✕</button></div>
-      ${busy ? '<div class="note">This line is in the water. Pull it in to change its rig or bait.</div>' : ''}
+      ${busy ? '<div class="note keep">This line is in the water. Pull it in to change its rig or bait.</div>' : ''}
       <div class="box"><h3>RIG</h3>${seg(rigs, L && L.rig, 'rig', k => k === 'trophy' && !S.trophyRig)}<div class="note">${L && L.rig === 'hand' ? 'Tap Reel on the hit, then keep the fish in the net. Rarer fish take a better rod.' : L && L.rig === 'set' ? 'Soaks until something takes it, a chance every second, even while you are away. A quick hook is a small fish; a long soak grows it. No fight.' : 'Soaks for minutes, a chance every second. Hooks big fish, bigger the longer it waits. Needs shrimp, squid or their like. You still land it.'}${S.trophyRig ? '' : ' The trophy rig is sold in the shops.'}</div></div>
       <div class="box"><h3>BAIT</h3>${seg(Object.entries(BAITS).map(([k, b]) => [k, k === 'scraps' ? 'Scraps' : b.name + ' ×' + (S.bait[k] || 0)]), L && L.bait, 'bait', k => (k !== 'scraps' && !(S.bait[k] > 0)) || (L && L.rig === 'trophy' && BAITS[k].tier < 1))}<div class="note">${L && L.bait !== 'scraps' ? `<b>${BAITS[L.bait].name}.</b> ${BAITS[L.bait].say}${baitClass(BAITS[L.bait])} ` : ''}Scraps are free. Better bait is sold in the shops, and every port keeps a few of its own: it gates the bigger and rarer fish, tilts every cast toward them, and the bigger the bait the bigger the fish that takes it and the more it sells for.</div></div>
       <div class="box"><h3>RODS</h3><div class="list">${gearRows(RODS, S.rodsOwned, S.rod, 'rod', r => `Net ${Math.round(r.bar * 100)}% of the track${r.luck ? ` · luck ${r.luck}` : ''}.`)}</div></div>
@@ -12531,11 +12782,11 @@ function renderSheet() {
     const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled><div class="slot"></div><span>empty</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, busy);
     el.innerHTML = `<div class="head"><h2>Hunting kit</h2><button class="x" data-act="close">✕</button></div>
-      ${busy ? '<div class="note">Mid-stalk. Finish or give up before changing your kit.</div>' : ''}
+      ${busy ? '<div class="note keep">Mid-stalk. Finish or give up before changing your kit.</div>' : ''}
       <div class="box"><h3>SHOT</h3>${seg(Object.entries(SHOT).map(([k, b]) => [k, k === 'stones' ? 'Stones' : b.short + ' ×' + (S.shot[k] || 0)]), shotOf(), 'shot', k => k !== 'stones' && !(S.shot[k] > 0))}<div class="note">Stones are free. The shops sell better shot: some brings rarer game out, some pays better, some keeps the animal calm. One is spent per shot.</div></div>
       <div class="box"><h3>CALL</h3>${seg(Object.entries(CALLS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.calls[k] || 0)]), callOf(), 'call', k => k !== 'none' && !(S.calls[k] > 0))}<div class="note">Calls are sold in the shops: one brings a sign sooner, one brings rarer game, one brings it closer. One is spent per stalk.</div></div>
       <div class="box"><h3>WEAPONS</h3><div class="list">${gearRows(WEAPONS, S.weaponsOwned, S.weapon, 'weapon', w => `Band ${Math.round(w.acc * 200)}% of the bar · takes game to ${fmtKg(w.power)}${w.quiet ? ' · quiet' : w.loud ? ' · loud' : ''}.`)}</div><div class="note">Heavier game than your weapon can bring down never shows itself. Every port makes a weapon of its own; the further ports make the heavier ones.</div></div>
-      <div class="box"><h3>TOOLS</h3>${S.tally ? `<div class="list"><div class="row sel">${icon('tool:tally')}<div class="name" style="flex:1">${TALLY.name}<small>Shows how thin the game is on a ground: the GAME bar while you wait for a sign.</small></div><div class="here">yours</div></div></div>` : `<div class="note">A tracker's tally, sold in the shops, shows how thin the game is on a ground.</div>`}</div>
+      <div class="box ${S.tally ? '' : 'how'}"><h3>TOOLS</h3>${S.tally ? `<div class="list"><div class="row sel">${icon('tool:tally')}<div class="name" style="flex:1">${TALLY.name}<small>Shows how thin the game is on a ground: the GAME bar while you wait for a sign.</small></div><div class="here">yours</div></div></div>` : `<div class="note">A tracker's tally, sold in the shops, shows how thin the game is on a ground.</div>`}</div>
       <div class="box"><h3>CLOAK</h3><div class="list">${gearRows(CLOAKS, S.cloaksOwned, S.cloak, 'cloak', x => x.calm < 1 ? `Game takes alarm ${Math.round((1 - x.calm) * 100)}% slower.` : 'Nothing between you and the wind.')}</div></div>
       <div class="box"><h3>BOOTS</h3><div class="list">${gearRows(BOOTS, S.bootsOwned, S.boots, 'boots', x => `${x.steps} steps of creeping before point blank.`)}</div></div>
       <div class="box"><h3>GAME BAG</h3><div class="list">${gearRows(PACKS, S.packsOwned, S.pack_, 'gamepack', x => `Room for ${x.cap} game.`)}</div></div>`;
@@ -12546,7 +12797,7 @@ function renderSheet() {
     const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled><div class="slot"></div><span>empty</span></button>' : ''}</div>`; };
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, busy);
     el.innerHTML = `<div class="head"><h2>Mining kit</h2><button class="x" data-act="close">✕</button></div>
-      ${busy ? '<div class="note">Mid-pry. Finish or leave the stone before changing your kit.</div>' : MODE === 'mine' ? '<div class="note">A new lamp lights the next descent; an aid is picked up on the way down.</div>' : ''}
+      ${busy ? '<div class="note keep">Mid-pry. Finish or leave the stone before changing your kit.</div>' : MODE === 'mine' ? '<div class="note">A new lamp lights the next descent; an aid is picked up on the way down.</div>' : ''}
       <button class="buy more" data-act="brief">How a mine works</button>
       <div class="box"><h3>CHARGE</h3>${seg(Object.entries(CHARGES).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.charges[k] || 0)]), chargeOf(), 'charge', k => k !== 'none' && !(S.charges[k] > 0))}<div class="note">Set a blast and the next strike opens a block of tiles around the one you hit. Powder a small block, dynamite a wide one. Spent per blast; the roof feels every tile.</div></div>
       <div class="box"><h3>AID</h3>${seg(Object.entries(AIDS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.aids[k] || 0)]), aidOf(), 'aid', k => k !== 'none' && !(S.aids[k] > 0))}<div class="note">Taken down with you, one per descent: a canary shows the gas, a dowsing twig makes every glint plain and far-reaching, pit props halve what each strike does to the roof.</div></div>
@@ -12558,10 +12809,11 @@ function renderSheet() {
     const l = loc();
     const shut = spotClosed(l);
     const Fd = foundAt(l), hid = hiddenSpots(l).filter(sp => Fd[sp.id]); // the hidden waters you have found: one tap away from then on
-    const rows = l.spots.concat(hid).map(sp => { const locked = sp.boat && S.boat === 'none', cl = sp.id === S.spot ? null : sp.hidden ? closedAt(l, 'spot', sp.id) : shut && shut.spot.id === sp.id ? shut : null, dw = waterDeed(l.id, sp), dst = dw ? deedState(l, dw.id) : '', priv = !!dw && dst !== 'own'; // a water that is somebody's: its grade, and whether it is yours, for sale or shut to you
-      return `<button class="row ${sp.id === S.spot ? 'sel' : ''} ${locked || cl || priv ? 'dim' : ''} ${dw ? 'deed st-' + dst : ''}" data-act="spot" data-k="${sp.id}"><div class="name">${sp.name}${sp.hidden ? ' <span class="hidtag">HIDDEN</span>' : ''}${dw ? ` <span class="dtag gr g${dw.grade}">GRADE ${DEED_GRADE[dw.grade]}</span> <span class="dtag ${dst}">${dst === 'sale' ? 'PRIVATE · ' + money(deedPrice(l, dw)) : DEED_TAG[dst]}</span>` : ''}${cl ? ' <span class="shuttag">CLOSED</span>' : ''}<small><b class="kind">${(KIND_NAME[sp.kind] || 'Shore').toUpperCase()}${sp.boat ? ' · FROM THE BOAT' : ''}${sp.hidden ? ' · ' + levelName(l, sp.hidden).toUpperCase() : ''}</b>${sp.hidden ? ` · <span class="${waterFresh(l.id, sp.id) > 0.3 ? 'freshw' : 'shutsay'}">${waterSay(l.id, sp.id)}</span>` : ''} · ${cl ? `<span class="shutsay">${closedSay(cl)}</span> ` : ''}${locked ? 'Needs a boat. ' : ''}${priv ? (dst === 'lock' ? `<span class="shutsay">${cap1(dw.owner.name)} will not deal with you.</span> ` : `${ownersOf(dw.owner)} water. `) : ''}${sp.known}${dw ? ` <i class="offnote">${deedBrief(dw)}</i>` : ''}${sp.boat ? ' <i class="offnote">Slower bites, rarer and bigger fish.</i>' : ''}</small></div>${sp.id === S.spot ? '<div class="here">fishing here</div>' : ''}</button>`; }).join('');
+    const rows = l.spots.concat(hid).map(sp => { const locked = sp.boat && S.boat === 'none', cl = sp.id === S.spot ? null : sp.hidden ? closedAt(l, 'spot', sp.id) : shut && shut.spot.id === sp.id ? shut : null, dw = waterDeed(l.id, sp), dst = dw ? deedState(l, dw.id) : '', priv = !!dw && dst !== 'own', here = sp.id === S.spot; // a water that is somebody's: its grade, and whether it is yours, for sale or shut to you
+      const go = here ? '<div class="here">fishing here</div>' : `<button class="buy ${locked || cl || dst === 'lock' ? 'off' : ''}" data-act="spot" data-k="${sp.id}">${dst === 'lock' ? 'SHUT' : priv ? 'DEAL' : cl ? 'CLOSED' : locked ? 'NO BOAT' : 'FISH'}</button>`; /* a water that cannot be fished yet still answers: its button says why */
+      return `<div class="row ${here ? 'sel' : ''} ${locked || cl || priv ? 'dim' : ''} ${dw ? 'deed st-' + dst : ''}" data-k="${sp.id}"><div class="name" style="flex:1">${sp.name}<b class="kind">${(KIND_NAME[sp.kind] || 'Shore').toUpperCase()}</b>${sp.hidden ? ' <span class="hidtag">HIDDEN</span>' : ''}${dw ? ` <span class="dtag gr g${dw.grade}">GRADE ${DEED_GRADE[dw.grade]}</span> <span class="dtag ${dst}">${dst === 'sale' ? 'PRIVATE · ' + money(deedPrice(l, dw)) : DEED_TAG[dst]}</span>` : ''}${cl ? ' <span class="shuttag">CLOSED</span>' : ''}<small>${sp.hidden ? `${cap1(levelName(l, sp.hidden))} · <span class="${waterFresh(l.id, sp.id) > 0.3 ? 'freshw' : 'shutsay'}">${waterSay(l.id, sp.id)}</span> ` : ''}${cl ? `<span class="shutsay">${closedSay(cl)}</span> ` : ''}${locked ? 'Needs a boat. ' : ''}${priv ? (dst === 'lock' ? `<span class="shutsay">${cap1(dw.owner.name)} will not deal with you.</span> ` : `${ownersOf(dw.owner)} water. `) : ''}${sp.known}${dw ? ` <i class="offnote">${deedBrief(dw)}</i>` : ''}${sp.boat ? ' <i class="offnote">From your own boat: slower bites, rarer and bigger fish.</i>' : ''}</small></div>${go}</div>`; }).join('');
     const dws = deedsOf(l).filter(d => d.kind === 'spot'), dmine = dws.filter(d => deedState(l, d.id) === 'own').length;
-    el.innerHTML = `<div class="head"><h2>Spots · ${l.name}</h2><button class="x" data-act="close">✕</button></div><div class="note">${l.spots.length + hid.length} places to fish here${hid.length ? `, ${hid.length} of them hidden` : ''}.${dws.length ? ` The first water and the sea off it are anybody's. The other ${dws.length > 1 ? dws.length + ' have owners and are' : 'has an owner and is'} better water${dmine ? ` (${dmine} yours)` : ''}: the Factor in the village sells ${dws.length > 1 ? 'them' : 'it'}.` : ''} Offshore is fished from your own boat: every line waits longer out there, and rare fish come far more often. Moving pulls in your lines.</div><div class="legend">${rows}</div>`;
+    el.innerHTML = `<div class="head"><h2>Spots · ${l.name}</h2><button class="x" data-act="close">✕</button></div><div class="note">Tap a water for what it is known for. Moving pulls in your lines.${dws.length ? ` The first water and the sea off it are anybody's; the other ${dws.length > 1 ? dws.length + ' have owners and are' : 'has an owner and is'} better water${dmine ? ` (${dmine} yours)` : ''}, sold by the Factor in the village.` : ''}</div><div class="legend">${rows}</div>`;
   } else if (sheetKind === 'land') {
     // The Factor's list: every holding on the island, whose it is, what it gives and what is asked for it.
     const l = loc(), D = deedsOf(l), mine = deedsMine(l), F = factorOf(l);
@@ -12569,7 +12821,7 @@ function renderSheet() {
       return `<div class="row deed st-${st}">${icon('deed:' + d.kind)}<div class="name" style="flex:1">${cap1(lowThe(d.name))}${d.grade ? ` <span class="dtag gr g${d.grade}">GRADE ${DEED_GRADE[d.grade]}</span>` : ''} <span class="dtag ${st}">${DEED_TAG[st]}</span><small><b class="kind">${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}</b> · ${cap1(d.owner.name)}${st === 'sale' ? ', ' + temperWord(d.owner) : ''}. ${deedBrief(d)}</small></div><div style="display:grid;gap:4px;justify-items:end">${st === 'sale' ? `<div class="price">${money(p)}</div>${cut ? `<div class="stock"><s>${money(d.ask0)}</s></div>` : ''}<button class="buy" data-act="deal" data-k="${d.id}">DEAL</button>` : st === 'own' ? `<div class="stock">${r.paid ? 'paid ' + money(r.paid) : 'yours'}</div><button class="buy" data-act="deedgo" data-k="${d.id}">GO THERE</button>` : '<button class="buy" disabled>SHUT</button>'}</div></div>`; }).join('');
     el.innerHTML = `<div class="head"><h2>The Factor · ${l.name}</h2><button class="x" data-act="close">✕</button></div>
       ${factorBox(l, FACTOR_SAY[(F.no + mine) % FACTOR_SAY.length])}
-      <div class="note">The first water here and the sea off it are anybody's. What is below is somebody's, and better: pay its owner once and it is yours for good. You have ${money(S.money)}.${mine ? ` <b class="upsay">${mine} of ${D.length} yours.</b>` : ''}</div>
+      <div class="note keep">You have ${money(S.money)}.${mine ? ` <b class="upsay">${mine} of ${D.length} yours.</b>` : ''}</div><div class="note">The first water here and the sea off it are anybody's. What is below is somebody's, and better: pay its owner once and it is yours for good.</div>
       <div class="list">${rows}</div>`;
     drawIcons(el); factorDraw();
   } else if (sheetKind === 'deal') {
@@ -12594,7 +12846,7 @@ function renderSheet() {
     const flt = [['here', 'This island'], ['got', 'Caught'], ['all', 'Everything']];
     ixList = indexItems(); ixShown = 0;
     el.innerHTML = `<div class="head"><h2>Index</h2><button class="x" data-act="close">✕</button></div>
-      <div class="seg ix">${tabs.map(([k, n, got, tot]) => `<button data-act="ixtab" data-k="${k}" class="${ixTab === k ? 'sel' : ''}">${n}<small>${got}/${tot}</small></button>`).join('')}</div>
+      <div class="seg ix">${tabs.map(([k, n, got, tot]) => `<button data-act="ixtab" data-k="${k}" class="${ixTab === k ? 'sel' : ''}">${n}<small>${got}</small></button>`).join('')}</div>
       <div class="seg ix">${flt.map(([k, n]) => `<button data-act="ixflt" data-k="${k}" class="${ixFilter === k ? 'sel' : ''}">${n}</button>`).join('')}</div>
       <div class="note" id="ixNote"></div><div id="ixRows"></div><button class="buy more" id="ixMore" data-act="ixmore">Show more</button>`;
     indexMore();
@@ -12602,14 +12854,14 @@ function renderSheet() {
     const total = bucketTotal(), boat = BOATS.find(b => b.id === S.boat), rod = rodOf();
     const landed = S.pending && !SP[S.pending.id].kind && S.bucket.length >= bucketCap() ? SP[S.pending.id] : null;
     const order = S.bucket.map((f, j) => j); if (landed) order.sort((a, b) => S.bucket[a].value - S.bucket[b].value); // making room: the cheapest fish first, so the one to let go is at the top
-    const rows = order.map(j => { const f = S.bucket[j], sp = SP[f.id], V = f.v ? VARIANTS[f.v] : null, r = rarityOf(sp); return `<div class="row"><canvas class="mini" width="64" height="36" data-fish="${f.id}" data-known="1" data-v="${fishMode(f) === 'color' ? '' : fishMode(f)}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${sp.name}<small><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> · ${f.cm} cm · ${fmtKg(fishKg(f))}${f.trophy ? ' · ★ trophy' : ''}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="release" data-i="${j}">LET GO</button></div>`; }).join('');
+    const rows = order.map(j => { const f = S.bucket[j], sp = SP[f.id], V = f.v ? VARIANTS[f.v] : null, r = rarityOf(sp); return `<div class="row"><canvas class="mini" width="64" height="36" data-fish="${f.id}" data-known="1" data-v="${fishMode(f) === 'color' ? '' : fishMode(f)}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${sp.name}<small class="d"><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> · ${f.cm} cm · ${fmtKg(fishKg(f))}${f.trophy ? ' · ★ trophy' : ''}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="release" data-i="${j}">LET GO</button></div>`; }).join('');
     const market = loc().sell ? `${!loc().shop && tutHere() && tutShopText() ? `<div class="tide tut">${tutShopText()}</div>` : ''}${!loc().shop ? keeperBox(loc(), talkLine) : ''}<button class="cta" data-act="sell" ${haulCount() ? '' : 'disabled'}>Sell the haul · ${money(total)}</button>`
-      : `<div class="note">${S.prologue ? 'Supper, if you can catch it.' : S.raft ? 'No market here. Gull Harbor buys the whole bucket.' : 'No market on the shoal. Build the raft first.'}</div>`;
+      : `<div class="note keep">${S.prologue ? 'Supper, if you can catch it.' : 'No market here.'}</div>`;
     el.innerHTML = `<div class="head"><h2>Inventory</h2><button class="x" data-act="close">✕</button></div>
       ${landed ? `<div class="warn">The bucket is full and the ${landed.name.toLowerCase()} is waiting. <b>Let go</b> of a fish to make room for it${loc().sell ? ', sell the haul' : ''}, or close this and release it.</div>` : ''}
-      <div class="box"><h3>BUCKET ${S.bucket.length}/${bucketCap()}</h3>${S.bucket.length ? `<div class="list">${rows}</div>` : '<div class="note">Empty. Fish you keep land here.</div>'}</div>
-      <div class="box"><h3>GAME BAG ${S.pack.length}/${packCap()}</h3>${S.pack.length ? `<div class="list">${S.pack.map((f, j) => { const c = GM[f.id], gr = gameRarityOf(c); return `<div class="row"><canvas class="mini game" width="80" height="48" data-game="${f.id}"></canvas><div class="name" style="flex:1">${c.name}<small><span style="color:${RARITY[gr].col}">${RARITY[gr].name}</span> · ${fmtKg(f.kg)}</small></div><div class="price">${money(f.value)}</div></div>`; }).join('')}</div>` : `<div class="note">Empty. ${WEAPON().name} in hand. The hunting ground is past the village.</div>`}</div>
-      <div class="box"><h3>ORE SACK ${S.sack.length}/${sackCap()}</h3>${S.mpending ? `<div class="warn">The sack is full and ${theOre(MM[S.mpending.id])} is waiting. <b>Drop</b> a find to make room for it${loc().sell ? ', sell the haul' : ''}, or close this and leave it.</div>` : ''}${S.sack.length ? `<div class="list">${S.sack.map((f, j) => { const m = MM[f.id], mr = mineralRarityOf(m), V = f.v ? MINERAL_VARIANTS[f.v] : null; return `<div class="row"><canvas class="mini ore" width="64" height="48" data-ore="${f.id}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}<small><span style="color:${RARITY[mr].col}">${RARITY[mr].name}</span> · ${fmtKg(f.kg)} · level ${f.level}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="drop" data-i="${j}">DROP</button></div>`; }).join('')}</div>` : `<div class="note">Empty. ${PICK().name} in hand. The shaft head is past the gate${loc().mine ? '' : ', on islands that have one'}.</div>`}</div>
+      <div class="box"><h3>BUCKET ${S.bucket.length}/${bucketCap()}</h3>${S.bucket.length ? `<div class="list">${rows}</div>` : '<div class="note keep">Empty.<span class="how"> Fish you keep land here.</span></div>'}</div>
+      <div class="box"><h3>GAME BAG ${S.pack.length}/${packCap()}</h3>${S.pack.length ? `<div class="list">${S.pack.map((f, j) => { const c = GM[f.id], gr = gameRarityOf(c); return `<div class="row"><canvas class="mini game" width="80" height="48" data-game="${f.id}"></canvas><div class="name" style="flex:1">${c.name}<small class="d"><span style="color:${RARITY[gr].col}">${RARITY[gr].name}</span> · ${fmtKg(f.kg)}</small></div><div class="price">${money(f.value)}</div></div>`; }).join('')}</div>` : `<div class="note keep">Empty.<span class="how"> ${WEAPON().name} in hand. The hunting ground is past the village.</span></div>`}</div>
+      <div class="box"><h3>ORE SACK ${S.sack.length}/${sackCap()}</h3>${S.mpending ? `<div class="warn">The sack is full and ${theOre(MM[S.mpending.id])} is waiting. <b>Drop</b> a find to make room for it${loc().sell ? ', sell the haul' : ''}, or close this and leave it.</div>` : ''}${S.sack.length ? `<div class="list">${S.sack.map((f, j) => { const m = MM[f.id], mr = mineralRarityOf(m), V = f.v ? MINERAL_VARIANTS[f.v] : null; return `<div class="row"><canvas class="mini ore" width="64" height="48" data-ore="${f.id}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}<small class="d"><span style="color:${RARITY[mr].col}">${RARITY[mr].name}</span> · ${fmtKg(f.kg)} · level ${f.level}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="drop" data-i="${j}">DROP</button></div>`; }).join('')}</div>` : `<div class="note keep">Empty.<span class="how"> ${PICK().name} in hand. The shaft head is past the gate${loc().mine ? '' : ', on islands that have one'}.</span></div>`}</div>
       <div class="box"><div class="row"><div>Whole haul</div><div class="price">${money(haulTotal())}</div></div>${market.replace('Sell the haul · ' + money(total), 'Sell the haul · ' + money(haulTotal()))}</div>
       <div class="box"><h3>BAIT</h3><div class="list">
         <div class="row">${icon('bait:scraps')}<div class="name" style="flex:1">Shell scraps<small>Free. Picked off the rocks.</small></div><div class="price">∞</div></div>
@@ -12643,19 +12895,20 @@ function renderSheet() {
       return `<div class="poster ${b.done ? 'done' : ''}"><div class="nail"></div><div class="wanted">WANTED</div><canvas class="mini" width="64" height="36" data-fish="${b.id}" data-known="1"></canvas><div class="pname">${sp.name}</div><div class="pays">Pays ×${b.mult}</div>${b.done ? '<div class="stamp">PAID</div>' : have ? `<button class="buy" data-act="bounty" data-k="${b.id}">TURN IN · ${money(Math.round(S.bucket[j].value * b.mult))}</button>` : '<div class="pays dim">Bring one in</div>'}</div>`; }).join('');
     const tt = tutHere() ? tutShopText() : '';
     const stock = shopStock(loc()), shelves = Object.keys(SHOP_SHELVES), here = shelves.filter(k => stock.has(k)).map(k => SHOP_SHELVES[k]), away = shelves.filter(k => !stock.has(k)).map(k => SHOP_SHELVES[k]), ups = shopUpgrades(loc());
-    el.innerHTML = `<div class="head"><h2>Shop · ${loc().name}</h2><button class="x" data-act="close">✕</button></div><div class="note">You have ${money(S.money)}.${loc().spaceport ? '' : ` Every rod, line, weapon and tool here is made here and sold nowhere else. ${ups ? `<b class="upsay">${ups} of them would better what you carry</b>` : 'None of them betters what you carry'}; each says how it measures against yours. On the shelves beside the rods, lines, weapons, picks, bait and shot: ${here.join(', ')}. For ${away.join(', ')}, another port.`}</div>
+    el.innerHTML = `<div class="head"><h2>Shop · ${loc().name}</h2><button class="x" data-act="close">✕</button></div><div class="note keep">You have ${money(S.money)}.${loc().spaceport || !ups ? '' : ` <b class="upsay">▲ ${ups} here would better what you carry.</b>`}</div>${loc().spaceport ? '' : `<div class="note">Every rod, line, weapon and tool here is made here and sold nowhere else, and each says how it measures against yours: tap a row. On the shelves beside the rods, lines, weapons, picks, bait and shot: ${here.join(', ')}. For ${away.join(', ')}, another port.</div>`}
       ${tt ? `<div class="tide tut">${tt}</div>` : ''}
       ${keeperBox(loc(), said)}
       ${loc().sell && !loc().spaceport ? `<button class="cta ${haulCount() ? '' : 'alt'}" data-act="sell" ${haulCount() ? '' : 'disabled'}>Sell the haul · ${money(haulTotal())}</button>` : ''}
       <div class="list">${rows}</div>
-      ${loc().spaceport ? '' : `<div class="box"><h3>BOUNTY BOARD</h3>${board.length ? `<div class="board">${board}</div>` : '<div class="note">Nothing nailed up today.</div>'}</div>`}`;
+      ${loc().spaceport ? '' : `<div class="box"><h3>BOUNTY BOARD</h3>${board.length ? `<div class="board">${board}</div>` : '<div class="note keep">Nothing nailed up today.</div>'}</div>`}`;
     drawMinis(el); drawIcons(el); drawFaces(el);
   } else if (sheetKind === 'menu') {
     el.innerHTML = `<div class="head"><h2>Menu</h2><button class="x" data-act="close">✕</button></div>
       <div class="box"><h3>VOYAGE CODE</h3><div class="code">${S.code ? fmtCode(S.code) : '—'}</div><div class="note">${S.code ? (cloudOn() ? 'Enter it on any device to pick this voyage up where you left it.' : 'Opens this voyage on this device. Cloud saves are not connected yet.') : 'This voyage has no code yet; the title screen asks for one.'}${cloudOn() ? ' · ' + (cloudState === 'saved' ? 'Saved to the cloud ' + fmtDur(Date.now() - cloudAt) + ' ago.' : cloudState === 'saving' ? 'Saving to the cloud…' : cloudState === 'error' ? 'The cloud could not be reached; it will retry.' : 'Not saved to the cloud yet.') : ''}</div></div>
-      <div class="note">Caught ${Object.values(S.index).reduce((a, b) => a + b.n, 0)} fish · sold ${money(S.sold)} · ${S.casts} casts.</div>
-      ${buildOn() ? `<div class="box buildbox${BUILD.newer ? ' new' : ''}"><h3>THIS COPY OF THE GAME</h3><div class="rigrow"><div class="note" style="flex:1">${buildDate() ? 'From ' + buildDate() + '. ' : ''}${BUILD.newer ? '<b>A newer version is out.</b> The page does not reload by itself.' : BUILD.checked ? 'The newest there is.' : 'Looking for a newer one…'}</div>${BUILD.newer ? '<button class="rigbtn" data-act="reloadbuild">Reload</button>' : ''}</div></div>` : ''}
+      <div class="note keep">Caught ${Object.values(S.index).reduce((a, b) => a + b.n, 0)} fish · sold ${money(S.sold)} · ${S.casts} casts.</div>
+      ${buildOn() ? `<div class="box buildbox${BUILD.newer ? ' new' : ''}"><h3>THIS COPY OF THE GAME</h3><div class="rigrow"><div class="note keep" style="flex:1">${buildDate() ? 'From ' + buildDate() + '. ' : ''}${BUILD.newer ? '<b>A newer version is out.</b> The page does not reload by itself.' : BUILD.checked ? 'The newest there is.' : 'Looking for a newer one…'}</div>${BUILD.newer ? '<button class="rigbtn" data-act="reloadbuild">Reload</button>' : ''}</div></div>` : ''}
       ${S.prologue ? '' : '<button class="cta" data-act="open" data-k="map">Map</button>'}
+      <button class="cta alt" data-act="open" data-k="guide">How things work</button>
       <button class="cta alt" data-act="replay">Watch the opening again</button>
       <button class="cta alt" data-act="totitle">Back to title</button>`;
   }
@@ -12676,25 +12929,26 @@ function indexRowFish(s) {
       const homeT = homesText(homes);
       const mini = `<canvas class="mini" width="64" height="36" data-fish="${s.id}" data-known="${ix ? 1 : 0}" data-v="${s.mutant ? 'mutated' : ''}"></canvas>`;
       const vT = ix && ix.v ? ' · ' + Object.entries(ix.v).map(([k, n]) => `<span style="color:${VARIANTS[k].col}">${VARIANTS[k].name.toLowerCase()}${n > 1 ? ' ×' + n : ''}</span>`).join(', ') : '';
-      if (ix) return `<div class="row">${mini}<div class="name" style="flex:1">${s.name}<small>${rarT} · ${s.legend ? home.name + ' · legend, ' + (S.once[s.id] === 'sold' ? 'landed and sold' : S.once[s.id] ? 'in your bucket' : 'landed and let go: still out there') : homeT + (s.time ? ' · ' + s.time.join('/') : '') + (weatherText(s) ? ' · ' + weatherText(s) : '') + (ix.bestKg ? ' · best ' + fmtKg(ix.bestKg) : '') + vT}</small></div><div class="price">×${ix.n} · ${ix.best} cm${ix.trophies ? ' · ★' + ix.trophies : ''}</div></div>`;
-      return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small>${rarT} · ${S.visited[home.id] ? homeT : 'somewhere out there'}${s.legend ? ' · legend: rod, squid or its like, ' + s.time.join('/') : s.rare ? ' · rod or trophy line' : ''}${!s.legend && weatherText(s) ? ' · ' + weatherText(s) : ''}</small></div><div class="price">—</div></div>`;
+      if (ix) return `<div class="row">${mini}<div class="name" style="flex:1">${s.name}<small class="d">${rarT}</small><small>${s.legend ? home.name + ' · legend, ' + (S.once[s.id] === 'sold' ? 'landed and sold' : S.once[s.id] ? 'in your bucket' : 'landed and let go: still out there') : homeT + (s.time ? ' · ' + s.time.join('/') : '') + (weatherText(s) ? ' · ' + weatherText(s) : '') + (ix.bestKg ? ' · best ' + fmtKg(ix.bestKg) : '') + vT}</small></div><div class="price">×${ix.n} · ${ix.best} cm${ix.trophies ? ' · ★' + ix.trophies : ''}</div></div>`;
+      return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small class="d">${rarT}</small><small>${S.visited[home.id] ? homeT : 'somewhere out there'}${s.legend ? ' · legend: rod, squid or its like, ' + s.time.join('/') : s.rare ? ' · rod or trophy line' : ''}${!s.legend && weatherText(s) ? ' · ' + weatherText(s) : ''}</small></div><div class="price">—</div></div>`;
 }
 function indexRowGame(c) { const gx = S.gindex[c.id], home = LOCS.find(l => c.loc[l.id]);
       const mini = `<canvas class="mini game" width="80" height="48" data-game="${c.id}" data-known="${gx ? 1 : 0}"></canvas>`;
       const gr = gameRarityOf(c), grT = `<span style="color:${RARITY[gr].col}">${RARITY[gr].name}</span>`;
-      if (gx) return `<div class="row">${mini}<div class="name" style="flex:1">${c.name}<small>${grT} · ${home.name}${c.legend ? (S.once[c.id] === 'sold' ? ' · taken and sold, once ever' : S.once[c.id] ? ' · in your bag, once ever' : ' · seen, and still out there') : ''}${c.time ? ' · ' + c.time.join('/') : ''}</small></div><div class="price">×${gx.n} · ${fmtKg(gx.best)}</div></div>`;
-      return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small>${grT} · ${S.visited[home.id] ? home.name : 'somewhere out there'}${c.legend ? ' · once ever, ' + c.time.join('/') : ''}</small></div><div class="price">—</div></div>`; }
+      if (gx) return `<div class="row">${mini}<div class="name" style="flex:1">${c.name}<small class="d">${grT}</small><small>${home.name}${c.legend ? (S.once[c.id] === 'sold' ? ' · taken and sold, once ever' : S.once[c.id] ? ' · in your bag, once ever' : ' · seen, and still out there') : ''}${c.time ? ' · ' + c.time.join('/') : ''}</small></div><div class="price">×${gx.n} · ${fmtKg(gx.best)}</div></div>`;
+      return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small class="d">${grT}</small><small>${S.visited[home.id] ? home.name : 'somewhere out there'}${c.legend ? ' · once ever, ' + c.time.join('/') : ''}</small></div><div class="price">—</div></div>`; }
 function indexRowOre(m) { const mx = S.mindex[m.id], homes = LOCS.filter(l => m.loc[l.id]), home = homes[0], mr = mineralRarityOf(m), mrT = `<span style="color:${RARITY[mr].col}">${RARITY[mr].name}</span>`, homeT = homesText(homes);
       const mini = `<canvas class="mini ore" width="64" height="48" data-ore="${m.id}" data-known="${mx ? 1 : 0}"></canvas>`, depthT = m.depth[0] === m.depth[1] ? 'level ' + m.depth[0] : 'levels ' + m.depth[0] + '–' + m.depth[1];
       const vT = mx && mx.v ? ' · ' + Object.entries(mx.v).map(([k, n]) => `<span style="color:${MINERAL_VARIANTS[k].col}">${MINERAL_VARIANTS[k].name.toLowerCase()}${n > 1 ? ' ×' + n : ''}</span>`).join(', ') : '';
-      if (mx) return `<div class="row">${mini}<div class="name" style="flex:1">${m.name}<small>${mrT} · ${homeT} · ${depthT} · hardness ${m.hard}${m.relic ? (S.once[m.id] === 'sold' ? ' · relic, taken and sold' : S.once[m.id] ? ' · relic, in your sack' : ' · relic, found and lost: still down there') : ''}${vT}</small></div><div class="price">×${mx.n} · ${fmtKg(mx.best)}</div></div>`;
-      return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small>${mrT} · ${S.visited[home.id] ? homeT : 'somewhere out there'} · ${depthT}${m.relic ? ' · once ever' : ''}</small></div><div class="price">—</div></div>`; }
+      if (mx) return `<div class="row">${mini}<div class="name" style="flex:1">${m.name}<small class="d">${mrT}</small><small>${homeT} · ${depthT} · hardness ${m.hard}${m.relic ? (S.once[m.id] === 'sold' ? ' · relic, taken and sold' : S.once[m.id] ? ' · relic, in your sack' : ' · relic, found and lost: still down there') : ''}${vT}</small></div><div class="price">×${mx.n} · ${fmtKg(mx.best)}</div></div>`;
+      return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small class="d">${mrT}</small><small>${S.visited[home.id] ? homeT : 'somewhere out there'} · ${depthT}${m.relic ? ' · once ever' : ''}</small></div><div class="price">—</div></div>`; }
 function indexMore() { // the next screenful of rows, and only their sprites
   const box = $('#ixRows'); if (!box || sheetKind !== 'index') return;
   const part = ixList.slice(ixShown, ixShown + T.indexPage), row = ixTab === 'fish' ? indexRowFish : ixTab === 'game' ? indexRowGame : indexRowOre;
   if (part.length) { const d = document.createElement('div'); d.className = 'list'; d.innerHTML = part.map(row).join(''); box.appendChild(d); drawMinis(d); ixShown += part.length; }
   const left = ixList.length - ixShown, what = ixTab === 'fish' ? 'fish' : ixTab === 'game' ? 'creatures' : 'minerals';
   $('#ixMore').hidden = left <= 0;
+  foldRows(box); $('#ixNote').classList.toggle('keep', !ixList.length); $('#ixNote').classList.toggle('how', !!ixList.length);
   $('#ixNote').textContent = !ixList.length ? (ixFilter === 'got' ? `No ${what} recorded yet.` : ixFilter === 'here' ? `No ${what} are known from here.` : '') : ixFilter === 'here' ? `${ixList.length} ${what} ${ixTab === 'ore' ? 'lie under' : ixTab === 'game' ? 'live on' : 'swim off'} ${loc().name}. What you have not ${ixTab === 'ore' ? 'found' : ixTab === 'game' ? 'taken' : 'caught'} shows as a shadow.` : ixFilter === 'got' ? `${ixList.length} ${what} in your record.` : `All ${ixList.length} ${what} in the world, in the order of the islands.`;
 }
 const homesText = homes => homes.length > 4 ? homes.slice(0, 3).map(l => l.name).join(', ') + ` and ${homes.length - 3} more islands` : homes.map(l => l.name).join(', '); // a fish of twenty islands does not list all twenty
@@ -13361,8 +13615,8 @@ function showCatch() {
     ${s.kind ? '' : `<div class="size"><span>${p.trophy ? '★ ' : ''}${p.cm} cm</span><span class="sep">·</span><span>${fmtKg(fishKg(p))}</span></div>`}
     <div class="sub">${sub}</div>
     ${stats}${warn ? `<div class="warn">${warn}</div>` : ''}
-    ${s.legend ? `<div class="note">${LEGEND_LORE[p.id]} There is only one. Sell it and it is gone for good; let it go and it is out there again.</div>` : p.capped ? `<div class="note">Your ${lineOf().lb} lb line held it to this size. Heavier line lands heavier fish.</div>` : ''}
-    ${canSell && !s.kind ? '<div class="note">Keep it to sell the whole haul later, or take the money now.</div>' : !s.kind && S.prologue ? '<div class="note">One for the pan.</div>' : !s.kind && !S.raft ? '<div class="note">No market on the shoal. Keep it for the first port.</div>' : ''}
+    ${s.legend ? `<div class="note">${LEGEND_LORE[p.id]} There is only one. Sell it and it is gone for good; let it go and it is out there again.</div>` : p.capped && once('held', 2) ? `<div class="note">Your ${lineOf().lb} lb line held it to this size. Heavier line lands heavier fish.</div>` : ''}
+    ${s.kind ? '' : canSell ? (once('keep', 2) ? '<div class="note">Keep it to sell the whole haul later, or take the money now.</div>' : '') : S.prologue ? '<div class="note">One for the pan.</div>' : !S.raft && once('shoal', 2) ? '<div class="note">No market on the shoal. Keep it for the first port.</div>' : ''}
     <div class="acts">${acts}</div>`;
   $('#cardWrap').hidden = false;
   if (full && !s.kind && roomAskedFor !== p) { roomAskedFor = p; openSheet('inv'); } // no room: the inventory opens over the card so you can let something go
@@ -13382,7 +13636,7 @@ function toast(msg) {
   const w = $('#toasts'), d = document.createElement('div');
   d.className = 'toast'; d.textContent = msg; w.appendChild(d);
   while (w.children.length > 3) w.firstChild.remove();
-  setTimeout(() => d.remove(), 2800);
+  setTimeout(() => d.remove(), clamp(T_QUIET.toast[0] + String(msg).length * T_QUIET.toast[1], T_QUIET.toast[0], T_QUIET.toast[2]));
 }
 
 // ---------- pixel art: masks, sprites, caches ----------
@@ -17200,7 +17454,8 @@ function layer(name, w, h, key, draw) {
   }
   return L.c;
 }
-let ISLE_LAYOUT = false;
+let ISLE_LAYOUT = false, LAYOUT_FOR = 'game';
+const layoutFor = () => MODE === 'island' || MODE === 'hunt' || MODE === 'mine' ? MODE : 'game'; // the title, the cutscenes and a voyage are laid out as the fishing shore is, so the storm's last beat is still the game's first frame
 let W = 195, H = 375, SURF = 150, scale = 2, shoreW = 66, SW = 195, PANEL_W = 0; // SW: the scene width beside the panel column on a phone held sideways (W otherwise)
 let skyKey = '', skyC = null, seaKey = '', seaC = null, curSky = null, lightX = -1, lightY = -1, lightK = 1;
 function layout() {
@@ -17210,11 +17465,20 @@ function layout() {
   cv.width = W; cv.height = H; cv.style.width = (W * scale) + 'px'; cv.style.height = (H * scale) + 'px';
   const land = cw > ch && ch <= 540; // a phone held sideways: the panel becomes a column on the right and the scene plays beside it
   PANEL_W = land ? 360 : 0; SW = W - Math.ceil(PANEL_W / scale); document.documentElement.classList.toggle('land', land);
-  ISLE_LAYOUT = MODE === 'island';
-  SURF = ISLE_LAYOUT ? (ch > cw ? H - Math.ceil(T.islePanel / scale) - 14 : Math.round(H * 0.78)) : Math.round(H * (ch > cw ? 0.40 : 0.52)); // the strip stands on a low ground line: sky and scenery above, the panel right under the walker's feet
+  LAYOUT_FOR = layoutFor(); ISLE_LAYOUT = LAYOUT_FOR === 'island';
+  // The ground line. Held upright, a screen's panel sits at its foot and is short, so the line is set from the panel: the water (or
+  // the ground the walker, the hunter or the miner stands on) comes down to just above it and the sky and the land get the rest.
+  // The strip's is set that way on every screen (its panel is a box under him on a wide one too; only a phone held sideways, where
+  // the panel is a column at the side, takes a share of the height). The other screens keep their old share on a wide screen.
+  const Q = T_QUIET, rows = px => Math.ceil(px / scale), face = Math.min(384, Math.min(520, cw) - 24) / 2 + 4;
+  if (LAYOUT_FOR === 'island') SURF = land ? Math.round(H * Q.sideways) : H - rows(Q.panel.island) - Q.foot; // the panel right under the walker's feet
+  else if (ch <= cw) SURF = Math.round(H * 0.52);
+  else if (LAYOUT_FOR === 'hunt') SURF = clamp(H - rows(Q.panel.hunt) - Q.hunter, Math.round(H * 0.3), Math.round(H * 0.56));
+  else if (LAYOUT_FOR === 'mine') SURF = clamp(H - rows(Q.panel.mine + face) - Q.foot, Math.round(H * 0.34), Math.round(H * 0.7));
+  else SURF = clamp(H - rows(Q.panel.game) - Q.water, Math.round(H * Q.surf[0]), Math.round(H * Q.surf[1]));
   shoreW = Math.round(SW * 0.34);
   skyKey = ''; seaKey = ''; g.imageSmoothingEnabled = false;
-  reseedFish();
+  reseedFish(); seat();
 }
 function skyLayer(h) {
   const key = Math.round(h * 12) + '|' + W + '|' + SURF; if (key === skyKey) return skyC; skyKey = key;
@@ -17632,7 +17896,7 @@ function enterIsland(at) {
   isleHead(); isleUI = ''; renderIsle(); window.scrollTo(0, 0);
 }
 // the strip's title and the line under it: the island's, or the level's
-function isleHead() { const l = loc(), lv = ISL && ISL.lv; $('#iName').textContent = locTitle(l); $('#iVibe').textContent = lv ? `${islandLabel(l)} · ${l.name} · ${cap1(levelName(l, lv))}. ${lv === 'up' ? 'High ground behind the island, where nobody has reason to go.' : 'Under the island. Your lamp shows the near wall and little else.'}` : `${islandLabel(l)} · ${l.name}.${l.vibe ? ' ' + l.vibe : ''}`; }
+function isleHead() { const l = loc(), lv = ISL && ISL.lv; $('#iName').textContent = locTitle(l); $('#iVibe').textContent = `${islandLabel(l)} · ${lv ? cap1(levelName(l, lv)) : l.name}`; } // which island, and its name: what it is like is a tap on this line (the 'vibe' act)
 // A level reached, a hidden place come upon: kept in S.found, told once.
 function lvFound(l, lv, P) { const F = S.found[l.id] = S.found[l.id] || {}; let ch = false; if (lv && !F[lv]) { F[lv] = 1; ch = true; } if (P && !F[P.id]) { F[P.id] = 1; ch = true; } if (ch) save(); return ch; }
 function enterLevel(lv, from) { // up or down a ladder: onto a level at its landing, or (lv '') back to the island where that ladder stands
@@ -17645,7 +17909,7 @@ function enterLevel(lv, from) { // up or down a ladder: onto a level at its land
 // come within sight of a hidden place and it is found: its mark stands over it from then on, and a hidden water is in the Spots sheet
 function lvSee(l) { const G = lvGeo(l, ISL.lv); G.ps.forEach((p, i) => { if (Math.abs(G.xs[i] - ISL.px) < T_SIZE.sight && lvFound(l, null, p)) { toast(`Found: ${p.name}.`); isleUI = ''; } }); }
 // fish a hidden water: the same as moving to any other spot
-function goHidden(P) { let pulled = 0; if (S.spot !== P.id) { S.lines.forEach(L => { if (L && L.phase !== 'idle') { L.phase = 'idle'; L.c = null; pulled++; } }); S.spot = P.id; reseedFish(); save(); } enterFishing(); toast(`${cap1(P.name)}.` + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '')); }
+function goHidden(P) { let pulled = 0; if (S.spot !== P.id) { S.lines.forEach(L => { if (L && L.phase !== 'idle') { L.phase = 'idle'; L.c = null; pulled++; } }); S.spot = P.id; reseedFish(); save(); } enterFishing(); if (pulled) toast(`Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.`); }
 // ---------- the first-island tutorial ----------
 // Runs once, on the first island reached after the shoal: EXIT glows, the strip walks you to the village, the shop (or the
 // traders) teaches TALK, selling and buying, then the strip walks you to the gate and the hunt teaches the stalk, then on
@@ -17656,36 +17920,36 @@ function tutSet(stage) { if (!S.tut || S.tut === 'done') return; S.tut = stage; 
 function tutStart(islandId) { if (S.tut != null) return; S.tut = 'exit'; S.tutIsland = islandId; }
 function tutStripText() {
   const l = loc();
-  if (S.tut === 'exit' || S.tut === 'village') return l.shop ? '<b>Walk ◀ to the village</b> and press the door when the button names the shop. The keeper buys your fish and sells gear.' : l.sell ? '<b>Walk ◀ to the traders</b> and press the button when it names them. They buy your whole haul.' : '<b>Walk ◀ to your camp.</b> No one buys fish here; the next island will.';
-  if (S.tut === 'talk' || S.tut === 'sell' || S.tut === 'buy') return l.shop ? '<b>Back into the shop:</b> there is more to do at the counter.' : '<b>Back to the traders.</b>';
-  if (S.tut === 'gate') return `<b>Now the wild.</b> Walk ◀ past the village to the gate${l.hunt.name ? ' of ' + l.hunt.name : ''} and press it. Game sells like fish.`;
-  if (S.tut === 'mine') return `<b>Now the mine.</b> Walk ◀ past the gate to the shaft head and press it. Ore and gems sell like fish.`;
+  if (S.tut === 'exit' || S.tut === 'village') return l.shop ? '<b>Walk ◀ to the village</b> and press the door. The keeper buys fish and sells gear.' : l.sell ? '<b>Walk ◀ to the traders.</b> They buy your whole haul.' : '<b>Walk ◀ to your camp.</b> No one buys here; the next island will.';
+  if (S.tut === 'talk' || S.tut === 'sell' || S.tut === 'buy') return l.shop ? '<b>Back into the shop.</b> There is more at the counter.' : '<b>Back to the traders.</b>';
+  if (S.tut === 'gate') return '<b>Now the wild.</b> Walk ◀ to the gate and press it. Game sells like fish.';
+  if (S.tut === 'mine') return '<b>Now the mine.</b> Walk ◀ to the shaft head and press it. Ore sells like fish.';
   return '';
 }
 function tutShopText() {
   const l = loc();
   if (S.tut === 'talk') return `<b>Tap TALK.</b> ${l.keeper ? l.keeper.name.split(' ')[0] : 'The keeper'} knows these waters, and keepers sometimes name islands you have not seen.`;
-  if (S.tut === 'sell') return S.bucket.length + S.pack.length ? '<b>Sell the haul.</b> Everything in the bucket goes for coin. Money starts here.' : '<b>Nothing to sell yet.</b> Fish go for coin here whenever you have some.';
-  if (S.tut === 'buy') { const can = shopItems().some(it => !it.locked && it.price <= S.money); return can ? '<b>Buy something.</b> A second line fishes two spots at once; better bait brings bigger fish; a bucket holds more.' : '<b>Nothing you can afford yet.</b> Close the shop, fish a while, and come back. Then on to the wild.'; }
+  if (S.tut === 'sell') return S.bucket.length + S.pack.length ? '<b>Sell the haul.</b> Money starts here.' : '<b>Nothing to sell yet.</b> Fish go for coin here.';
+  if (S.tut === 'buy') { const can = shopItems().some(it => !it.locked && it.price <= S.money); return can ? '<b>Buy something:</b> a second line, better bait, a bigger bucket.' : '<b>Nothing you can afford yet.</b> Close the shop and fish a while.'; }
   return '';
 }
 function tutHuntText(ph) {
   if (S.tut !== 'hunt') return '';
-  if (ph === 'idle') return '<b>Wait for a sign.</b> Game comes to the still hunter. Your sling takes small things: hares, birds.';
-  if (ph === 'wait') return '<b>Keep still.</b> When something shows you can creep closer, or draw at once.';
-  if (ph === 'seen') return '<b>Hold DRAW</b> to aim: the mark slows while you hold your breath. Let go with the mark inside the band. <b>Creep closer</b> first for a wider band, but every step it may catch your scent, and never move while its head is up.';
+  if (ph === 'idle') return '<b>Wait for a sign.</b> Game comes to the still hunter.';
+  if (ph === 'wait') return '<b>Keep still.</b>';
+  if (ph === 'seen') return '<b>Hold DRAW</b>, and let go with the mark inside the band. <b>Creep closer</b> first for a wider band, but never while its head is up.';
   return '';
 }
 function tutMineText() {
   if (S.tut !== 'mine' || !MI) return '';
-  if (MI.pry) return '<b>Hold PRY</b> to raise the pick. Let go with the mark inside the band: a soft stone wants a short hold, a hard one a long one. Miss it and the stone chips or shatters.';
-  if (MI.tiles.some(tl => tl.s === 'exposed')) return '<b>Tap the opened stone</b> to pry it out. Anything harder than your maul stays in the wall until you own a better pick.';
-  if (!MI.struck) return '<b>Tap a rock tile</b> to strike it. Every strike burns lamp oil. A glint at a tile\'s edge means something lies beside it; a green haze means gas.';
-  return '<b>Read the glints and strike again.</b> Deeper costs oil and so does the climb back; when the lamp runs low, climb out with what you have. The clock waits for this first lesson: after it, it runs.';
+  if (MI.pry) return '<b>Hold PRY</b>, and let go with the mark inside the band. Soft stone wants a short hold, hard stone a long one.';
+  if (MI.tiles.some(tl => tl.s === 'exposed')) return '<b>Tap the opened stone</b> to pry it out.';
+  if (!MI.struck) return '<b>Tap a rock tile</b> to strike it. Each strike burns oil. A glint at a tile\'s edge means something lies beside it; green haze means gas.';
+  return '<b>Read the glints and strike again.</b> When the lamp runs low, climb out with what you have. The clock waits for this first lesson.';
 }
 function tutFinishHunt() { if (S.tut === 'hunt') { if (loc().mine) { tutSet('mine'); setTimeout(() => toast('One more thing worth knowing: the shaft, past the gate.'), 900); } else { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, sell, sail. The sea is yours.'), 900); factorTell(); } } }
 function tutFinishMine() { if (S.tut === 'mine') { tutSet('done'); setTimeout(() => toast('That is the whole of it: fish, hunt, dig, sell, sail. The sea is yours.'), 1200); factorTell(); } }
-function enterFishing() { MODE = 'game'; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; render(); window.scrollTo(0, 0); }
+function enterFishing(l) { MODE = 'game'; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; render(); window.scrollTo(0, 0); placeSay(l && l.id ? l : null); } // l: the island, on a landfall: its name and its air; else the water's own name
 // Pressing a door, a gate or an adit walks you into it first: the walker steps to it (up the stair at a gate, down into the
 // adit at a shaft head, in through the door at a shop), then the cut. ISL.auto carries the walk; input waits for it.
 function startEntry(sp) {
@@ -17721,17 +17985,20 @@ function hudShow() { document.documentElement.classList.remove('hudfold'); } // 
 try { if (localStorage.getItem(HUD_KEY)) document.documentElement.classList.add('hudfold'); } catch (e) {}
 function renderIsle() {
   if (MODE !== 'island') return;
-  const sp = nearSpot(), l = loc(), tt = tutHere() ? tutStripText() : '', scr = Math.floor(ISL.px / W), nL = isleScreens(l), huntScr = nL - 2, villScr = nL - 1, lv = ISL.lv, Hd = lv || isleBack(l) ? islePlaces(l) : null;
+  const sp = nearSpot(), lv = ISL.lv;
   const trek = ISL.auto && ISL.auto.kind === 'trek' ? ISL.auto : null;
-  const hint = trek ? `<b>${trek.say}</b> Tap to skip the walk.` : lv ? (sp ? `<b>${sp.hint}</b>` : lv === 'up' ? `${cap1(Hd.upName)}. The island lies below you.` : `${cap1(Hd.downName)}. It goes on into the dark.`) : tt || (sp ? `<b>${sp.hint}</b>` : Hd && scr < 1 ? 'The back of the island. Few come this far.' : scr < huntScr ? `${cap1(l.mine.name || 'the shaft')} lies this way.` : scr === huntScr ? `${l.hunt.name ? cap1(l.hunt.name) : 'The wild'} lies this way.` : scr === villScr ? (l.shop ? 'The village. Walk up to the door.' : l.sell ? 'The traders\' camp.' : 'Your camp.') : 'The shore. Your lines are to the right.');
-  const key = [S.money, clockText(now()), sp ? sp.id + sp.label : '', hint, wantsBeacon(), lv, trek ? 1 : 0].join('|'); if (key === isleUI) return; isleUI = key; // nothing it shows has changed: leave the page alone (this runs on every frame of a walk)
+  const key = [S.money, clockText(now()), sp ? sp.id + sp.label : '', wantsBeacon(), lv, trek ? 1 : 0, S.tut || ''].join('|'); if (key === isleUI) return; isleUI = key; // nothing it shows has changed: leave the page alone (this runs on every frame of a walk)
   mapBeacon(); $('#iMoney').textContent = money(S.money); $('#iClock').textContent = clockText(now());
   const b = $('#iAct'); b.classList.toggle('ghost', !sp && !trek); b.classList.toggle('shut', !trek && !!(sp && sp.closed)); b.classList.toggle('priv', !trek && !!(sp && sp.deed && sp.st !== 'own')); b.textContent = trek ? 'Skip the walk' : sp ? sp.label : '·'; b.dataset.k = sp ? sp.id : '';
-  $('#iHint').classList.toggle('tut', !!tt); $('#iHint').innerHTML = hint;
+  renderSay();
 }
 let isleUI = '';
 function stepIsle(dt) {
   if (!ISL) return; const l = loc(), nL = isleScreens(l), LG = ISL.lv ? lvGeo(l, ISL.lv) : null, maxX = LG ? LG.LW - (ISL.lv === 'up' ? 15 : 8) : l.noFish ? 2 * W - 8 : nL * W + shoreW - 6, Hb = !LG && isleBack(l) ? islePlaces(l) : null, minX = LG ? (ISL.lv === 'up' ? 34 : 8) : l.noFish ? W + 8 : Hb ? (Hb.up.length ? backX(l, 'up') - 2 : Math.round(W * T_LVL.headland) + 8) : 8; // the back of a larger island ends at its bluff (or its headland), the heights at their crag // on the heights the ground ends at the edge he climbed over
+  if (!ISL.auto) { const ns = nearSpot(), id = ns ? ns.id : ''; // stand beside a thing for a moment and it says its line, once a visit (never the one he arrived at)
+    if (ISL.nearId === undefined) { ISL.nearId = id; ISL.nearSaid = true; }
+    else if (id !== ISL.nearId) { ISL.nearId = id; ISL.nearAt = now(); ISL.nearSaid = false; }
+    else if (ns && !ISL.nearSaid && !ISL.walk && now() - ISL.nearAt >= T_QUIET.dwellMs) { ISL.nearSaid = true; if (ns.hint && ns.id !== 'fish' && !tutHere()) whisper('', ns.hint); } }
   if (ISL.auto && ISL.auto.kind === 'trek') { stepTrek(dt); return; } // across the island to a holding or to the Factor
   if (ISL.auto && ISL.auto.kind === 'mine') { const A = ISL.auto, R = T.cartRide, n = now(); // walk to the cart, hop in, ride it to the adit, go down
     if (!A.at) { const dx = A.x - ISL.px; A.moving = Math.abs(dx) > 1; if (A.moving && n - A.t0 < 4000) { ISL.px += Math.sign(dx) * Math.min(Math.abs(dx), T.walkSpeed * dt); ISL.dir = Math.sign(dx); ISL.anim += dt * T.walkFps; } else { A.at = n; A.moving = false; ISL.px = A.x; ISL.dir = 1; } return; }
@@ -27275,7 +27542,7 @@ const huntKey = () => S.loc + (GRD ? '/' + GRD.id : ''); // overhunting is kept 
 function enterHunt(pid) {
   const l = loc(), P = pid ? placeOf(l, pid) : null, nm = P ? P.name : l.hunt.name, hcl = P ? (P.own ? null : closedAt(l, 'hunt', P.id)) : huntClosed(l); if (P && P.own && deedState(l, P.id) !== 'own') { if (MODE !== 'island') enterIsland('hunt'); return; } /* a private ground is never shut, and never entered by anyone but its owner */ if (hcl) { toast(`${cap1(nm || 'the ground')}: closed. ${closedSay(hcl)}`); if (MODE !== 'island') enterIsland(P ? 'p:' + P.id : 'hunt'); return; }
   MODE = 'hunt'; $('#isle').hidden = true; $('#game').hidden = true; $('#hunt').hidden = false; HU = { phase: 'idle' }; GRD = P;
-  $('#hName').textContent = nm ? cap1(nm) : 'The wild'; $('#hSub').textContent = `${islandLabel(l)} · ${locTitle(l)}` + (P ? ' · ' + (P.own ? 'private ground' : levelName(l, P.lv)) : '');
+  $('#hName').textContent = nm ? cap1(nm) : 'The wild'; $('#hSub').textContent = clockText(now());
   renderHunt(); window.scrollTo(0, 0);
 }
 // Overhunting: every animal taken puts a point of pressure on its species here that fades over T_HUNT.recoverMs; the species comes
@@ -27301,14 +27568,14 @@ function thinText(G) {
 }
 // the bar itself: how much game is left, with a notch where each word turns; and, for a hunter with no tally, a word that there is such a tool
 function thinBar(locId) {
-  if (!S.tally) return pressWord(locId) ? `<div class="note tallyhint">A tracker's tally would show how thin. The shops sell one.</div>` : '';
+  if (!S.tally) return ''; // with no tally the panel says only the word; that such a tool exists is in the lesson (LESSON.thin)
   const G = groundThin(locId), tick = v => `<i class="tick" style="left:${((1 - v / G.full) * 100).toFixed(1)}%"></i>`;
-  return `<div class="meter game l${G.lvl}" id="hgameBox" data-tip="gamebar"><div class="gamehd"><span class="lbl">GAME ON THE GROUND</span><b id="hgameWord">${THIN_WORD[G.lvl]}</b></div><div class="hbar"><div class="hband fill game" id="hgame" style="width:${(G.left * 100).toFixed(1)}%"></div>${T_HUNT.thin.map(tick).join('')}</div><div class="gamesay" id="hgameTxt">${thinText(G)}</div></div>`;
+  return `<div class="meter game l${G.lvl}" id="hgameBox" data-tip="gamebar"><div class="gamehd"><span class="lbl">GAME ON THE GROUND</span><b id="hgameWord">${THIN_WORD[G.lvl]}</b></div><div class="hbar"><div class="hband fill game" id="hgame" style="width:${(G.left * 100).toFixed(1)}%"></div>${T_HUNT.thin.map(tick).join('')}</div></div>`;
 }
-// it comes back while you watch: a point every ten minutes
+// it comes back while you watch: a point every ten minutes. (What the pressure costs and when it is gone are a tap on the bar.)
 function thinBarUpdate() {
   const box = $('#hgameBox'); if (!box || MODE !== 'hunt') return;
-  const G = groundThin(huntKey()); box.className = 'meter game l' + G.lvl; $('#hgame').style.width = (G.left * 100).toFixed(1) + '%'; $('#hgameWord').textContent = THIN_WORD[G.lvl]; $('#hgameTxt').innerHTML = thinText(G);
+  const G = groundThin(huntKey()); box.className = 'meter game l' + G.lvl; $('#hgame').style.width = (G.left * 100).toFixed(1) + '%'; $('#hgameWord').textContent = THIN_WORD[G.lvl];
 }
 function gamePool(locId, t, P) { // what is out there at this hour that your weapon can bring down; shot and calls tilt it toward the rarer, and overhunting thins it; P: a hidden ground, where the rare are more than doubled
   const key = P ? locId + '/' + P.id : locId, RK = P ? (P.own ? T_DEED.hunt.rank : T_SIZE.rank.hunt) : null, FB = P && P.own ? T_DEED.hunt.fabled : T_SIZE.fabled, ph = phaseAt(t), power = WEAPON().power, luck = (SHOT[shotOf()].luck || 0) + (CALLS[callOf()].luck || 0) + (P && P.own ? T_DEED.hunt.luck : 0) + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), PK = LOC[locId].plenty ? T_PLENTY.rank.hunt : null, shun = (SHOT[shotOf()].shun || 1) * (CALLS[callOf()].shun || 1);
@@ -27413,21 +27680,22 @@ function showTaken(c, kg, value, tags, line) {
 }
 function renderHunt() {
   if (MODE !== 'hunt') return;
-  $('#hMoney').textContent = money(S.money); $('#hBag').textContent = `Bag ${S.pack.length}/${packCap()}`;
-  const box = $('#hbox'), ph = HU ? HU.phase : 'idle', w = WEAPON();
-  const tt = tutHere() ? tutHuntText(ph) : ''; $('#hNote').classList.toggle('tut', !!tt);
-  $('#hbar').classList.toggle('flock', !!(HU && HU.flock && ph === 'seen'));
-  if (ph === 'idle') { const sh = SHOT[shotOf()], ca = CALLS[callOf()], pw = S.tally ? '' : pressWord(huntKey()); $('#hNote').innerHTML = tt || `<b>${w.name}</b> · wait, creep, draw, loose${pw ? ` · <span class="look">${pw}</span>` : ''}`;
-    box.innerHTML = `<div class="rigrow"><div class="rigsum"><div class="l1">${gearShort(w)} · ${sh.short}${shotOf() !== 'stones' ? ' ×' + S.shot[shotOf()] : ''}${callOf() !== 'none' ? ` · ${ca.short} ×${S.calls[callOf()]}` : ''}</div><div class="l2">Takes game to ${fmtKg(w.power)} · ${maxSteps()} steps${CLOAK().id !== 'none' ? ' · ' + CLOAK().name.toLowerCase() : ''} · bag ${S.pack.length}/${packCap()}</div></div><button class="rigbtn" data-act="open" data-k="kit">Change kit</button></div>${thinBar(huntKey())}${S.tally ? '' : `<div class="note">${loc().hunt.name ? 'Quiet. Something is out there. The wind will tell you how close you can get.' : ''}</div>`}<button class="cta" data-act="stalk">Wait for a sign</button>`; $('#hband').style.width = '0'; }
-  else if (ph === 'wait') { $('#hNote').innerHTML = tt || `<b>Still.</b> Wind ${WIND_NAME[HU.wind]}.`; box.innerHTML = `${S.tally ? thinBar(huntKey()) : ''}<div class="note">Keep low. Something will show.</div><button class="cta alt" data-act="leavehunt">Give up</button>`; }
+  $('#hMoney').textContent = money(S.money); { const tab = $('#hBagTab'), txt = `Bag ${S.pack.length}/${packCap()}`; tab.textContent = txt; tab.classList.toggle('tight', txt.length > 10); }
+  const box = $('#hbox'), ph = HU ? HU.phase : 'idle', note = $('#hNote');
+  $('#hbar').hidden = ph !== 'seen'; $('#hbar').classList.toggle('flock', !!(HU && HU.flock && ph === 'seen')); // the bar is there when there is something to aim at
+  // The panel holds what there is to press and the state of the stalk, in a line. How a stalk goes is taught by the first island's
+  // lesson and by the lessons after it (the wind, a head up, a flock, a thinning ground), all in the box under the HUD.
+  if (ph === 'idle') { const pw = S.tally ? '' : pressWord(huntKey()), sh = shotOf();
+    note.innerHTML = pw ? `<span class="look">${cap1(pw)}.</span>` : '';
+    box.innerHTML = `${thinBar(huntKey())}<div class="mainrow"><button class="kit rig" data-act="open" data-k="kit" aria-label="Hunting kit">${icon('weapon:' + S.weapon)}${icon('shot:' + sh)}${sh !== 'stones' ? `<i>${S.shot[sh] || 0}</i>` : ''}</button><button class="cta" data-act="stalk">Wait for a sign</button></div>`; drawIcons(box); $('#hband').style.width = '0'; }
+  else if (ph === 'wait') { note.innerHTML = `<b>Still.</b> Wind ${WIND_NAME[HU.wind]}.`; box.innerHTML = `${thinBar(huntKey())}<button class="cta alt wide" data-act="leavehunt">Give up</button>`; }
   else if (ph === 'seen') { const c = HU.roll.c, far = HU.steps < maxSteps();
-    $('#hNote').innerHTML = (tt ? tt + '<br>' : '') + (HU.flock ? `<b class="gold">A FLOCK · ${HU.flock} left</b> · ` : '') + `<b>${c.name}</b> · ${fmtKg(HU.roll.kg)} · ${tempoWord()} · <span class="${HU.look ? 'look' : ''}">${HU.look ? 'head up!' : distName(HU.steps)}</span> · wind ${WIND_NAME[HU.wind]}`;
-    $('#hbar').classList.toggle('flock', !!HU.flock);
-    box.innerHTML = `<div class="note">${HU.flock ? `A flock of ${HU.flockN}, and the band is wide. Every one you take, another stands. A miss scatters them all.` : HU.look ? 'It is looking. Do not move.' : far ? 'Creep closer for a wider band, or draw now. Every step it may catch your scent.' : 'Point blank. Draw.'}</div>
-      <div class="meters"><div class="meter"><span class="lbl">ALERT</span><div class="hbar thin"><div class="hband fill alert" id="halert" style="width:${(Math.min(1, HU.alert) * 100).toFixed(0)}%"></div></div></div><div class="meter"><span class="lbl">BREATH</span><div class="hbar thin"><div class="hband fill breath" id="hbreath" style="width:${(HU.breath * 100).toFixed(0)}%"></div></div></div></div>
+    note.innerHTML = (HU.flock ? `<b class="gold">A FLOCK · ${HU.flock} left</b> · ` : '') + `<b>${c.name}</b> · ${fmtKg(HU.roll.kg)} · ${tempoWord()} · <span class="${HU.look ? 'look' : ''}">${HU.look ? 'head up!' : distName(HU.steps)}</span> · wind ${WIND_NAME[HU.wind]}`;
+    box.innerHTML = `<div class="meters"><div class="meter"><span class="lbl">ALERT</span><div class="hbar thin"><div class="hband fill alert" id="halert" style="width:${(Math.min(1, HU.alert) * 100).toFixed(0)}%"></div></div></div><div class="meter"><span class="lbl">BREATH</span><div class="hbar thin"><div class="hband fill breath" id="hbreath" style="width:${(HU.breath * 100).toFixed(0)}%"></div></div></div></div>
       <div class="acts2"><button class="cta alt" data-act="creep" ${far && !HU.hold ? '' : 'disabled'}>Creep closer</button><button class="cta hit" id="hLoose">Draw</button></div>`; }
-  else if (ph === 'miss') { $('#hNote').innerHTML = '<b>Gone.</b>'; box.innerHTML = '<div class="note">The brush closes behind it.</div>'; }
-  else if (ph === 'taken') { $('#hNote').innerHTML = '<b>Taken.</b>'; box.innerHTML = ''; }
+  else if (ph === 'miss') { note.innerHTML = '<b>Gone.</b>'; box.innerHTML = ''; }
+  else if (ph === 'taken') { note.innerHTML = '<b>Taken.</b>'; box.innerHTML = ''; }
+  renderSay();
 }
 // The hunter in the foreground of the hunting ground: kneeling, the weapon in hand, facing the ground. Built once per weapon
 // and hold state on a small canvas (the kneel sprite plus the weapon drawn from the hands), then blitted flipped at 2x.
@@ -27741,7 +28009,7 @@ function renderMine() { if (MODE !== 'mine' || !MI) return; renderMineIn(); mine
 function renderMineIn() {
   const l = loc(), mn = l.mine, pick = PICK(), lamp = LAMP();
   { const tab = $('#mSackTab'), txt = `Sack ${S.sack.length}/${sackCap()}`; tab.textContent = txt; tab.classList.toggle('tight', txt.length > 10); }
-  $('#mSack').textContent = money(S.money); $('#mSub').textContent = `${islandLabel(l)} · ${locTitle(l)} · level ${MI.level}`;
+  $('#mSack').textContent = money(S.money); $('#mSub').textContent = `Level ${MI.level}`;
   $('#mlamp').style.width = (clamp(MI.oil / MI.oilMax, 0, 1) * 100).toFixed(0) + '%'; $('#mroof').style.width = (clamp(MI.roof, 0, 1) * 100).toFixed(0) + '%';
   const low = MI.oil / MI.oilMax < 0.25, groan = MI.roof > 0.7;
   $('#mlamp').classList.toggle('low', low); $('#mroof').classList.toggle('hot', groan); $('#mroofLbl').textContent = groan ? 'ROOF · GROANING' : 'ROOF'; $('#mroofLbl').classList.toggle('hot', groan);
@@ -27749,31 +28017,28 @@ function renderMineIn() {
     $('#mOilN').textContent = Math.max(0, Math.ceil(MI.oil)); $('#mOilMax').textContent = `/${MI.oilMax} OIL`; $('#mOil').classList.toggle('low', low);
     const draw = (id, key) => { const c = $(id); if (c.dataset.k === key) return; c.dataset.k = key; const x = c.getContext('2d'); x.clearRect(0, 0, 20, 20); x.drawImage(iconC(key, 1), 0, 0); };
     draw('#mOilIc', 'lamp:' + S.lamp); draw('#mclockIc', 'tool:alarm'); mineShown = ''; mineClockShow(); }
-  const tt = tutHere() ? tutMineText() : ''; $('#mNote').classList.toggle('tut', !!tt);
-  const box = $('#mbox'), P = MI.pry, going = !!MI.going, out = !!MI.out, busy = going || out, msg = $('#mfaceMsg');
+  const box = $('#mbox'), pry = $('#mpry'), P = MI.pry, going = !!MI.going, out = !!MI.out, busy = going || out, msg = $('#mfaceMsg');
   $('#mface').classList.toggle('going', going);
   // On the ladder (and while the mine is coming down) nothing in the panel changes its size: the face dims, a line is written over it,
   // and the buttons wait. (The panel used to be rebuilt as one short line for the ladder, and the whole box dropped down the screen.)
   msg.hidden = !busy; msg.classList.toggle('bad', out);
   if (out) msg.innerHTML = `THE MINE IS COMING DOWN<small>Rock, dust, and then nothing.</small>`;
-  else if (going) msg.innerHTML = `DOWN THE LADDER<small>Level ${MI.going.from} to level ${MI.level} · ${MI.level >= 4 ? 'the air is closer down here' : 'the rock is colder with every rung'}</small>`;
+  else if (going) msg.innerHTML = `DOWN THE LADDER<small>Level ${MI.level}</small>`;
+  pry.hidden = !P || busy;
   if (out) { box.querySelectorAll('button').forEach(b => { b.disabled = true; }); return; }
   if (P) {
+    // The stone being pried says what it is on the face itself, over the rock (clear of its own tile), with the meter under its
+    // name; the two buttons stand where Climb out and Deeper stood. So the panel is one height whatever is happening in it.
     const m = MM[MI.tiles[P.i].m], band = pryBand(m);
-    $('#mNote').innerHTML = tt || `<b>${m.name}</b> · ${HARD_NAME[m.hard]} (${m.hard}) · your ${pick.name.toLowerCase()} is ${pick.hard}`;
-    box.innerHTML = `<div class="note">${m.hard >= 7 ? 'A hard stone wants a hard swing: hold long.' : m.hard <= 3 ? 'Soft stone: a short tap, or it crumbles.' : 'Hold to raise the pick. Let go inside the band.'}</div>
-      <div class="hbar" id="pbar"><div class="hband" style="left:${(band.lo * 100).toFixed(1)}%;width:${(band.w * 100).toFixed(1)}%"></div><div class="hmark" id="pmark" style="left:${(P.p * 100).toFixed(1)}%"></div></div>
-      <div class="acts2"><button class="cta alt" data-act="prycancel">Leave it</button><button class="cta hit" id="mPry">Pry</button></div>`;
-    drawMineFace(now()); return;
+    pry.classList.toggle('low', ((P.i / T_MINE.cols) | 0) === 0);
+    pry.innerHTML = `<div class="nm"><b>${m.name}</b> · ${HARD_NAME[m.hard]}, ${m.hard} to your ${pick.hard}</div><div class="hbar" id="pbar"><div class="hband" style="left:${(band.lo * 100).toFixed(1)}%;width:${(band.w * 100).toFixed(1)}%"></div><div class="hmark" id="pmark" style="left:${(P.p * 100).toFixed(1)}%"></div></div>`;
+    box.innerHTML = `<div class="acts2"><button class="cta alt" data-act="prycancel">Leave it<small>in the wall</small></button><button class="cta hit" id="mPry">Pry<small>hold · let go</small></button></div>`;
+    drawMineFace(now()); renderSay(); return;
   }
-  const sel = MI.sel != null ? MI.tiles[MI.sel] : null, selM = sel && sel.m ? MM[sel.m] : null, tooHard = selM && sel.s === 'exposed' && selM.hard > pick.hard;
-  $('#mNote').innerHTML = tt || (tooHard ? `<b>${selM.name}</b> · <span class="hz">too hard for your ${pick.name.toLowerCase()}</span> (${selM.hard} against ${pick.hard}). The shops sell the next pick.` : `<b>${pick.name}</b> · ${lamp.name.toLowerCase()} ${Math.max(0, Math.ceil(MI.oil))}/${MI.oilMax} oil · ${MINE_KIND[mn.kind].name}`);
-  const ch = chargeOf(), aid = MI.aid, bottom = MI.level >= (MI.max || T_MINE.maxLevel);
-  box.innerHTML = `<div class="rigrow"><div class="rigsum"><div class="l1">${pick.name} · ${lamp.name}${ch !== 'none' ? ` · ${CHARGES[ch].short} ×${S.charges[ch]}` : ''}${aid !== 'none' ? ` · ${AIDS[aid].short}` : ''}</div><div class="l2">Pries stone to ${pick.hard} · down ${descendCost()} oil, up ${climbCost()} · sack ${S.sack.length}/${sackCap()}</div></div><button class="rigbtn" data-act="open" data-k="minekit">Change kit</button></div>
-    <div class="note">${MI.struck ? 'Tap an opened stone to pry it out. Deeper is richer and dearer.' : 'Tap rock to strike it. A glint at a tile\'s edge means something lies beside it.'}</div>
-    ${ch !== 'none' ? `<button class="cta ${MI.blast ? 'hit' : 'alt'}" data-act="blast" ${going ? 'disabled' : ''}>${MI.blast ? 'Blast armed: tap the rock' : `Set a blast · ${CHARGES[ch].short} ×${S.charges[ch]}`}</button>` : ''}
+  const ch = chargeOf(), bottom = MI.level >= (MI.max || T_MINE.maxLevel);
+  box.innerHTML = `${ch !== 'none' ? `<button class="cta ${MI.blast ? 'hit' : 'alt'} wide" data-act="blast" ${going ? 'disabled' : ''}>${MI.blast ? 'Blast armed: tap the rock' : `Set a blast · ${CHARGES[ch].short} ×${S.charges[ch]}`}</button>` : ''}
     <div class="acts2"><button class="cta alt" data-act="climb" ${going ? 'disabled' : ''}>Climb out<small>${climbCost() ? climbCost() + ' oil' : 'free from here'}</small></button><button class="cta go" data-act="deeper" ${going || bottom ? 'disabled' : ''}>${bottom ? 'No deeper' : 'Deeper'}<small>${bottom ? 'the bottom' : `${descendCost()} oil · +${T_MINE.clock.down}s`}</small></button></div>`; /* both buttons keep one shape whatever they cost: a price that wrapped onto a second line made the panel taller */
-  drawMineFace(now());
+  drawMineFace(now()); renderSay();
 }
 const FT = 48; // a face tile on its canvas: 24 logical pixels at 2x
 function drawMineFace(t) {
@@ -28073,13 +28338,13 @@ function endCut() {
     S.prologue = false; S.proCaught = 0; S.loc = 'shoal'; S.spot = 'wreck'; S.boat = 'none'; S.bucket = []; S.money = 0; S.slots = 1; S.sel = 0; S.pending = null;
     S.lines = [{ rig: 'hand', bait: 'scraps', phase: 'idle' }, null, null, null]; S.visited = { shoal: true }; saveNow();
   }
-  fadeTo(() => { $('#cut').hidden = true; enterGame(); if (wasPrologue) { toast('One rod, one line. More lines are sold at the first port.'); setTimeout(() => toast('Driftwood comes up on the lines. Six planks make a raft.'), 3200); } });
+  fadeTo(() => { $('#cut').hidden = true; enterGame(); });
 }
 function startStorm() { fadeTo(() => { $('#game').hidden = true; $('#isle').hidden = true; startCut(); }); }
 function enterGame() {
   if (S.prologue && S.proCaught >= 2) { startCut(); return; } // closed the game mid-storm: pick the storm back up
   if (loc().noFish) { $('#title').hidden = true; $('#cut').hidden = true; ISL = null; enterIsland('shop'); if (S.pending) showCatch(); knockedBack(); return; } // the spaceport has no shore to land on
-  MODE = 'game'; $('#title').hidden = true; $('#cut').hidden = true; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; ISL = null; reseedFish(); render(); window.scrollTo(0, 0); if (S.pending) showCatch(); knockedBack();
+  MODE = 'game'; $('#title').hidden = true; $('#cut').hidden = true; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#game').hidden = false; ISL = null; reseedFish(); render(); window.scrollTo(0, 0); placeSay(S.prologue ? null : loc()); if (S.pending) showCatch(); knockedBack();
 }
 function showTitle() { MODE = 'title'; $('#game').hidden = true; $('#isle').hidden = true; $('#hunt').hidden = true; $('#mine').hidden = true; $('#cut').hidden = true; $('#title').hidden = false; $('#bCont').hidden = !S.started; $('#bCont').textContent = S.code ? 'Continue · ' + fmtCode(S.code) : 'Continue'; $('#confirm').textContent = ''; codeBox(null); }
 // ---- the code box: 'new' picks a code for a fresh voyage, 'enter' opens a code from anywhere, 'claim' gives a save from before codes its code ----
@@ -28194,12 +28459,8 @@ function finishSail() {
   if (S.tut && S.tut !== 'done' && S.tutIsland !== to) S.tut = 'done'; // left the tutorial island: the lesson is over
   if (first && !L.noFish && !L.islet && S.order.filter(id => id !== 'shoal' && !(LOC[id] && LOC[id].islet)).length === 1) tutStart(to); // the first island after the shoal teaches the village and the wild
   save();
-  fadeTo(() => { $('#cut').hidden = true; if (L.noFish) { ISL = null; enterIsland('shop'); } else enterFishing();
-    toast(`${first ? 'Landfall: ' : 'Sailed to '}${L.name}.` + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '') + (first && L.vibe ? ' ' + L.vibe : '')); closedTell(L); factorTell();
-    if (first && L.islet) setTimeout(() => { if (S.loc === to) toast('An islet. Nobody lives here: nobody fishes it, nothing on it has learned to be afraid, and whatever you take you carry away.'); }, 3400);
-    if (first && L.plenty) setTimeout(() => { if (S.loc === to) toast('The only island of its tier. Its water is thick with fish, its ground with game and its rock with ore, and nobody has ever taken much of any of it.'); }, 3400);
-    if (first && L.wonder) setTimeout(() => { if (S.loc === to) toast('A wonder. What comes out of its water, its wild and its rock is worth half as much again, and runs rarer.'); }, 3400);
-    if (first && !L.noFish && isleSize(L)) setTimeout(() => { if (S.loc === to) toast(`${anA(SIZE_NAME[isleSize(L)])} island. There is more of it than the shore shows.`.replace(/^./, c => c.toUpperCase())); }, 5200); }); // a larger island says so, once: what is at the back of it is for the player to find
+  fadeTo(() => { $('#cut').hidden = true; if (L.noFish) { ISL = null; enterIsland('shop'); whisper(L.name, brief(L.vibe || ''), T_QUIET.placeMs); } else enterFishing(L); // the island's name and its air come up under the HUD (placeSay); what kind of land it is, the first time one is met, is a lesson
+    if (pulled) toast(`Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.`); closedTell(L); });
 }
 // The wake: every passage made, as a pair of islands (each pair once, whichever way it was sailed). The chart draws it in gold.
 function wakeAdd(a, b) { if (!a || !b || a === b || !LOC[a] || !LOC[b] || a === 'sea' || b === 'sea') return; S.wake = S.wake || []; if (!S.wake.some(w => (w[0] === a && w[1] === b) || (w[0] === b && w[1] === a))) S.wake.push([a, b]); }
@@ -28331,7 +28592,7 @@ function arriveFx(l, p, t, nt) {
 let lastFrame = performance.now();
 function frame(ts) {
   const dt = Math.min(0.05, (ts - lastFrame) / 1000); lastFrame = ts;
-  if ((MODE === 'island') !== ISLE_LAYOUT) layout(); // the strip has its own ground line
+  if (layoutFor() !== LAYOUT_FOR) layout(); // every screen has its own ground line
   if (!document.hidden) {
     const t = now();
     if (MODE === 'game') { stepFish(dt); drawGame(t); }
@@ -28454,7 +28715,8 @@ function startFight(i) {
   const bar = Math.max(0.08, Math.min(0.6, rodBar() * (1 + Math.max(0, 0.45 - d0) * T_FIGHT.netBonus) * (S.prologue ? T_FIGHT.prologueNet : 1)) * (1 - T_FIGHT.heatNet * heat));
   F = { i, s, heat, kg: L.c.kg || 0, diff: clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97), fy: 0.5, tgt: 0.5, tNext: 0.4, by: 0.5 - bar / 2, bv: 0, bar, p: S.prologue ? T_FIGHT.prologueStart : 0.3 + T_FIGHT.startEasy * Math.max(0, 0.45 - d0) / 0.45, hold: false, inside: false, last: performance.now(), over: false, trophy: L.c.trophy };
   $('#fname').textContent = s.legend ? 'Something that should not be here' : L.c.trophy || s.big ? 'Something big' : s.shape === 'fry' ? 'Something small' : 'Something is on';
-  $('#fightWrap').hidden = false; if (S.prologue) renderTide();
+  const fh = S.prologue || ((S.told && S.told.fights) || 0) < T_QUIET.fightHints; $('#fhint').hidden = !fh; if (fh && !S.prologue) { S.told = S.told || {}; S.told.fights = (S.told.fights || 0) + 1; } /* how a fight is fought: said through the prologue and for the first few fights after it */
+  $('#fightWrap').hidden = false; renderSay();
   requestAnimationFrame(fightFrame);
 }
 function fightFrame(ts) {
@@ -28509,7 +28771,7 @@ function drawFight(ts) {
   fg.fillStyle = F.hold ? '#f0c050' : '#3b5280'; fg.fillRect(6, FH - 14, 12, 6);
 }
 function endFight(win) {
-  F.over = true; const i = F.i; $('#fightWrap').hidden = true; F = null;
+  F.over = true; const i = F.i; $('#fightWrap').hidden = true; F = null; renderSay();
   if (win) land(i);
   else { const L = S.lines[i]; L.phase = 'idle'; L.c = null; save(); render(); toast(S.prologue ? 'It threw the hook. Cast again; the next one will not be long.' : 'It threw the hook.'); }
 }
@@ -28532,11 +28794,13 @@ const RAR_SAY = {
   relic: () => `The one relic in its mine, found once ever. Dropped or left in the wall it is still down there; sold, it is gone for good.`,
 };
 const TIPS = {
+  raft: () => `Driftwood comes up on the line now and then. ${T.raftWood} planks build a raft, and a raft gets you off this sand: you have ${S.wood}.`,
+  broke: () => `Something in this water is too heavy for your ${lineOf().lb} lb line. It takes the bait and breaks off: ${S.broke && S.broke.n ? S.broke.n + (S.broke.n === 1 ? ' time' : ' times') + ' on this line so far' : 'the count is kept here'}. A heavier line holds it, and every shop makes its own.`,
   clock: () => `The clock. On any second down here the mine may come down on you, likelier the longer you stay: about ${Math.round(mineMean() / 5) * 5} seconds in, on average. A level down puts ${T_MINE.clock.down} more seconds on it. It rings every ${T_MINE.clock.alarm}.`,
   oil: () => `Lamp oil. Every strike, every pry, every ladder down and the climb back are paid in it. When it is gone the descent is over.`,
   lampbar: () => `The lamp: how much of its oil is left. It turns red under a quarter.`,
   roofbar: () => `The roof over this face. Every tile broken tires it, more the deeper you are; when the bar is full it gives and the descent is over. You keep what you have. A new level starts it fresh.`,
-  gamebar: () => `The tracker's tally: how much game is left on this ground. Every animal taken thins it, and it comes back with rest. A notch stands where each word turns.`,
+  gamebar: () => `The tracker's tally: how much game is left on this ground. Every animal taken thins it, and it comes back with rest. A notch stands where each word turns.` + (MODE === 'hunt' ? ' ' + thinText(groundThin(huntKey())).replace(/<br>/g, '. ') + '.' : ''),
 };
 const TIP_RULES = [
   [/^(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|FABLED|RELIC)$/, m => RAR_SAY[m[1].toLowerCase()]()],
@@ -28604,7 +28868,7 @@ function tipOf(el) {
   for (const [re, fn] of TIP_RULES) { const m = re.exec(up); if (m) { const t = fn(m, el); if (t) return t; } }
   return '';
 }
-const TIP_SEL = '[data-tip],.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend small .kind';
+const TIP_SEL = '[data-tip],.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend .kind';
 let tipEl = null, tipT = 0, tipW = 0, lastPT = 'mouse';
 function tipShow(el) {
   const txt = tipOf(el); if (!txt) return false; const box = $('#tip'), head = el.dataset.tipname || (el.dataset.tip ? '' : el.textContent.trim());
@@ -28639,7 +28903,10 @@ document.addEventListener('click', e => {
     if (kind === 'rod' && S.rodsOwned.includes(id)) S.rod = id; else if (kind === 'line' && S.linesOwned.includes(id)) S.line = id; else if (kind === 'pail' && S.pailsOwned.includes(id)) { if (S.bucket.length > (BUCKETS.find(b => b.id === id) || {}).cap) { toast('Too many fish in the bucket for that one.'); return; } S.pail = id; } else if (kind === 'weapon' && S.weaponsOwned.includes(id)) S.weapon = id; else if (kind === 'cloak' && S.cloaksOwned.includes(id)) S.cloak = id; else if (kind === 'boots' && S.bootsOwned.includes(id)) S.boots = id; else if (kind === 'pick' && S.picksOwned.includes(id)) S.pick = id; else if (kind === 'lamp' && S.lampsOwned.includes(id)) S.lamp = id; else if (kind === 'sack' && S.sacksOwned.includes(id)) { if (S.sack.length > (SACKS.find(b => b.id === id) || {}).cap) { toast('Too much in the sack for that one.'); return; } S.sack_ = id; } else if (kind === 'gamepack' && S.packsOwned.includes(id)) { if (S.pack.length > (PACKS.find(b => b.id === id) || {}).cap) { toast('Too much in the bag for that one.'); return; } S.pack_ = id; } save(); render(); renderSheet(); if (MODE === 'hunt') renderHunt(); }
   else if (a === 'cyclerig') { const L = S.lines[S.sel]; if (L && L.phase === 'idle') { cycleRig(L); save(); render(); } }
   else if (a === 'cyclebait') { const L = S.lines[S.sel]; if (L && L.phase === 'idle') { cycleBait(L); save(); render(); } }
-  else if (a === 'change') { rigOpen = !rigOpen; render(); }
+  else if (a === 'water') waterTell(true);
+  else if (a === 'sheethelp') { sheetHelp = !sheetHelp; S.told = S.told || {}; if (!S.told['s:' + sheetKind]) { S.told['s:' + sheetKind] = 1; save(); } const sc = $('#sheet').scrollTop; renderSheet(); $('#sheet').scrollTop = sc; }
+  else if (a === 'vibe') { const l = loc(), lv = ISL && ISL.lv; if (lv) whisper(cap1(levelName(l, lv)), lv === 'up' ? 'High ground behind the island, where nobody has reason to go.' : 'Under the island. Your lamp shows the near wall and little else.'); else whisper(l.name, (isleWord(l) ? `<i>${isleWord(l)}</i>` : '') + (l.vibe || '')); }
+  else if (a === 'lesson') { tell(k); renderSay(); }
   else if (a === 'catch') resolveCatch(k);
   else if (a === 'talk') talk();
   else if (a === 'land') { dealSay = null; openSheet('land'); }
@@ -28647,7 +28914,7 @@ document.addEventListener('click', e => {
   else if (a === 'deedpay') deedPay();
   else if (a === 'haggle') haggle(k);
   else if (a === 'deedgo') deedGo(k);
-  else if (a === 'spot') { const spx = spotOf(S.loc, k); if (spx.boat && S.boat === 'none') { toast('You need a boat to fish out there.'); return; } const dwd = waterDeed(S.loc, spx); if (dwd && deedState(loc(), dwd.id) !== 'own') { deedAsk(dwd.id); return; } /* somebody's water: to the Factor about it */ const shutc = k === S.spot ? null : spx.hidden ? closedAt(loc(), 'spot', k) : spotClosed(loc(), k); if (shutc) { toast(`${spx.name}: closed. ${closedSay(shutc)}`); return; } if (dwd && k !== S.spot && MODE === 'island' && ISL && !ISL.lv) { deedGo(dwd.id); return; } /* your own water, from the strip: across the island to it */ if (k !== S.spot) { let pulled = 0; S.lines.forEach(L => { if (L && L.phase !== 'idle') { L.phase = 'idle'; L.c = null; pulled++; } }); if (spx.boat && !spot().boat) S.shoreSpot = S.spot; S.spot = k; reseedFish(); save(); toast(`${spot().name}.` + (spx.boat ? ' Offshore: slower bites, rarer fish.' : '') + (pulled ? ` Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.` : '')); } closeSheet(); if (MODE !== 'game') fadeTo(enterFishing); else render(); }
+  else if (a === 'spot') { const spx = spotOf(S.loc, k); if (spx.boat && S.boat === 'none') { toast('You need a boat to fish out there.'); return; } const dwd = waterDeed(S.loc, spx); if (dwd && deedState(loc(), dwd.id) !== 'own') { deedAsk(dwd.id); return; } /* somebody's water: to the Factor about it */ const shutc = k === S.spot ? null : spx.hidden ? closedAt(loc(), 'spot', k) : spotClosed(loc(), k); if (shutc) { toast(`${spx.name}: closed. ${closedSay(shutc)}`); return; } if (dwd && k !== S.spot && MODE === 'island' && ISL && !ISL.lv) { deedGo(dwd.id); return; } /* your own water, from the strip: across the island to it */ if (k !== S.spot) { let pulled = 0; S.lines.forEach(L => { if (L && L.phase !== 'idle') { L.phase = 'idle'; L.c = null; pulled++; } }); if (spx.boat && !spot().boat) S.shoreSpot = S.spot; S.spot = k; reseedFish(); save(); if (pulled) toast(`Pulled in ${pulled} line${pulled > 1 ? 's' : ''}.`); if (MODE === 'game') placeSay(); } closeSheet(); if (MODE !== 'game') fadeTo(() => enterFishing()); else render(); }
   else if (a === 'walk') { if (!S.prologue) { if (tutAt('exit')) tutSet('village'); const back = spot().hidden ? 'p:' + S.spot : waterDeed(S.loc, spot()) ? 'd:' + S.spot : 'fish'; fadeTo(() => enterIsland(back)); } } // from a hidden water you step back onto its own level
   else if (a === 'enter') { if (trekSkip()) return; const sp = nearSpot(); if (!sp || (ISL && ISL.auto)) return; if (sp.id === 'fish') openSheet('spots'); else startEntry(sp); }
   else if (a === 'leavehunt') { closeSheet(); const back = GRD ? (GRD.own ? 'd:' : 'p:') + GRD.id : 'hunt'; fadeTo(() => enterIsland(back)); }
@@ -28695,6 +28962,8 @@ document.addEventListener('click', e => {
   else if (a === 'replay') { closeSheet(); fadeTo(startCut); }
   else if (a === 'totitle') { closeSheet(); fadeTo(showTitle); }
 });
+// a row of a sheet opens and shuts on a tap anywhere on it but its buttons
+document.addEventListener('click', e => { const row = e.target.closest('#sheet div.row.fold'); if (!row || e.target.closest('button, a')) return; const k = rowKey(row); if (row.classList.toggle('open')) sheetOpen.add(k); else sheetOpen.delete(k); });
 $('#cut').addEventListener('click', e => { if (e.target.closest('[data-act]')) return; cutAdvance(); });
 $('#cardWrap').addEventListener('click', e => { if (e.target.closest('[data-act]')) return; if (BRIEF_FN) { if (e.target.id === 'cardWrap') briefDone(false); return; } if ($('#card').classList.contains('brief')) { if (e.target.id === 'cardWrap') closeCard(); return; } if (S.pending) resolveCatch(S.bucket.length < bucketCap() ? 'keep' : 'release'); else { if (S.mpending) { S.mpending = null; save(); toast('Left in the rock.'); } closeCard(); } });
 // walking: hold the arrows (or the keyboard arrows); the draw: hold the button, let go to loose
@@ -28719,7 +28988,7 @@ window.addEventListener('keydown', e => { if (MODE === 'island' && ISL && (e.key
 window.addEventListener('keyup', e => { if (ISL && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ISL.walk = 0; if (MODE === 'hunt' && e.code === 'Space' && HU && HU.hold) { HU.hold = false; loose(false); } if (MODE === 'mine' && e.code === 'Space' && MI && MI.pry && MI.pry.hold) { MI.pry.hold = false; pryRelease(); } });
 // the face: tap a tile to strike or pry; the pry: hold the button, let go to swing
 $('#mface').addEventListener('click', e => { if (!MI || MODE !== 'mine') return; const r = e.currentTarget.getBoundingClientRect(), c = Math.floor((e.clientX - r.left) / r.width * T_MINE.cols), rr = Math.floor((e.clientY - r.top) / r.height * T_MINE.rows); if (c < 0 || rr < 0 || c >= T_MINE.cols || rr >= T_MINE.rows) return; strike(rr * T_MINE.cols + c); });
-$('#mbox').addEventListener('pointerdown', e => { if (e.target.id === 'mPry' && MI && MI.pry && !MI.pry.hold) { e.preventDefault(); MI.pry.hold = true; e.target.textContent = 'Swing!'; } });
+$('#mbox').addEventListener('pointerdown', e => { const b = e.target.closest('#mPry'); if (b && MI && MI.pry && !MI.pry.hold) { e.preventDefault(); MI.pry.hold = true; b.firstChild.textContent = 'Swing!'; } });
 ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { if (MODE === 'mine' && MI && MI.pry && MI.pry.hold) { MI.pry.hold = false; pryRelease(); } }));
 $('#hbox').addEventListener('pointerdown', e => { if (e.target.id === 'hLoose' && HU && HU.phase === 'seen') { e.preventDefault(); HU.hold = true; e.target.textContent = 'Loose!'; } });
 ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { if (MODE === 'hunt' && HU && HU.hold) { HU.hold = false; loose(false); } }));
