@@ -87,8 +87,11 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 #cut .choice .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 #cut .skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px))}
 #game{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto}
-#hud,.ihud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;gap:8px;padding:12px 0 14px;
+#hud,.ihud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;gap:8px;padding:12px 0 14px}
+/* the dark the HUD is read against is a layer of its own, so that it can thin when the HUD rests (html.rest) */
+#hud::before,.ihud::before{content:'';position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;transition:opacity .2s;
   background:linear-gradient(rgba(10,16,32,.82),rgba(10,16,32,.5) 65%,rgba(10,16,32,0))}
+html.rest #hud::before,html.rest .ihud::before{opacity:.35;transition:opacity 1.8s}
 #hud .top,.ihud .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #hud .loc,.ihud .loc{font-family:var(--display);font-size:12px;color:var(--brass);text-wrap:balance;text-shadow:2px 2px 0 #0a1020;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #hud .loc::after,.ihud .loc::after{content:'';display:inline-block;margin-left:7px;border:4px solid transparent;border-top:5px solid var(--brass);border-bottom-width:0;vertical-align:middle;opacity:.75;filter:drop-shadow(1px 1px 0 #0a1020)}
@@ -380,8 +383,8 @@ html.land #newbuild:not(.hard){left:calc((100vw - 360px) / 2);max-width:calc(100
 /* A phone held sideways (html.land, set by layout()): the HUD pins over the scene's top left, the panel is a 360px column on the
    right that scrolls, and the scene plays in the space beside it (SW in the script). Sheets and cards get the whole height. */
 html.land #game,html.land #isle,html.land #hunt,html.land #mine{max-width:none;flex-direction:row;align-items:stretch;min-height:100dvh}
-html.land #hud,html.land .ihud{position:fixed;left:0;top:0;right:360px;padding:6px max(10px,env(safe-area-inset-left,0px)) 10px;gap:6px;
-  background:linear-gradient(rgba(10,16,32,.82),rgba(10,16,32,.45) 70%,rgba(10,16,32,0))}
+html.land #hud,html.land .ihud{position:fixed;left:0;top:0;right:360px;padding:6px max(10px,env(safe-area-inset-left,0px)) 10px;gap:6px}
+html.land #hud::before,html.land .ihud::before{background:linear-gradient(rgba(10,16,32,.82),rgba(10,16,32,.45) 70%,rgba(10,16,32,0))}
 html.land #hud .sub,html.land .ihud .sub{font-size:16px;margin-top:3px}
 html.land .tabs button{padding:7px 4px}
 html.land .spacer{flex:1 1 auto}
@@ -490,6 +493,36 @@ html.land .toasts{right:360px}
 /* ---- the quiet screen: the scene first, words when they are wanted ----
    What the world says is a caption under the HUD that fades (.whisper). What is taught is a brass box in the same place, there
    until the thing is done or the box is tapped (.lesson). Toasts sit above the panel, not on it. The panels hold controls. */
+.hsteps{display:inline-flex;gap:3px;vertical-align:middle;margin:0 2px;cursor:help}
+.hsteps i{width:7px;height:7px;border:1px solid var(--brass-2);background:transparent;display:block;box-sizing:border-box}
+.hsteps i.on{background:var(--brass)}
+#hNote .l2{display:block;min-height:20px}
+#hNote{text-wrap:wrap}
+.fair{color:#7fe59a}
+.catch .more{display:none}
+.catch.all .more{display:grid;gap:8px}
+.catch .worth{color:var(--brass);font-size:21px;cursor:pointer;margin-top:-2px}
+.catch .worth .chev{font-style:normal;color:var(--muted);margin-left:7px;font-size:13px}
+.catch .worth .chev::before{content:'▸'}
+.catch .worth small{display:block;font-family:var(--body,inherit);font-size:14px;line-height:1;color:var(--muted);margin-top:3px}
+.catch.all .worth .chev::before{content:'▾'}
+.catch canvas.art[data-act]{cursor:pointer}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.22);filter:brightness(1.7)}100%{transform:scale(1)}}
+.bump{animation:bump .6s ease-out}
+.note.purse{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+.note.purse>b:first-child{font-family:var(--display);font-size:12px;color:var(--text);font-weight:normal}
+.note.own .temper{cursor:help;border-bottom:1px dotted var(--muted)}
+/* the HUD's buttons are pictures: each carries its word under it until it has been used (.known), then the picture is enough */
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 1 auto;min-width:44px;min-height:36px;padding:5px 7px;font-size:7px;letter-spacing:.3px}
+.tabs button canvas.icon{width:20px;height:20px;flex:none;background:none;border:0;padding:0;image-rendering:pixelated}
+.tabs button.known span{display:none}
+.tabs button b{font-weight:normal;font-size:9px;font-variant-numeric:tabular-nums}
+.tabs button:has(b){flex-direction:row;gap:6px;padding:5px 9px}
+.tabs button.exit{margin-left:auto;font-size:9px;padding:5px 10px}
+html.land .tabs button{padding:4px 7px}
+/* ...and the HUD rests when the player does: its line and its buttons fade out, and come back at a touch */
+#hud .sub,.ihud .sub,#hud .tabs,.ihud .tabs{transition:opacity .2s}
+html.rest #hud .sub,html.rest .ihud .sub,html.rest #hud .tabs,html.rest .ihud .tabs{opacity:0;transition:opacity 1.8s}
 #say{position:fixed;left:0;right:0;top:var(--hud-b,110px);z-index:6;display:grid;gap:8px;justify-items:center;pointer-events:none;
   padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 html.land #say{right:360px}
@@ -539,11 +572,11 @@ body:has(#sheetWrap:not([hidden])) .toasts,body:has(#cardWrap:not([hidden])) .to
 /* sheets: what a thing is called, its picture and its tags. Its sentences open on a tap of its row; a sheet's own explaining is
    behind the ? at its head. A row marked .sel (the one in use, the one chosen) is open; small.d is data and always shows. */
 #sheet:not(.help) .how{display:none}
-#sheet:not(.help) .row:not(.open):not(.sel) .name small:not(.d){display:none}
+#sheet:not(.help) div.row:not(.open) .name small:not(.d),#sheet:not(.help) button.row:not(.sel) .name small:not(.d){display:none}
 #sheet div.row.fold{cursor:pointer}
 .row .chev{font-style:normal;color:var(--muted);margin-left:6px;font-size:13px}
 .row .chev::before{content:'▸'}
-#sheet.help .row.fold .chev::before,.row.fold.open .chev::before,.row.fold.sel .chev::before{content:'▾'}
+#sheet.help .row.fold .chev::before,.row.fold.open .chev::before,button.row.fold.sel .chev::before{content:'▾'}
 .sheet .head h2{flex:1;min-width:0}
 .x.q{margin-right:6px;color:var(--brass)}
 .x.q.on{background:var(--brass);color:#1a1408;border-color:var(--brass)}
@@ -602,11 +635,11 @@ html.land #panel,html.land #ipanel,html.land #hpanel{align-self:flex-end;border-
       <div class="right"><div class="money" id="hMoney">$0</div></div>
     </div>
     <nav class="tabs">
-      <button data-act="open" data-k="map" id="tMap">Map</button>
-      <button data-act="open" data-k="index">Index</button>
+      <button data-act="open" data-k="map" id="tMap" title="Map" aria-label="Map"><canvas class="icon" width="20" height="20" data-icon="tab:map"></canvas><span>Map</span></button>
+      <button data-act="open" data-k="index" title="Index" aria-label="Index"><canvas class="icon" width="20" height="20" data-icon="tab:index"></canvas><span>Index</span></button>
       <button data-act="open" data-k="shop" id="tShop" hidden>Shop</button>
-      <button data-act="open" data-k="spots" id="tSpots">Spots</button>
-      <button data-act="open" data-k="menu">Menu</button>
+      <button data-act="open" data-k="spots" id="tSpots" title="Spots" aria-label="Spots"><canvas class="icon" width="20" height="20" data-icon="tab:spots"></canvas><span>Spots</span></button>
+      <button data-act="open" data-k="menu" title="Menu" aria-label="Menu"><canvas class="icon" width="20" height="20" data-icon="tab:menu"></canvas><span>Menu</span></button>
       <button data-act="walk" id="tWalk" class="exit" title="Leave the shore">EXIT</button>
     </nav>
   </header>
@@ -625,10 +658,10 @@ html.land #panel,html.land #ipanel,html.land #hpanel{align-self:flex-end;border-
       <div class="right"><div class="money" id="iMoney"></div><div class="sub" id="iClock"></div></div>
     </div>
     <nav class="tabs">
-      <button data-act="open" data-k="map">Map</button>
-      <button data-act="open" data-k="index">Index</button>
-      <button data-act="open" data-k="inv">Bag</button>
-      <button data-act="open" data-k="menu">Menu</button>
+      <button data-act="open" data-k="map" title="Map" aria-label="Map"><canvas class="icon" width="20" height="20" data-icon="tab:map"></canvas><span>Map</span></button>
+      <button data-act="open" data-k="index" title="Index" aria-label="Index"><canvas class="icon" width="20" height="20" data-icon="tab:index"></canvas><span>Index</span></button>
+      <button data-act="open" data-k="inv" title="Bag" aria-label="Bag"><canvas class="icon" width="20" height="20" data-icon="tab:bag"></canvas><span>Bag</span></button>
+      <button data-act="open" data-k="menu" title="Menu" aria-label="Menu"><canvas class="icon" width="20" height="20" data-icon="tab:menu"></canvas><span>Menu</span></button>
     </nav>
   </header>
   <div class="spacer"></div>
@@ -642,7 +675,7 @@ html.land #panel,html.land #ipanel,html.land #hpanel{align-self:flex-end;border-
       <div><div class="loc" id="hName" data-act="hud" role="button" aria-label="Show or hide the buttons under the title"></div><div class="sub" id="hSub"></div></div>
       <div class="right"><div class="money" id="hMoney"></div></div>
     </div>
-    <nav class="tabs"><button data-act="leavehunt">Leave</button><button data-act="open" data-k="kit">Kit</button><button data-act="open" data-k="inv" id="hBagTab">Bag</button></nav>
+    <nav class="tabs"><button data-act="open" data-k="inv" id="hBagTab" title="Game bag" aria-label="Game bag"><canvas class="icon" width="20" height="20" data-icon="tab:bag"></canvas><span>Bag</span><b id="hBagN"></b></button><button data-act="leavehunt" class="exit">Leave</button></nav>
   </header>
   <div class="spacer"></div>
   <section id="hpanel">
@@ -657,11 +690,11 @@ html.land #panel,html.land #ipanel,html.land #hpanel{align-self:flex-end;border-
       <div><div class="loc" id="mName" data-act="hud" role="button" aria-label="Show or hide the buttons under the title"></div><div class="sub" id="mSub"></div></div>
       <div class="right"><div class="oilc" id="mOil" data-tip="oil"><canvas id="mOilIc" width="20" height="20"></canvas><b id="mOilN"></b><small id="mOilMax"></small></div><div class="sub" id="mSack"></div></div>
     </div>
-    <nav class="tabs"><button data-act="climb">Climb out</button><button data-act="open" data-k="minekit">Kit</button><button data-act="open" data-k="inv" id="mSackTab">Sack</button></nav>
+    <nav class="tabs"><button data-act="open" data-k="minekit" id="mKitTab" title="Mining kit" aria-label="Mining kit"><canvas class="icon" width="20" height="20" data-icon="pick:maul"></canvas><span>Kit</span></button><button data-act="open" data-k="inv" id="mSackTab" title="Ore sack" aria-label="Ore sack"><canvas class="icon" width="20" height="20" data-icon="sack:oresack"></canvas><span>Sack</span><b id="mSackN"></b></button></nav>
   </header>
   <div class="spacer"></div>
   <section id="mpanel"><div id="mpin">
-    <div class="meters mine"><div class="meter"><span class="lbl">CLOCK</span><div class="mclock" id="mclock" data-tip="clock"><canvas id="mclockIc" width="20" height="20"></canvas><b id="mclockN">0:00</b><i id="mclockAdd"></i></div></div><div class="meter" data-tip="lampbar"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter" data-tip="roofbar"><span class="lbl" id="mroofLbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
+    <div class="meters mine"><div class="meter"><span class="lbl">&nbsp;</span><div class="mclock" id="mclock" data-tip="clock"><canvas id="mclockIc" width="20" height="20"></canvas><b id="mclockN">0:00</b><i id="mclockAdd"></i></div></div><div class="meter" data-tip="lampbar"><span class="lbl">LAMP</span><div class="hbar thin"><div class="hband fill lamp" id="mlamp"></div></div></div><div class="meter" data-tip="roofbar"><span class="lbl" id="mroofLbl">ROOF</span><div class="hbar thin"><div class="hband fill roof" id="mroof"></div></div></div></div>
     <div class="facewrap"><canvas id="mface" width="288" height="144"></canvas><div id="mfaceMsg" hidden></div><div id="mpry" hidden></div></div>
     <div class="box" id="mbox"></div>
   </div></section>
@@ -864,8 +897,19 @@ const SLOT_PRICES = [0, 60, 150, 450]; // you start with one line; the rest are 
 // The quiet screen (the quiet-pass section of CLAUDE.md): how long the world's own lines stay up, how long a lesson waits to be read,
 // and the tallest each screen's panel gets, which is what sets that screen's ground line.
 const T_QUIET = {
+  wakeMs: 600,                     // the tap that wakes a resting HUD presses nothing on it for this long...
+  restGrace: 700,                  // ...unless the HUD had been fading for less than this (its buttons were still plain to see)
+  restMs: 8000,                    // the HUD's line and buttons fade out when the screen has been left alone this long (0: never)
+  tabLearn: 2,                     // a button of the HUD drops its word once it has been pressed this many times
   whisperMs: 5200,                 // a caption under the HUD stays this long before it fades
   placeMs: 6800,                   // ...and a place's card (its name and its line) on arriving
+  placeTimes: 2,                   // a place says its line the first times a voyage comes to it; after that only its name
+  nameMs: 2600,                    // ...which stays this long
+  pryHints: 3,                     // the Pry button says how it is worked for the first pries of a voyage
+  lessonGen: 2,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
+  hot: 0.5,                        // a fight at this heat or over (see T_FIGHT.heatFrom) is one the 'heat' lesson may speak of...
+  hotMs: 90000,                    // ...for this long after it began
+  moreHints: 4,                    // a card says "tap for more" under its price on the first cards, until it has been tapped once
   readMs: 45,                      // a longer caption stays this much longer for every character past fifty
   lessonMs: 40000,                 // a lesson nobody taps is taken as read after this long in plain sight
   seenMs: 4000,                    // a lesson whose moment passes counts as read if it was up this long
@@ -11369,7 +11413,7 @@ function freshState() {
     weaponsOwned: ['sling'], cloak: 'none', cloaksOwned: ['none'], boots: 'bare', bootsOwned: ['bare'], pack_: 'satchel', packsOwned: ['satchel'], shot: {}, shotSel: 'stones', calls: {}, callSel: 'none', scattered: 0, // the hunting kit
     sack: [], pick: 'maul', picksOwned: ['maul'], lamp: 'candle', lampsOwned: ['candle'], sack_: 'oresack', sacksOwned: ['oresack'], charges: {}, chargeSel: 'none', aids: {}, aidSel: 'none', mindex: {}, mine: null, mpending: null, // mining: the ore sack, the kit in use and everything owned, the mineral record, a descent in progress, a find waiting on room
     seen: {}, // every bait, shot, call and rig ever owned: the pickers show a silhouette and ??? for the rest
-    told: { q: 1 }, // what has been explained and need not be again (mine: how a mine works; a lesson's id; q: a voyage begun on the quiet screen, see lessonsHad)
+    told: { q: T_QUIET.lessonGen }, // what has been explained and need not be again (mine: how a mine works; a lesson's id; q: the batch of lessons this voyage starts with, see lessonsHad)
     bounties: {}, // per island: { at, list: [{ id, mult, done }] }, the shop's wanted posters
     bait: { shrimp: 0, squid: 0 },
     lines: [{ rig: 'hand', bait: 'scraps', phase: 'idle' }, null, null, null],
@@ -11868,7 +11912,7 @@ function factorDraw() {
   if (!factorTimer) factorTimer = setInterval(factorDraw, 90);
 }
 const factorBox = (l, say, cls, deal) => { const F = factorOf(l); if (deal) return `<div class="box keeper factor deal"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="tape ${cls || ''}" id="ftape"><span class="hd">THE FACTOR · No. ${F.no}</span>${say}</div></div></div>`;
-  return `<div class="box keeper factor"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="kside"><div class="name">The Factor<small>No. ${F.no} · ${F.metal}, with ${FACTOR_HOW[F.top]}.<span class="how"> It stands for the landowners of ${l.name}: it reckons an offer, sends it, and prints what they answer.</span></small></div></div></div><div class="tape ${cls || ''}" id="ftape">${say}</div></div>`; };
+  return `<div class="box keeper factor"><div class="krow"><canvas class="factor" width="138" height="192"></canvas><div class="kside"><div class="name">The Factor<small>No. ${F.no}<span class="how"> · ${F.metal}, with ${FACTOR_HOW[F.top]}. It stands for the landowners of ${l.name}: it reckons an offer, sends it, and prints what they answer.</span></small></div></div></div><div class="tape ${cls || ''}" id="ftape">${say}</div></div>`; };
 // --- a holding's sign on the strip ---
 // A post and a board with what it is on it (a fish, a track, a pick): grey and sealed while it is somebody's, fresh with a pennant once
 // it is yours, struck through where its owner will not deal with you. The private ground has a chain across its way in, the private
@@ -11957,7 +12001,7 @@ function haggle(askId) {
 // the tape: what the Factor has printed so far
 function dealTape(l, d) {
   const own = d.owner.name.toUpperCase(), F = factorOf(l), st = deedState(l, d.id);
-  if (!dealSay) return st === 'own' ? `DEED ON RECORD. ${lowThe(d.name).toUpperCase()} IS YOURS.` : st === 'lock' ? `${own} WILL NOT DEAL WITH YOU. THIS HOLDING IS SHUT TO YOU FOR GOOD.` : `RECKONED. ${own} ${d.owner.many ? 'ASK' : 'ASKS'} ${money(deedPrice(l, d))}. PAY IT, OR HAVE ME CARRY AN OFFER.`;
+  if (!dealSay) return st === 'own' ? `DEED ON RECORD. ${lowThe(d.name).toUpperCase()} IS YOURS.` : st === 'lock' ? `${own} WILL NOT DEAL WITH YOU. THIS HOLDING IS SHUT TO YOU FOR GOOD.` : `${own} ${d.owner.many ? 'ASK' : 'ASKS'} ${money(deedPrice(l, d))}.`;
   const sg = dealStage(), a = ['RECKONING AN OFFER…'];
   if (sg >= 1) a.push(`${money(dealSay.offer)}. ${FACTOR_SEND[F.top]}.`);
   if (sg >= 2) a.push(`WAITING ON ${own}…`);
@@ -12158,7 +12202,7 @@ function resolveCatch(how) {
       if (b) b.done = true; if (s.legend) onceSold(p.id);
       S.money += pay; S.sold += pay; toast(b ? `Bounty paid: ${money(pay)} for the ${s.name.toLowerCase()}.` : `Sold the ${s.name.toLowerCase()} for ${money(pay)}.`);
     }
-    else if (how === 'keep' && S.bucket.length < bucketCap()) { S.bucket.push({ id: p.id, cm: p.cm, kg: p.kg, value: p.value, trophy: p.trophy, v: p.v || null }); toast(`Into the bucket. ${S.bucket.length}/${bucketCap()}.`); }
+    else if (how === 'keep' && S.bucket.length < bucketCap()) { S.bucket.push({ id: p.id, cm: p.cm, kg: p.kg, value: p.value, trophy: p.trophy, v: p.v || null }); setTimeout(() => bump($('#action .kit.inv')), 80); } // no sentence: the bucket nods and its count goes up
     else { if (s.legend) onceFree(p.id); toast(s.legend ? `Released. ${s.name} is out there again.` : 'Released.'); }
   } else if (s.kind === 'junk') toast('Tossed back.');
   if (S.prologue && !s.kind) { S.proCaught++; if (S.proCaught >= 2) { save(); render(); toast('The light is going.'); setTimeout(startStorm, 1400); return; } }
@@ -12174,7 +12218,7 @@ function sellHaul() {
   for (const f of S.bucket) if (isOnceFish(f.id)) onceSold(f.id); for (const f of S.pack) if (isOnceGame(f.id)) onceSold(f.id); for (const f of S.sack) if (isOnceOre(f.id)) onceSold(f.id); // a once-ever sold is gone for good
   S.money += total; S.sold += total; S.bucket = []; S.pack = []; S.sack = []; if (S.mine) S.mine.finds = [];
   if (tutAt('sell')) tutSet(loc().shop ? 'buy' : 'gate');
-  save(); render(); toast(`Sold ${[n ? n + ' fish' : '', m ? m + ' game' : '', o ? o + ' ore' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')} for ${money(total)}.`);
+  save(); render(); toast(`+${money(total)}`); // what was sold is plain from the empty bucket: the sum is the news
   if (S.pending && !SP[S.pending.id].kind) { closeSheet(); showCatch(); return; } // a landed fish was waiting on room: back to its card
   renderSheet();
 }
@@ -12196,7 +12240,7 @@ function claimBounty(id) {
 function buildRaft() {
   if (S.raft || S.wood < T.raftWood) return;
   S.raft = true; S.boat = 'raft'; S.boatsOwned = ['raft']; seeFrom(loc()); save(); render();
-  showCard(`<h2>Raft built</h2><div class="big">Six planks and some rope.</div><div class="note">Gull Harbor is within reach. Open the map and sail. They buy fish there.</div><div class="note">tap to close</div>`);
+  showCard(`<h2>Raft built</h2><div class="big">Six planks and some rope.</div><div class="note">Gull Harbor is within reach, and they buy fish there.</div><div class="note">tap to close</div>`);
 }
 const boatReach = () => (BOATS.find(b => b.id === S.boat) || BOATS[0]).reach;
 const chartDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -12350,8 +12394,8 @@ function shopSold(l) { const day = stockDay(); S.stock = S.stock || {}; let st =
 function shopLeft(l, k) { const r = T_WORLD.stock[k.split(':')[0]]; if (!r) return null; let seed = 13; const key = l.id + '|' + k; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0;
   return Math.max(0, r[0] + hash32(seed + stockDay() * 7919) % (r[1] - r[0] + 1) - (shopSold(l)[k] || 0)); }
 function shopItems() { const l = loc(), items = shopItemsRaw();
-  for (const it of items) { const left = shopLeft(l, it.k); if (left == null) { if (!it.locked) it.stock = it.owned ? '' : it.boat ? 'on the slip' : it.made ? 'the only one' : '1 on the shelf'; continue; }
-    it.left = left; it.stock = left > 0 ? `${left} pack${left === 1 ? '' : 's'} left` : 'sold out'; if (left <= 0) it.soldOut = true;
+  for (const it of items) { const left = shopLeft(l, it.k); if (left == null) { continue; } // a piece of gear is the one piece: nothing to count
+    it.left = left; it.stock = left > 0 ? `${left} left` : 'sold out'; if (left <= 0) it.soldOut = true;
     it.sub = (left > 0 ? `${left} pack${left === 1 ? '' : 's'} left on the shelf today. ` : 'Sold out today: more comes with the morning boat. ') + it.sub; }
   return items; }
 function shopItemsRaw() {
@@ -12415,7 +12459,7 @@ const brokeNote = () => S.broke && S.broke.line === S.line && S.broke.n ? `<div 
 // ---------- ticking ----------
 let lastPhase = null, lastWx = null;
 function tick() {
-  sayTick();
+  sayTick(); restTick();
   if (MODE === 'title' || MODE === 'cut') return;
   const t = now(); let changed = false;
   S.lines.forEach((L, i) => {
@@ -12424,8 +12468,8 @@ function tick() {
       if (!L.c) { L.phase = 'idle'; toast(`Line ${i + 1}: nothing's biting on that.`); changed = true; return; }
       if (L.rig === 'hand' && MODE !== 'game') { L.at = t + 2500 + Math.random() * 2000; return; } // the rod stays out while you are ashore: the bite waits until a few seconds after you are back at the water
       if (L.c.snap) { snapLine(L, i); changed = true; return; }
-      if (L.rig === 'hand') { L.phase = 'bite'; L.exp = L.at + hitWindowFor(SP[L.c.id]); S.sel = i; toast(`HIT on line ${i + 1}!`); }
-      else { L.phase = 'hooked'; toast(`Line ${i + 1}: something's on.`); }
+      if (L.rig === 'hand') { L.phase = 'bite'; L.exp = L.at + hitWindowFor(SP[L.c.id]); S.sel = i; if (!panelSeen()) toast(`HIT on line ${i + 1}!`); } // with the panel in sight its card turns red and its button says Reel in
+      else { L.phase = 'hooked'; if (!panelSeen()) toast(`Line ${i + 1}: something's on.`); }
       changed = true;
     } else if (L.phase === 'bite' && t > L.exp && !(F && !F.over && F.i === i)) { // the hit window stops counting once the fight is on
       L.phase = 'idle'; L.c = null; toast(`Line ${i + 1}: it spat the hook.`); changed = true;
@@ -12447,6 +12491,7 @@ function tick() {
 // whisper). What is taught goes there in brass (a tutorial's line, or a lesson) and stays until the thing is done or it is tapped.
 // Nothing else on a screen is a sentence: the panels hold controls, and a toast is for something that just happened.
 let WH = null, WHN = 0, sayKey = '', LS = { id: '', ms: 0, at: 0, gap: 0 };
+let hotAt = 0, restAsk = false; // when the last hard fight began; whether the HUD has wanted to rest and is waiting to be told of first
 const playing = () => MODE === 'game' || MODE === 'island' || MODE === 'hunt' || MODE === 'mine';
 const overlaid = () => !$('#sheetWrap').hidden || !$('#cardWrap').hidden;
 function whisper(head, line, ms) {
@@ -12500,31 +12545,44 @@ const LESSON = {
             say: () => `<b>The trophy line</b> waits a long while for a big fish, and you still have to fight it in when you come back.` },
   snap:   { in: 'game', t: 'A line that breaks', when: () => !!(S.broke && S.broke.n), had: vet,
             say: () => `<b>Snap.</b> Something too heavy for a ${lineOf().lb} lb line took the bait and broke off. A heavier line holds it: every shop makes its own.` },
+  heat:   { in: 'game', gen: 2, t: 'A fish that fights', when: () => now() - hotAt < T_QUIET.hotMs, had: vet,
+            say: () => `<b>That one fought.</b> The dearer the fish, the harder it fights. The net burns orange when the stakes are high.` },
   off:    { in: 'game', t: 'Offshore', when: () => !!spot().boat && !!shoreSpot(loc()), had: () => vet() && S.boat !== 'none',
             say: () => `<b>Offshore.</b> Bites come slower out here, and what bites is rarer. It pays with bait on the hook, and hardly at all without.` },
   sky:    { in: 'game', t: 'The sky', when: () => S.order.length > 1 && weatherAt(now(), S.loc) !== 'clear', had: vet,
             say: () => `<b>The sky turned.</b> Some fish bite only under one sky, and some like one better. The index says which.` },
   hours:  { in: 'game', t: 'The hour', when: () => S.order.length > 1 && ['dusk', 'night'].includes(phaseAt(now())), had: vet,
             say: () => `<b>The light is going.</b> Fish keep hours: some come only at dusk or in the dark. Tap the hour to hear what the water is doing.` },
+  board:  { in: 'land', gen: 2, t: 'The bounty board', when: () => { const b = S.bounties && S.bounties[S.loc]; return !!loc().shop && !!b && now() - b.at < T_BOUNTY.refreshMs && b.list.some(x => !x.done); }, had: vet,
+            say: () => `<b>Wanted.</b> The shop here keeps a board of fish it wants. One turned in there pays ${T_BOUNTY.mult[0]} to ${T_BOUNTY.mult[1]} times its worth, once.` },
   quiet:  { in: 'game', t: 'This screen', when: () => S.order.length > 1,
             say: () => `<b>A quiet screen.</b> Tap the hour to hear the water, a tag or a gauge to learn what it is, the island's yellow name to clear even this away. The Menu keeps a guide.` },
+  rest:   { in: 'land', gen: 2, t: 'A screen that rests', when: () => restAsk,
+            say: () => `<b>The screen rests.</b> Leave it be a while and it clears to the island's name. Touch it anywhere and it is all back.` },
   factor: { in: 'island', t: 'The Factor', when: () => deeded(loc()) && !!ISL && !ISL.lv, had: () => !!(S.told && S.told.factor),
             say: () => `<b>The Factor.</b> The brass engine by the door deals for the island's landowners. The better waters, a better ground and a better working are theirs, and for sale.` },
   hidden: { in: 'island', t: 'Hidden places', when: () => !!(ISL && ISL.lv) && hidN(loc()) > 0, had: () => LOCS.some(l => S.found && S.found[l.id] && hidN(l) > 0),
             say: () => `<b>A hidden place.</b> Nobody fishes, hunts or digs it but you. It is richer than the island's own, and small. The chart remembers it.` },
+  kit:    { in: 'hunt', gen: 2, t: 'The hunting kit', when: () => !!HU && HU.phase === 'idle', had: hunted3,
+            say: () => `<b>Your kit.</b> The pictures left of the big button open it: the weapon, its shot, a call, a cloak and boots.` },
+  power:  { in: 'hunt', gen: 2, t: 'Game too heavy for the weapon', when: () => !!HU && HU.phase === 'idle' && GAME.some(c => c.loc[S.loc] && !c.legend && c.kg[0] > WEAPON().power), had: () => hunted3() || (S.weaponsOwned || []).length > 1,
+            say: () => `<b>Small game.</b> A ${gearShort(WEAPON()).toLowerCase()} brings down game to ${fmtKg(WEAPON().power)}. Anything heavier never shows itself. A heavier weapon raises it, and every shop makes its own.` },
   wind:   { in: 'hunt', t: 'The wind', when: () => !!HU && HU.phase === 'seen' && HU.wind === 'back', had: hunted3,
             say: () => `<b>The wind is at your back.</b> It carries your scent: every step closer costs nearly double. The drifting seeds show which way it blows.` },
   look:   { in: 'hunt', t: 'Head up', when: () => !!HU && HU.phase === 'seen' && !!HU.look, had: hunted3,
             say: () => `<b>Its head is up.</b> It is looking your way. Do not move until it feeds again.` },
   flock:  { in: 'hunt', t: 'A flock', when: () => !!HU && HU.phase === 'seen' && HU.flockN > 1, had: hunted3,
             say: () => `<b>A flock.</b> Take one and the next stands where it fell, until you miss or they scatter.` },
+  near:   { in: 'hunt', gen: 2, t: 'Creeping nearer', when: () => !!HU && HU.phase === 'seen' && HU.steps > 0, had: hunted3,
+            say: () => `<b>Nearer.</b> The marks are your steps. Each one widens the band and sweetens the shot, and costs the animal its nerve.` },
   thin:   { in: 'hunt', t: 'A thinning ground', when: () => !!HU && HU.phase === 'idle' && !!pressWord(huntKey()), had: hunted3,
             say: () => `<b>The ground thins</b> as you take from it: signs come slower and what you keep taking comes less. Leave it alone and it rests.${S.tally ? '' : ' A tracker\'s tally, sold in the shops, shows how thin.'}` },
 };
 const lessonOn = D => D.in === 'land' ? MODE === 'game' || MODE === 'island' : D.in === MODE;
 const lessonDue = (id, D) => !told(id) && lessonOn(D) && D.when();
-// A voyage begun before the quiet screen (no S.told.q): what it has plainly met already counts as told, and the rest comes as it comes.
-function lessonsHad() { S.told = S.told || {}; if (S.told.q) return; S.told.q = 1; for (const id in LESSON) { let h = false; try { h = !!(LESSON[id].had && LESSON[id].had()); } catch (e) {} if (h) S.told[id] = 1; } }
+// A voyage begun before the quiet screen (no S.told.q), or before a later batch of lessons (S.told.q under T_QUIET.lessonGen; a
+// lesson's batch is its gen, 1 where none is written): what it has plainly met already counts as told, and the rest comes as it comes.
+function lessonsHad() { S.told = S.told || {}; const g0 = S.told.q || 0; if (g0 >= T_QUIET.lessonGen) return; S.told.q = T_QUIET.lessonGen; for (const id in LESSON) { const D = LESSON[id]; if ((D.gen || 1) <= g0) continue; let h = false; try { h = !!(D.had && D.had()); } catch (e) {} if (h) S.told[id] = 1; } }
 function lessonId() {
   if (S.prologue || !playing() || tutHere() || now() < LS.gap) return '';
   if (LS.id && LESSON[LS.id] && lessonDue(LS.id, LESSON[LS.id])) return LS.id; // the one that is up stays up
@@ -12582,6 +12640,7 @@ function renderHUD() {
   $('#tShop').hidden = true; $('#tWalk').hidden = !!S.prologue; $('#tSpots').hidden = !!S.prologue;
   $('#tMap').hidden = S.prologue; $('#hMoney').hidden = S.prologue;
   mapBeacon(); $('#tWalk').classList.toggle('pulse', tutAt('exit')); if (tutAt('exit')) hudShow();
+  tabsKnown();
 }
 function tutorialText() {
   const L = S.lines[0];
@@ -12617,8 +12676,12 @@ const isleWord = l => l.plenty ? 'alone in its tier' : l.wonder ? 'a wonder' : l
 // Arriving: from the sea, the island's own name, what it is and its air; otherwise the water's name and what it is doing.
 function placeSay(l) {
   if (S.prologue || MODE !== 'game') return; const t = now(); lastPhase = phaseAt(t); lastWx = weatherAt(t, S.loc);
-  if (l) whisper(l.name, (isleWord(l) ? `<i>${isleWord(l)}</i>` : '') + brief(l.vibe || ''), T_QUIET.placeMs);
-  else whisper(spot().name, cap1(waterText(t)), T_QUIET.placeMs);
+  // The name is said every time. What the place is like is said the first T_QUIET.placeTimes times a voyage comes to it (counted in
+  // S.told['p:' + the island, or the island and its water]); after that it is a tap on the hour, or on the island's line ashore.
+  const id = 'p:' + (l ? l.id : S.loc + '/' + S.spot), n = (S.told && S.told[id]) || 0, full = n < T_QUIET.placeTimes;
+  if (full) { S.told = S.told || {}; S.told[id] = n + 1; }
+  if (l) whisper(l.name, full ? (isleWord(l) ? `<i>${isleWord(l)}</i>` : '') + brief(l.vibe || '') : '', full ? T_QUIET.placeMs : T_QUIET.nameMs);
+  else whisper(spot().name, full ? cap1(waterText(t)) : '', full ? T_QUIET.placeMs : T_QUIET.nameMs);
 }
 function secsLeft(L) { return Math.max(1, Math.ceil((L.at - now()) / 1000)); }
 const soakText = L => fmtDur(now() - L.t0) + ' out'; // a passive line: how long it has soaked
@@ -12695,7 +12758,8 @@ function closeSheet() { const was = sheetKind; sheetKind = null; $('#sheetWrap')
 // ---------- quiet sheets ----------
 // A sheet says what things are called. Every explaining note (.note, unless it is marked keep) is behind the ? at the sheet's head
 // (sheetHelp), and a row's own sentences (its <small>, unless it is data: small.d) open when the row is tapped (sheetOpen keeps
-// which, by name, while the sheet is up). The row in use or chosen (.sel) is open already. A ? that has never been pressed glows.
+// which, by name, while the sheet is up). The row in use or chosen (.sel) folds like the rest (it was open already until the second
+// quiet pass: its tag says it is in use, and its sentence is a tap away). A ? that has never been pressed glows.
 let sheetHelp = false; const sheetOpen = new Set();
 const rowKey = row => { const n = row.querySelector('.name'); return n ? sheetKind + '|' + ((n.firstChild && n.firstChild.textContent) || n.textContent).trim().slice(0, 48) : ''; };
 function foldRows(el) {
@@ -12705,9 +12769,8 @@ function foldRows(el) {
 }
 function quietSheet(el) {
   el.classList.toggle('help', sheetHelp); el.classList.toggle('guide', sheetKind === 'guide');
-  if (!sheetKind || sheetKind === 'deal') return; // a deal is a decision: everything about it stays in sight
-  el.querySelectorAll('.note:not(.keep)').forEach(n => n.classList.add('how'));
-  foldRows(el);
+  if (!sheetKind) return;
+  if (sheetKind !== 'deal') { el.querySelectorAll('.note:not(.keep)').forEach(n => n.classList.add('how')); foldRows(el); } // a deal is a decision: what it needs stays in sight, and only what is marked .how waits behind its ?
   const head = el.querySelector('.head'), x = head && head.querySelector('.x');
   if (x && (el.querySelector('.how') || el.querySelector('.row.fold'))) x.insertAdjacentHTML('beforebegin', `<button class="x q ${sheetHelp ? 'on' : ''} ${told('s:' + sheetKind) ? '' : 'new'}" data-act="sheethelp" aria-label="Explain what is on this sheet" aria-pressed="${sheetHelp}">?</button>`);
 }
@@ -12717,6 +12780,8 @@ function renderSheet() { renderSheet0(); quietSheet($('#sheet')); }
 const GUIDE = [
   { t: 'The rod', met: () => true, say: () => `Cast, and watch the float. When it dips, reel in; then <b>hold</b> to lift the net and let go to drop it. Keep the fish inside until the bar fills.` },
   { t: 'Keep, sell, let go', met: () => !S.prologue, say: () => `A landed fish goes in the bucket, is sold on the spot where there is a market, or is let go. Either way it is in your index.` },
+  { t: 'The buttons up top', met: () => !S.prologue, say: () => `The chart, the index of everything you have found, the waters of this island, and the menu. Each carries its name until you have used it; the green <b>EXIT</b> goes ashore.` },
+  { t: 'A card', met: () => Object.keys(S.index || {}).length > 0, say: () => `What you land, take or find comes up on a card: its name, its rarity, its size and what it is worth. Tap its picture or its price for how it was had.` },
   { t: 'Ashore', met: () => S.order.length > 1, say: () => `The green <b>EXIT</b> leaves the water. An island is a short walk: the shore, the village, the gate to the wild, the way down. Stand by a thing and press its button; stand a moment and it says what it is.` },
   { t: 'The village', met: () => S.order.length > 1, say: () => `A keeper buys your haul and sells gear made on that island and nowhere else. <b>TALK</b> to them: keepers name islands you have not seen.` },
   { t: 'The hunt', met: () => S.tut === 'done' || Object.keys(S.gindex || {}).length > 0, say: () => `Wait for a sign. When something shows, <b>hold DRAW</b> and let go with the mark inside the band. Creeping closer widens the band and may alarm it. Never move while its head is up.` },
@@ -12764,10 +12829,10 @@ function renderSheet0() {
   } else if (sheetKind === 'rig') { // everything you fish with: this line's rig and bait, and every rod, line and bucket you own
     const L = S.lines[S.sel], busy = !L || L.phase !== 'idle', rigs = [['hand', 'Rod'], ['set', 'Set line'], ['trophy', 'Trophy line']];
     const known = key => S.seen[key] || ['rig:hand', 'rig:set', 'bait:scraps'].includes(key);
-    const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled><div class="slot"></div><span>empty</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
+    const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled aria-label="Nothing here yet"><div class="slot"></div><span>&nbsp;</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, false);
     el.innerHTML = `<div class="head"><h2>Rig · Line ${S.sel + 1}</h2><button class="x" data-act="close">✕</button></div>
-      ${busy ? '<div class="note keep">This line is in the water. Pull it in to change its rig or bait.</div>' : ''}
+      ${busy ? '<div class="note keep">Pull this line in to change it.</div>' : ''}
       <div class="box"><h3>RIG</h3>${seg(rigs, L && L.rig, 'rig', k => k === 'trophy' && !S.trophyRig)}<div class="note">${L && L.rig === 'hand' ? 'Tap Reel on the hit, then keep the fish in the net. Rarer fish take a better rod.' : L && L.rig === 'set' ? 'Soaks until something takes it, a chance every second, even while you are away. A quick hook is a small fish; a long soak grows it. No fight.' : 'Soaks for minutes, a chance every second. Hooks big fish, bigger the longer it waits. Needs shrimp, squid or their like. You still land it.'}${S.trophyRig ? '' : ' The trophy rig is sold in the shops.'}</div></div>
       <div class="box"><h3>BAIT</h3>${seg(Object.entries(BAITS).map(([k, b]) => [k, k === 'scraps' ? 'Scraps' : b.name + ' ×' + (S.bait[k] || 0)]), L && L.bait, 'bait', k => (k !== 'scraps' && !(S.bait[k] > 0)) || (L && L.rig === 'trophy' && BAITS[k].tier < 1))}<div class="note">${L && L.bait !== 'scraps' ? `<b>${BAITS[L.bait].name}.</b> ${BAITS[L.bait].say}${baitClass(BAITS[L.bait])} ` : ''}Scraps are free. Better bait is sold in the shops, and every port keeps a few of its own: it gates the bigger and rarer fish, tilts every cast toward them, and the bigger the bait the bigger the fish that takes it and the more it sells for.</div></div>
       <div class="box"><h3>RODS</h3><div class="list">${gearRows(RODS, S.rodsOwned, S.rod, 'rod', r => `Net ${Math.round(r.bar * 100)}% of the track${r.luck ? ` · luck ${r.luck}` : ''}.`)}</div></div>
@@ -12779,10 +12844,10 @@ function renderSheet0() {
   } else if (sheetKind === 'kit') { // everything you hunt with: weapon, shot, call, cloak, boots, bag
     const busy = MODE === 'hunt' && HU && HU.phase !== 'idle';
     const known = key => S.seen[key] || ['shot:stones', 'call:none'].includes(key);
-    const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled><div class="slot"></div><span>empty</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
+    const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled aria-label="Nothing here yet"><div class="slot"></div><span>&nbsp;</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, busy);
     el.innerHTML = `<div class="head"><h2>Hunting kit</h2><button class="x" data-act="close">✕</button></div>
-      ${busy ? '<div class="note keep">Mid-stalk. Finish or give up before changing your kit.</div>' : ''}
+      ${busy ? '<div class="note keep">Mid-stalk: nothing changes until it is over.</div>' : ''}
       <div class="box"><h3>SHOT</h3>${seg(Object.entries(SHOT).map(([k, b]) => [k, k === 'stones' ? 'Stones' : b.short + ' ×' + (S.shot[k] || 0)]), shotOf(), 'shot', k => k !== 'stones' && !(S.shot[k] > 0))}<div class="note">Stones are free. The shops sell better shot: some brings rarer game out, some pays better, some keeps the animal calm. One is spent per shot.</div></div>
       <div class="box"><h3>CALL</h3>${seg(Object.entries(CALLS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.calls[k] || 0)]), callOf(), 'call', k => k !== 'none' && !(S.calls[k] > 0))}<div class="note">Calls are sold in the shops: one brings a sign sooner, one brings rarer game, one brings it closer. One is spent per stalk.</div></div>
       <div class="box"><h3>WEAPONS</h3><div class="list">${gearRows(WEAPONS, S.weaponsOwned, S.weapon, 'weapon', w => `Band ${Math.round(w.acc * 200)}% of the bar · takes game to ${fmtKg(w.power)}${w.quiet ? ' · quiet' : w.loud ? ' · loud' : ''}.`)}</div><div class="note">Heavier game than your weapon can bring down never shows itself. Every port makes a weapon of its own; the further ports make the heavier ones.</div></div>
@@ -12794,10 +12859,10 @@ function renderSheet0() {
   } else if (sheetKind === 'minekit') { // everything you dig with: charge, aid, pick, lamp, sack
     const busy = MODE === 'mine' && MI && MI.pry;
     const known = key => S.seen[key] || ['charge:none', 'aid:none'].includes(key);
-    const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled><div class="slot"></div><span>empty</span></button>' : ''}</div>`; };
+    const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled aria-label="Nothing here yet"><div class="slot"></div><span>&nbsp;</span></button>' : ''}</div>`; };
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, busy);
     el.innerHTML = `<div class="head"><h2>Mining kit</h2><button class="x" data-act="close">✕</button></div>
-      ${busy ? '<div class="note keep">Mid-pry. Finish or leave the stone before changing your kit.</div>' : MODE === 'mine' ? '<div class="note">A new lamp lights the next descent; an aid is picked up on the way down.</div>' : ''}
+      ${busy ? '<div class="note keep">Mid-pry: nothing changes until it is over.</div>' : MODE === 'mine' ? '<div class="note">A new lamp lights the next descent; an aid is picked up on the way down.</div>' : ''}
       <button class="buy more" data-act="brief">How a mine works</button>
       <div class="box"><h3>CHARGE</h3>${seg(Object.entries(CHARGES).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.charges[k] || 0)]), chargeOf(), 'charge', k => k !== 'none' && !(S.charges[k] > 0))}<div class="note">Set a blast and the next strike opens a block of tiles around the one you hit. Powder a small block, dynamite a wide one. Spent per blast; the roof feels every tile.</div></div>
       <div class="box"><h3>AID</h3>${seg(Object.entries(AIDS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.aids[k] || 0)]), aidOf(), 'aid', k => k !== 'none' && !(S.aids[k] > 0))}<div class="note">Taken down with you, one per descent: a canary shows the gas, a dowsing twig makes every glint plain and far-reaching, pit props halve what each strike does to the roof.</div></div>
@@ -12813,15 +12878,15 @@ function renderSheet0() {
       const go = here ? '<div class="here">fishing here</div>' : `<button class="buy ${locked || cl || dst === 'lock' ? 'off' : ''}" data-act="spot" data-k="${sp.id}">${dst === 'lock' ? 'SHUT' : priv ? 'DEAL' : cl ? 'CLOSED' : locked ? 'NO BOAT' : 'FISH'}</button>`; /* a water that cannot be fished yet still answers: its button says why */
       return `<div class="row ${here ? 'sel' : ''} ${locked || cl || priv ? 'dim' : ''} ${dw ? 'deed st-' + dst : ''}" data-k="${sp.id}"><div class="name" style="flex:1">${sp.name}<b class="kind">${(KIND_NAME[sp.kind] || 'Shore').toUpperCase()}</b>${sp.hidden ? ' <span class="hidtag">HIDDEN</span>' : ''}${dw ? ` <span class="dtag gr g${dw.grade}">GRADE ${DEED_GRADE[dw.grade]}</span> <span class="dtag ${dst}">${dst === 'sale' ? 'PRIVATE · ' + money(deedPrice(l, dw)) : DEED_TAG[dst]}</span>` : ''}${cl ? ' <span class="shuttag">CLOSED</span>' : ''}<small>${sp.hidden ? `${cap1(levelName(l, sp.hidden))} · <span class="${waterFresh(l.id, sp.id) > 0.3 ? 'freshw' : 'shutsay'}">${waterSay(l.id, sp.id)}</span> ` : ''}${cl ? `<span class="shutsay">${closedSay(cl)}</span> ` : ''}${locked ? 'Needs a boat. ' : ''}${priv ? (dst === 'lock' ? `<span class="shutsay">${cap1(dw.owner.name)} will not deal with you.</span> ` : `${ownersOf(dw.owner)} water. `) : ''}${sp.known}${dw ? ` <i class="offnote">${deedBrief(dw)}</i>` : ''}${sp.boat ? ' <i class="offnote">From your own boat: slower bites, rarer and bigger fish.</i>' : ''}</small></div>${go}</div>`; }).join('');
     const dws = deedsOf(l).filter(d => d.kind === 'spot'), dmine = dws.filter(d => deedState(l, d.id) === 'own').length;
-    el.innerHTML = `<div class="head"><h2>Spots · ${l.name}</h2><button class="x" data-act="close">✕</button></div><div class="note">Tap a water for what it is known for. Moving pulls in your lines.${dws.length ? ` The first water and the sea off it are anybody's; the other ${dws.length > 1 ? dws.length + ' have owners and are' : 'has an owner and is'} better water${dmine ? ` (${dmine} yours)` : ''}, sold by the Factor in the village.` : ''}</div><div class="legend">${rows}</div>`;
+    el.innerHTML = `<div class="head"><h2>Spots</h2><button class="x" data-act="close">✕</button></div><div class="note">Tap a water for what it is known for. Moving pulls in your lines.${dws.length ? ` The first water and the sea off it are anybody's; the other ${dws.length > 1 ? dws.length + ' have owners and are' : 'has an owner and is'} better water${dmine ? ` (${dmine} yours)` : ''}, sold by the Factor in the village.` : ''}</div><div class="legend">${rows}</div>`;
   } else if (sheetKind === 'land') {
     // The Factor's list: every holding on the island, whose it is, what it gives and what is asked for it.
     const l = loc(), D = deedsOf(l), mine = deedsMine(l), F = factorOf(l);
     const rows = D.map(d => { const st = deedState(l, d.id), r = deedRec(l, d.id) || {}, p = deedPrice(l, d), cut = st === 'sale' && r.k != null && r.k < 1;
-      return `<div class="row deed st-${st}">${icon('deed:' + d.kind)}<div class="name" style="flex:1">${cap1(lowThe(d.name))}${d.grade ? ` <span class="dtag gr g${d.grade}">GRADE ${DEED_GRADE[d.grade]}</span>` : ''} <span class="dtag ${st}">${DEED_TAG[st]}</span><small><b class="kind">${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}</b> · ${cap1(d.owner.name)}${st === 'sale' ? ', ' + temperWord(d.owner) : ''}. ${deedBrief(d)}</small></div><div style="display:grid;gap:4px;justify-items:end">${st === 'sale' ? `<div class="price">${money(p)}</div>${cut ? `<div class="stock"><s>${money(d.ask0)}</s></div>` : ''}<button class="buy" data-act="deal" data-k="${d.id}">DEAL</button>` : st === 'own' ? `<div class="stock">${r.paid ? 'paid ' + money(r.paid) : 'yours'}</div><button class="buy" data-act="deedgo" data-k="${d.id}">GO THERE</button>` : '<button class="buy" disabled>SHUT</button>'}</div></div>`; }).join('');
-    el.innerHTML = `<div class="head"><h2>The Factor · ${l.name}</h2><button class="x" data-act="close">✕</button></div>
+      return `<div class="row deed st-${st}">${icon('deed:' + d.kind)}<div class="name" style="flex:1">${cap1(lowThe(d.name))}${d.grade ? ` <span class="dtag gr g${d.grade}">GRADE ${DEED_GRADE[d.grade]}</span>` : ''}${st === 'sale' ? '' : ` <span class="dtag ${st}">${DEED_TAG[st]}</span>`}<small><b class="kind">${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}</b> · ${cap1(d.owner.name)}${st === 'sale' ? ', ' + temperWord(d.owner) : ''}. ${deedBrief(d)}</small></div><div style="display:grid;gap:4px;justify-items:end">${st === 'sale' ? `<div class="price">${money(p)}</div>${cut ? `<div class="stock"><s>${money(d.ask0)}</s></div>` : ''}<button class="buy" data-act="deal" data-k="${d.id}">DEAL</button>` : st === 'own' ? `<div class="stock">${r.paid ? 'paid ' + money(r.paid) : 'yours'}</div><button class="buy" data-act="deedgo" data-k="${d.id}">GO THERE</button>` : '<button class="buy" disabled>SHUT</button>'}</div></div>`; }).join('');
+    el.innerHTML = `<div class="head"><h2>The Factor</h2><button class="x" data-act="close">✕</button></div>
       ${factorBox(l, FACTOR_SAY[(F.no + mine) % FACTOR_SAY.length])}
-      <div class="note keep">You have ${money(S.money)}.${mine ? ` <b class="upsay">${mine} of ${D.length} yours.</b>` : ''}</div><div class="note">The first water here and the sea off it are anybody's. What is below is somebody's, and better: pay its owner once and it is yours for good.</div>
+      <div class="note keep purse"><b>${money(S.money)}</b>${mine ? ` <b class="upsay">${mine} of ${D.length} yours</b>` : ''}</div><div class="note">The first water here and the sea off it are anybody's. What is below is somebody's, and better: pay its owner once and it is yours for good.</div>
       <div class="list">${rows}</div>`;
     drawIcons(el); factorDraw();
   } else if (sheetKind === 'deal') {
@@ -12831,12 +12896,12 @@ function renderSheet0() {
     const asks = T_DEED.asks.map(A => { const rk = deedRisk(l, d, A), pc = rk * 100; return `<button class="hag" data-act="haggle" data-k="${A.id}" ${busy ? 'disabled' : ''}><span class="n">${A.name}</span><span class="v">up to ${Math.round(A.cut * 100)}% off</span><span class="risk r${rk < 0.06 ? 0 : rk < 0.15 ? 1 : 2}">RISK ${pc < 10 ? pc.toFixed(1) : Math.round(pc)}%</span></button>`; }).join('');
     el.innerHTML = `<div class="head"><h2>${cap1(lowThe(d.name))}</h2><button class="x" data-act="close">✕</button></div>
       ${factorBox(l, dealTape(l, d), lost ? 'bad' : '', true)}
-      <div class="box deal"><h3>${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}${d.grade ? ' · GRADE ' + DEED_GRADE[d.grade] : ''}</h3><div class="note">${d.kind === 'spot' ? d.line : d.line + '.'}</div>${deedPerks(d).map(s => `<div class="perk">▲ ${s}</div>`).join('')}${st === 'lock' ? '' : deedPickNote(l, d)}<div class="note">Owner: ${d.owner.name}, ${temperWord(d.owner)}.</div></div>
+      <div class="box deal"><h3>${DEED_KIND[d.kind]}${d.kind === 'spot' ? ' · ' + (KIND_NAME[d.sp.kind] || 'Shore').toUpperCase() : ''}${d.grade ? ' · GRADE ' + DEED_GRADE[d.grade] : ''}</h3><div class="note keep">${deedBrief(d)}</div><div class="note how">${d.kind === 'spot' ? d.line : d.line + '.'}</div>${deedPerks(d).map(s => `<div class="perk how">▲ ${s}</div>`).join('')}${st === 'lock' ? '' : deedPickNote(l, d)}<div class="note keep own">${cap1(d.owner.name)} · <span class="temper" data-tip="temper" data-tipname="${cap1(temperWord(d.owner))}">${temperWord(d.owner)}</span></div></div>
       ${mineNow && !busy ? `<div class="dealprice"><span class="lbl">YOURS</span><span class="have">${r.paid ? 'paid' : 'yours since before the owners came'}</span><b>${r.paid ? money(r.paid) : 'kept'}</b></div><button class="cta" data-act="deedgo" data-k="${d.id}">Go there</button>`
         : lost ? `<div class="note bad">Shut to you for good. ${cap1(d.owner.name)} will not deal with you, and the Factor will not carry another offer.</div>`
-        : `<div class="dealprice"><span class="lbl">${d.owner.many ? 'THEY ASK' : 'THE OWNER ASKS'}</span><span class="have">you have ${money(S.money)}</span><b>${money(p)}</b>${cut ? `<s>${money(d.ask0)}</s>` : ''}</div>
+        : `<div class="dealprice"><span class="lbl">ASKING</span><span class="have">you have ${money(S.money)}</span><b>${money(p)}</b>${cut ? `<s>${money(d.ask0)}</s>` : ''}</div>
       <button class="cta" data-act="deedpay" ${busy || S.money < p ? 'disabled' : ''}>${S.money < p ? `Pay ${money(p)} · ${money(p - S.money)} short` : `Pay ${money(p)}`}</button>
-      <div class="box deal haggle"><h3>HAGGLE</h3><div class="note">An owner who takes offence shuts this to you <b class="bad">for good</b>. The risk grows with every ask${r.n ? ` (${r.n} so far)` : ''}.</div>${r.last && !busy ? '<div class="note">The owner has said a last word. There is nothing more to ask.</div>' : `<div class="hagrow">${asks}</div>`}</div>`}
+      <div class="box deal haggle"><h3>HAGGLE</h3><div class="note keep"><b class="bad">Offence shuts it for good.</b>${r.n ? ` Asked ${r.n} time${r.n > 1 ? 's' : ''}.` : ''}</div><div class="note how">An owner who takes offence will not deal with you again, and every ask of this owner raises the risk of the next. The risk on each button is as things stand now.</div>${r.last && !busy ? '<div class="note keep">The owner has said a last word.</div>' : `<div class="hagrow">${asks}</div>`}</div>`}
       <button class="cta alt" data-act="land">The Factor's list</button>`;
     factorDraw();
   } else if (sheetKind === 'index') {
@@ -12859,10 +12924,10 @@ function renderSheet0() {
       : `<div class="note keep">${S.prologue ? 'Supper, if you can catch it.' : 'No market here.'}</div>`;
     el.innerHTML = `<div class="head"><h2>Inventory</h2><button class="x" data-act="close">✕</button></div>
       ${landed ? `<div class="warn">The bucket is full and the ${landed.name.toLowerCase()} is waiting. <b>Let go</b> of a fish to make room for it${loc().sell ? ', sell the haul' : ''}, or close this and release it.</div>` : ''}
-      <div class="box"><h3>BUCKET ${S.bucket.length}/${bucketCap()}</h3>${S.bucket.length ? `<div class="list">${rows}</div>` : '<div class="note keep">Empty.<span class="how"> Fish you keep land here.</span></div>'}</div>
-      <div class="box"><h3>GAME BAG ${S.pack.length}/${packCap()}</h3>${S.pack.length ? `<div class="list">${S.pack.map((f, j) => { const c = GM[f.id], gr = gameRarityOf(c); return `<div class="row"><canvas class="mini game" width="80" height="48" data-game="${f.id}"></canvas><div class="name" style="flex:1">${c.name}<small class="d"><span style="color:${RARITY[gr].col}">${RARITY[gr].name}</span> · ${fmtKg(f.kg)}</small></div><div class="price">${money(f.value)}</div></div>`; }).join('')}</div>` : `<div class="note keep">Empty.<span class="how"> ${WEAPON().name} in hand. The hunting ground is past the village.</span></div>`}</div>
-      <div class="box"><h3>ORE SACK ${S.sack.length}/${sackCap()}</h3>${S.mpending ? `<div class="warn">The sack is full and ${theOre(MM[S.mpending.id])} is waiting. <b>Drop</b> a find to make room for it${loc().sell ? ', sell the haul' : ''}, or close this and leave it.</div>` : ''}${S.sack.length ? `<div class="list">${S.sack.map((f, j) => { const m = MM[f.id], mr = mineralRarityOf(m), V = f.v ? MINERAL_VARIANTS[f.v] : null; return `<div class="row"><canvas class="mini ore" width="64" height="48" data-ore="${f.id}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}<small class="d"><span style="color:${RARITY[mr].col}">${RARITY[mr].name}</span> · ${fmtKg(f.kg)} · level ${f.level}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="drop" data-i="${j}">DROP</button></div>`; }).join('')}</div>` : `<div class="note keep">Empty.<span class="how"> ${PICK().name} in hand. The shaft head is past the gate${loc().mine ? '' : ', on islands that have one'}.</span></div>`}</div>
-      <div class="box"><div class="row"><div>Whole haul</div><div class="price">${money(haulTotal())}</div></div>${market.replace('Sell the haul · ' + money(total), 'Sell the haul · ' + money(haulTotal()))}</div>
+      <div class="box"><h3>BUCKET ${S.bucket.length}/${bucketCap()}</h3>${S.bucket.length ? `<div class="list">${rows}</div>` : '<div class="note">Fish you keep land here.</div>'}</div>
+      <div class="box"><h3>GAME BAG ${S.pack.length}/${packCap()}</h3>${S.pack.length ? `<div class="list">${S.pack.map((f, j) => { const c = GM[f.id], gr = gameRarityOf(c); return `<div class="row"><canvas class="mini game" width="80" height="48" data-game="${f.id}"></canvas><div class="name" style="flex:1">${c.name}<small class="d"><span style="color:${RARITY[gr].col}">${RARITY[gr].name}</span> · ${fmtKg(f.kg)}</small></div><div class="price">${money(f.value)}</div></div>`; }).join('')}</div>` : `<div class="note">${WEAPON().name} in hand. The hunting ground is past the village.</div>`}</div>
+      <div class="box"><h3>ORE SACK ${S.sack.length}/${sackCap()}</h3>${S.mpending ? `<div class="warn">The sack is full and ${theOre(MM[S.mpending.id])} is waiting. <b>Drop</b> a find to make room for it${loc().sell ? ', sell the haul' : ''}, or close this and leave it.</div>` : ''}${S.sack.length ? `<div class="list">${S.sack.map((f, j) => { const m = MM[f.id], mr = mineralRarityOf(m), V = f.v ? MINERAL_VARIANTS[f.v] : null; return `<div class="row"><canvas class="mini ore" width="64" height="48" data-ore="${f.id}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}<small class="d"><span style="color:${RARITY[mr].col}">${RARITY[mr].name}</span> · ${fmtKg(f.kg)} · level ${f.level}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="drop" data-i="${j}">DROP</button></div>`; }).join('')}</div>` : `<div class="note">${PICK().name} in hand. The shaft head is past the gate${loc().mine ? '' : ', on islands that have one'}.</div>`}</div>
+      <div class="box">${loc().sell ? '' : `<div class="row"><div>Whole haul</div><div class="price">${money(haulTotal())}</div></div>`}${market.replace('Sell the haul · ' + money(total), 'Sell the haul · ' + money(haulTotal()))}</div>
       <div class="box"><h3>BAIT</h3><div class="list">
         <div class="row">${icon('bait:scraps')}<div class="name" style="flex:1">Shell scraps<small>Free. Picked off the rocks.</small></div><div class="price">∞</div></div>
         ${Object.keys(BAITS).filter(k => k !== 'scraps' && S.bait[k] > 0).map(k => `<div class="row">${icon('bait:' + k)}<div class="name" style="flex:1">${BAITS[k].name}<small>${BAITS[k].say}</small></div><div class="price">×${S.bait[k]}</div></div>`).join('') || '<div class="row dim"><div class="name">Nothing else in the tin<small>Shrimp and squid are sold in every shop, and every port keeps a few baits of its own.</small></div></div>'}
@@ -12895,7 +12960,7 @@ function renderSheet0() {
       return `<div class="poster ${b.done ? 'done' : ''}"><div class="nail"></div><div class="wanted">WANTED</div><canvas class="mini" width="64" height="36" data-fish="${b.id}" data-known="1"></canvas><div class="pname">${sp.name}</div><div class="pays">Pays ×${b.mult}</div>${b.done ? '<div class="stamp">PAID</div>' : have ? `<button class="buy" data-act="bounty" data-k="${b.id}">TURN IN · ${money(Math.round(S.bucket[j].value * b.mult))}</button>` : '<div class="pays dim">Bring one in</div>'}</div>`; }).join('');
     const tt = tutHere() ? tutShopText() : '';
     const stock = shopStock(loc()), shelves = Object.keys(SHOP_SHELVES), here = shelves.filter(k => stock.has(k)).map(k => SHOP_SHELVES[k]), away = shelves.filter(k => !stock.has(k)).map(k => SHOP_SHELVES[k]), ups = shopUpgrades(loc());
-    el.innerHTML = `<div class="head"><h2>Shop · ${loc().name}</h2><button class="x" data-act="close">✕</button></div><div class="note keep">You have ${money(S.money)}.${loc().spaceport || !ups ? '' : ` <b class="upsay">▲ ${ups} here would better what you carry.</b>`}</div>${loc().spaceport ? '' : `<div class="note">Every rod, line, weapon and tool here is made here and sold nowhere else, and each says how it measures against yours: tap a row. On the shelves beside the rods, lines, weapons, picks, bait and shot: ${here.join(', ')}. For ${away.join(', ')}, another port.</div>`}
+    el.innerHTML = `<div class="head"><h2>Shop</h2><button class="x" data-act="close">✕</button></div><div class="note keep purse"><b>${money(S.money)}</b>${loc().spaceport || !ups ? '' : ` <b class="upsay" data-tip="ups" data-tipname="Upgrades">▲ ${ups} upgrade${ups > 1 ? 's' : ''}</b>`}</div>${loc().spaceport ? '' : `<div class="note">Every rod, line, weapon and tool here is made here and sold nowhere else, and each says how it measures against yours: tap a row. On the shelves beside the rods, lines, weapons, picks, bait and shot: ${here.join(', ')}. For ${away.join(', ')}, another port.</div>`}
       ${tt ? `<div class="tide tut">${tt}</div>` : ''}
       ${keeperBox(loc(), said)}
       ${loc().sell && !loc().spaceport ? `<button class="cta ${haulCount() ? '' : 'alt'}" data-act="sell" ${haulCount() ? '' : 'disabled'}>Sell the haul · ${money(haulTotal())}</button>` : ''}
@@ -12990,7 +13055,23 @@ function mapClick(e) {
 
 // ---------- cards & toasts ----------
 function showCard(html) { $('#card').className = 'card'; $('#card').innerHTML = html; $('#cardWrap').hidden = false; }
-function closeCard() { $('#cardWrap').hidden = true; if (ISL && ISL.lying) ISL.lying = false; }
+function closeCard() { $('#cardWrap').hidden = true; if (ISL && ISL.lying) ISL.lying = false; if (MODE === 'hunt') bump('#hBagTab'); else if (MODE === 'mine') bump('#mSackTab'); }
+// A card's price line: what the thing is worth, and the way to the rest (how it was taken), which is shut until asked for.
+// Which way a player likes their cards is kept on the device, like the HUD's fold.
+const CARD_KEY = 'castaway-card';
+let cardMore = false; try { cardMore = !!localStorage.getItem(CARD_KEY); } catch (e) {}
+function cardWorth(v) {
+  const T0 = S.told = S.told || {}, hint = !cardMore && !T0.more && (T0.moreN || 0) < T_QUIET.moreHints; if (hint) T0.moreN = (T0.moreN || 0) + 1; // said on the first cards, until one has been opened
+  return `<div class="worth" data-act="cardmore" role="button" aria-label="How it was taken">${money(v)}<i class="chev"></i>${hint ? '<small>tap for more</small>' : ''}</div>`;
+}
+function cardToggle() {
+  cardMore = !cardMore; try { localStorage.setItem(CARD_KEY, cardMore ? '1' : ''); } catch (e) {} $('#card').classList.toggle('all', cardMore);
+  if (!told('more')) { S.told = S.told || {}; S.told.more = 1; save(); } const h = $('#card .worth small'); if (h) h.remove();
+}
+// A nudge in place of a sentence: the thing that changed nods (the bucket when a fish goes in it, a bag's tab when the card is put away).
+function bump(sel) { const el = typeof sel === 'string' ? $(sel) : sel; if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 700); }
+// Is the fishing panel in plain sight (so that what its cards and its big button show need not be said as well)?
+const panelSeen = () => MODE === 'game' && $('#sheetWrap').hidden && $('#cardWrap').hidden && !F;
 const BEAST_LORE = {
   fab_creel: "An otter that has learned to open creels from the outside, and has done it for longer than any otter lives. The pot boats leave it one lobster a day on the slip, and on the days they forget, the pots come up empty.",
   fab_holywell: "A white hare that drinks at the well before the pilgrims come and leaves no prints in the dew. Cadoc has seen it every morning for thirty years and has never once reached the window in time to be sure.",
@@ -13606,15 +13687,14 @@ function showCatch() {
       <div class="stat"><div class="n">SKY</div><div class="v">${PHASE_NAME[p.phase]}${p.wx && p.wx !== 'clear' ? ', ' + WEATHER[p.wx].name.toLowerCase() : ''}</div></div></div>`;
   const rar = rarityOf(s), V = p.v ? VARIANTS[p.v] : null, headCol = V && (p.v === 'gigantic' || p.v === 'albino') ? `style="color:${V.col}"` : '';
   const rarLine = rar ? `<div class="rar"><span class="badge" style="color:${RARITY[rar].col}">${RARITY[rar].name.toUpperCase()}</span>${V ? `<span class="badge" style="color:${V.col}">${V.name.toUpperCase()}${s.mutant ? '' : V.mult < 1 ? ' · HALF WORTH' : ' · ×' + V.mult + ' WORTH'}</span>` : ''}</div>` : '';
-  $('#card').className = 'card catch';
+  $('#card').className = 'card catch' + (cardMore ? ' all' : '');
   $('#card').innerHTML = `<div class="head" ${headCol}>${head}</div>
     ${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Trophy size' || t === 'Legend' || t === 'Wanted' ? 'gold' : t === 'Far from home' ? 'far' : t === 'Offshore' ? 'off' : t === 'Hidden water' ? 'hid' : t === 'Private water' ? 'own' : t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
-    <canvas class="art" id="ccv" width="192" height="96"></canvas>
+    <canvas class="art" id="ccv" width="192" height="96"${s.kind ? '' : ' data-act="cardmore"'}></canvas>
     <div class="fish">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${s.name}</div>
     ${rarLine}
-    ${s.kind ? '' : `<div class="size"><span>${p.trophy ? '★ ' : ''}${p.cm} cm</span><span class="sep">·</span><span>${fmtKg(fishKg(p))}</span></div>`}
-    <div class="sub">${sub}</div>
-    ${stats}${warn ? `<div class="warn">${warn}</div>` : ''}
+    ${s.kind ? '' : `<div class="size"><span>${p.trophy ? '★ ' : ''}${p.cm} cm</span><span class="sep">·</span><span>${fmtKg(fishKg(p))}</span></div>${cardWorth(p.value)}`}
+    ${s.kind ? `<div class="sub">${sub}</div>` : `<div class="more"><div class="sub">${sub}</div>${stats}</div>`}${warn ? `<div class="warn">${warn}</div>` : ''}
     ${s.legend ? `<div class="note">${LEGEND_LORE[p.id]} There is only one. Sell it and it is gone for good; let it go and it is out there again.</div>` : p.capped && once('held', 2) ? `<div class="note">Your ${lineOf().lb} lb line held it to this size. Heavier line lands heavier fish.</div>` : ''}
     ${s.kind ? '' : canSell ? (once('keep', 2) ? '<div class="note">Keep it to sell the whole haul later, or take the money now.</div>' : '') : S.prologue ? '<div class="note">One for the pan.</div>' : !S.raft && once('shoal', 2) ? '<div class="note">No market on the shoal. Keep it for the first port.</div>' : ''}
     <div class="acts">${acts}</div>`;
@@ -16605,6 +16685,10 @@ const FISH_ART = {
 
 // ---------- gear icons: 20x20 masks (a main, b dark, c accent, d highlight, e extra), a palette per item, cached per key/scale ----------
 const ICON_MASKS = {
+      tchart: ['....................', '....................', '.bbbbbbbbbbbbbbbbbb.', 'bccccccccccccccccccb', '.bbbbbbbbbbbbbbbbbb.', '..baaaaaaaaaaaaaab..', '..baddaaaaaaeaeaab..', '..bddddaaaaaaeaaab..', '..badddaaabaeaeaab..', '..baaddaabaaaaaaab..', '..baaaaabaaaaaaaab..', '..baaabaaaaaadddab..', '..baabaaaaaaddddab..', '..baaaaaaaaaadddab..', '..baaaaaaaaaaaaaab..', '.bbbbbbbbbbbbbbbbbb.', 'bccccccccccccccccccb', '.bbbbbbbbbbbbbbbbbb.', '....................', '....................'],
+      tbook: ['....................', '....................', '....................', '..bbbbbbb..bbbbbbb..', '.baaaaaaabbaaaaaaab.', '.baccccaabbaaaaaaab.', '.baaaaaaabbadadddab.', '.bacccccabbaadddddb.', '.baaaaaaabbadadddab.', '.baccccaabbaaaaaaab.', '.baaaaaaabbaaccccab.', '.bacccccabbaaaaaaab.', '.baaaaaaabbaacccaab.', '.baaaaaaabbaaaaaaab.', '.bbbbbbbbbbbbbbbbbb.', '..eeeeeeebbeeeeeee..', '.........bb.........', '....................', '....................', '....................'],
+      tfloat: ['....................', '.........aa.........', '.........aa.........', '.........aa.........', '........bbbb........', '.......beeeeb.......', '......beedeeeb......', '......beeeeeeb......', '......beeeeeeb......', '......bbbbbbbb......', '......baaaaaab......', '......badaaaab......', '.......baaaab.......', '........bbbb........', '.........bb.........', '..cc.....bb.....cc..', 'cc..cccc....cccc..cc', '....................', '....cccc....cccc....', '....................'],
+      tbars: ['....................', '....................', '....................', '..bbbbbbbbbbbbbbbb..', '..bddddddddddddddb..', '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '....................', '..bbbbbbbbbbbbbbbb..', '..bddddddddddddddb..', '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '....................', '..bbbbbbbbbbbbbbbb..', '..bddddddddddddddb..', '..baaaaaaaaaaaaaab..', '..bbbbbbbbbbbbbbbb..', '....................', '....................', '....................'],
   worm: ['....................', '....................', '............bbbbb...', '..........bbaaadab..', '.........baaaaaaab..', '........baaaabbbb...', '........bccbb.......', '........baab........', '........baabb.......', '........baaaab......', '.........baaaab.....', '..........bbccb.....', '...........baaab....', '....bb......baab....', '...baab....baaab....', '...baaabbbbaaab.....', '....baaaaaaaab......', '.....baaaaaab.......', '......bbbbbb........', '....................'],
   paste: ['....................', '....................', '....................', '....................', '.......bbbbb........', '......baaaaab.......', '.....baaaaaaab......', '....baaddaaaaab.....', '....baaddaaaaab.....', '...baaaaaaaaaaab....', '....baaaaaaaaab.....', '....baaaaaaaaab.....', '.....baaaaaaab......', '......baaaaab..bb...', '....b..bbbbb..baab..', '...bab........baab..', '..baaab.......baab..', '...bab.........bb...', '....b...............', '....................'],
   limpet: ['....................', '....................', '....................', '....................', '....................', '.........bb.........', '........bddb........', '.......baaaab.......', '......bacacaab......', '.....baacaccaab.....', '.....baacacacab.....', '....baacaacacaab....', '...baacaaacacaaab...', '..baaacaaacaacaaab..', '..baaacaaacaaacaab..', '...bbbbbbbbbbbbbb...', '....................', '....................', '....................', '....................'],
@@ -16699,6 +16783,11 @@ const ICON_MASKS = {
 };
 // which mask an item uses, and its colours
 const ICON_PAL = {
+      'tab:map': ['tchart', { a: '#e8d8a8', b: '#3a2a12', c: '#c8a868', d: '#7a9a5a', e: '#d7362a' }],
+      'tab:index': ['tbook', { a: '#f4ecd8', b: '#3a2a12', c: '#a09070', d: '#3f7fb0', e: '#8a3a2a' }],
+      'tab:spots': ['tfloat', { a: '#f4ecd8', b: '#1a2234', c: '#8fc4e8', d: '#ffc8b8', e: '#d7362a' }],
+      'tab:menu': ['tbars', { a: '#d8a840', b: '#3a2a12', d: '#f8dc88' }],
+      'tab:bag': ['pack', { a: '#8a6a44', b: '#4a3222', c: '#5a3a22', d: '#6a4a2c' }],
   unknown: ['unknown', { a: '#5a6a8e', b: '#1a2234' }],
   'tool:tally': ['tally', { a: '#b8905a', b: '#4a3222', c: '#d8d0c0', d: '#d8b47a' }],
   'tool:alarm': ['alarm', { a: '#f4ecd8', b: '#3a2a12', c: '#f0c050', d: '#2a2420', e: '#d7362a' }],
@@ -17026,7 +17115,7 @@ function animateTalk(expr) {
 }
 // the keeper's box on a sheet: portrait, name, TALK, and what they said in a speech box
 function keeperBox(l, said) { const kp = l.keeper; if (!kp) return '';
-  return `<div class="box keeper"><div class="krow"><canvas class="face" data-face="${l.id}" data-expr="${talkExpr}" width="144" height="144"></canvas><div class="kside"><div class="name">${kp.name}<small>${kp.exotic ? 'Hears every rumor on the sea.' : l.shop ? 'Keeps the shop.' : 'Buys the haul.'}</small></div><button class="buy" data-act="talk">TALK</button></div></div>${said ? `<div class="speech">${said}</div>` : ''}</div>`; }
+  return `<div class="box keeper"><div class="krow"><canvas class="face" data-face="${l.id}" data-expr="${talkExpr}" width="144" height="144"></canvas><div class="kside"><div class="name">${kp.name}<small class="how">${kp.exotic ? 'Hears every rumor on the sea.' : l.shop ? 'Keeps the shop.' : 'Buys the haul.'}</small></div><button class="buy" data-act="talk">TALK</button></div></div>${said ? `<div class="speech">${said}</div>` : ''}</div>`; }
 
 // ---------- creature sprites ----------
 // Hand-drawn silhouettes (facing left), shaded in code like the fish: # body, l legs, a accent (ears, antlers, beak,
@@ -17935,9 +18024,9 @@ function tutShopText() {
 }
 function tutHuntText(ph) {
   if (S.tut !== 'hunt') return '';
-  if (ph === 'idle') return '<b>Wait for a sign.</b> Game comes to the still hunter.';
+  if (ph === 'idle') return '<b>Tap WAIT.</b> Game comes to the still hunter.';
   if (ph === 'wait') return '<b>Keep still.</b>';
-  if (ph === 'seen') return '<b>Hold DRAW</b>, and let go with the mark inside the band. <b>Creep closer</b> first for a wider band, but never while its head is up.';
+  if (ph === 'seen') return '<b>Hold DRAW</b>, and let go with the mark inside the band. <b>Creep</b> first for a wider band, but never while its head is up.';
   return '';
 }
 function tutMineText() {
@@ -17980,6 +18069,21 @@ function mapBeacon() { const on = wantsBeacon(); if (on) hudShow(); document.que
 // and they are back. It is kept on the device, not in the voyage. A button that is asking to be pressed (the first voyage's Map, the
 // lesson's EXIT) brings the row back for as long as it asks.
 const HUD_KEY = 'castaway-hud';
+// A button of the HUD is a picture. It carries its word under it until it has been pressed T_QUIET.tabLearn times (counted in
+// S.told['t:' + what it opens]), and after that the picture is enough; a mouse held over one still gets its name (title).
+function tabsKnown() { const T0 = S.told || {}; document.querySelectorAll('.tabs button[data-k]').forEach(b => b.classList.toggle('known', (T0['t:' + b.dataset.k] || 0) >= T_QUIET.tabLearn)); }
+function tabPic(sel, key) { const b = $(sel), c = b && b.querySelector('canvas.icon'); if (c && c.dataset.icon !== key) { c.dataset.icon = key; drawIcons(b); } }
+function tabUsed(k) { S.told = S.told || {}; S.told['t:' + k] = (S.told['t:' + k] || 0) + 1; tabsKnown(); }
+// The HUD rests when the player does. Left alone for T_QUIET.restMs, the line under the title and the row of buttons fade out and
+// the scene has the screen; a touch, a key or a move of the mouse brings them back at once, and the touch that wakes them presses
+// nothing that was out of sight (a click on them within T_QUIET.wakeMs of the waking is swallowed in start(); they keep their
+// pointer events while they rest, or the tap would fall through to the scene and walk him). Never while a button is asking to be
+// pressed, a tutorial or a lesson is on the screen, a sheet or a card is open, or there is an animal in the sights; never in the
+// mine. And never before the 'rest' lesson has been told: the first time it would rest, the lesson is said instead.
+let restAt = performance.now(), restWoke = 0, restSince = 0;
+function restWake() { restAt = performance.now(); const c = document.documentElement.classList; if (c.contains('rest')) { c.remove('rest'); if (restAt - restSince > T_QUIET.restGrace) restWoke = restAt; } } /* a HUD that had only begun to fade is pressed as usual */
+function restBusy() { return !T_QUIET.restMs || !(MODE === 'game' || MODE === 'island' || MODE === 'hunt') || !!S.prologue || tutHere() || wantsBeacon() || !!LS.id || !$('#sheetWrap').hidden || !$('#cardWrap').hidden || !!F || (MODE === 'hunt' && !!HU && HU.phase === 'seen') || (MODE === 'island' && !!ISL && (!!ISL.walk || !!ISL.auto)); } /* nor while he walks: a finger held on an arrow sends no further events, and he is not idle */
+function restTick() { if (restBusy()) restWake(); else if (performance.now() - restAt > T_QUIET.restMs) { if (!told('rest')) restAsk = true; else if (!document.documentElement.classList.contains('rest')) { document.documentElement.classList.add('rest'); restSince = performance.now(); } } } /* the first time, the 'rest' lesson is said instead; from then on it rests */
 function hudFold(set) { const el = document.documentElement, on = set == null ? !el.classList.contains('hudfold') : !!set; el.classList.toggle('hudfold', on); try { localStorage.setItem(HUD_KEY, on ? '1' : ''); } catch (e) {} }
 function hudShow() { document.documentElement.classList.remove('hudfold'); } // for now: the choice on the device stands
 try { if (localStorage.getItem(HUD_KEY)) document.documentElement.classList.add('hudfold'); } catch (e) {}
@@ -17988,7 +18092,7 @@ function renderIsle() {
   const sp = nearSpot(), lv = ISL.lv;
   const trek = ISL.auto && ISL.auto.kind === 'trek' ? ISL.auto : null;
   const key = [S.money, clockText(now()), sp ? sp.id + sp.label : '', wantsBeacon(), lv, trek ? 1 : 0, S.tut || ''].join('|'); if (key === isleUI) return; isleUI = key; // nothing it shows has changed: leave the page alone (this runs on every frame of a walk)
-  mapBeacon(); $('#iMoney').textContent = money(S.money); $('#iClock').textContent = clockText(now());
+  mapBeacon(); tabsKnown(); $('#iMoney').textContent = money(S.money); $('#iClock').textContent = clockText(now());
   const b = $('#iAct'); b.classList.toggle('ghost', !sp && !trek); b.classList.toggle('shut', !trek && !!(sp && sp.closed)); b.classList.toggle('priv', !trek && !!(sp && sp.deed && sp.st !== 'own')); b.textContent = trek ? 'Skip the walk' : sp ? sp.label : '·'; b.dataset.k = sp ? sp.id : '';
   renderSay();
 }
@@ -27622,6 +27726,9 @@ function stepHunt(dt, t) {
 const sizeF = c => clamp((Math.log10((c.kg[0] + c.kg[1]) / 2) + 2) / 5, 0, 1); // 10 g → 0, a tonne → 1
 const valueF = v => clamp(Math.log10(Math.max(1, v) / 20) / 2.4, 0, 1); // $20 → 0, $5,000 → 1
 const swingPeriod = () => { const c = HU.roll.c; return (T_HUNT.swing[0] - T_HUNT.swing[1] * c.diff) * (T_HUNT.sizeSlow[0] + T_HUNT.sizeSlow[1] * sizeF(c)) * (T_HUNT.valueQuick[0] - T_HUNT.valueQuick[1] * valueF(HU.roll.value)) * (SHOT[HU.shot].slow || 1); };
+// How near he has crept, as marks (one a step he may take, filled when taken), and the wind in words only when it matters.
+const stepPips = () => `<span class="hsteps" data-tip="steps" data-tipname="How near">${Array.from({ length: maxSteps() }, (_, i) => `<i class="${i < HU.steps ? 'on' : ''}"></i>`).join('')}</span>`;
+const windBit = () => HU.wind === 'back' ? ' · <span class="look">wind at your back</span>' : HU.wind === 'face' ? ' · <span class="fair">wind in your face</span>' : '';
 const tempoWord = () => { const c = HU.roll.c, v = valueF(HU.roll.value), z = sizeF(c); return v > 0.6 ? 'quick' : z > 0.7 ? 'slow' : z < 0.3 ? 'nimble' : 'steady'; };
 const bandNow = () => WEAPON().acc * (T_HUNT.bandBase - HU.roll.c.diff) * (T_HUNT.sizeBand[0] + T_HUNT.sizeBand[1] * sizeF(HU.roll.c)) * (1 + T_HUNT.nearBand * HU.steps) * (HU.flock ? T_HUNT.flockBand : 1);
 // creep a step closer: the band widens, the animal's alertness jumps by its skittishness, the wind, and whether it is looking
@@ -27654,7 +27761,7 @@ function take() {
   if (loc().wonder) tags.push('Wonder'); if (loc().plenty) tags.push('Plenty');
   if (!c.legend) { const hk = huntKey(), hd = S.hunted[hk] = S.hunted[hk] || {}; hd[c.id] = { n: pressOf(hk, c.id) + 1, t: now() }; } // one more taken from this ground
   let line = '';
-  if (S.pack.length < packCap()) { S.pack.push({ id: c.id, kg, value }); if (c.legend) onceHold(c.id); line = `Into the bag. ${S.pack.length}/${packCap()}.`; }
+  if (S.pack.length < packCap()) { S.pack.push({ id: c.id, kg, value }); if (c.legend) onceHold(c.id); line = ''; }
   else line = c.legend ? 'The bag is full. It gets up and is gone: it will be back another day.' : 'The bag is full. You leave it for the gulls.';
   HU.phase = 'taken'; $('#hbar').classList.add('hit'); tutFinishHunt(); save(); renderHunt();
   showTaken(c, kg, value, tags, line);
@@ -27666,13 +27773,13 @@ function take() {
 function showTaken(c, kg, value, tags, line) {
   const head = c.legend ? 'FABLED!' : tags.includes('New record') ? 'NEW RECORD!' : tags.includes('New species') ? 'NEW SPECIES!' : 'TAKEN!';
   const pills = tags.filter(t => t.toUpperCase() + '!' !== head && !(c.legend && t === 'New species')), gr = gameRarityOf(c);
-  $('#card').className = 'card catch';
+  $('#card').className = 'card catch' + (cardMore ? ' all' : '');
   $('#card').innerHTML = `<div class="head">${head}</div>${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : /^Private/.test(t) ? 'own' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
-    <canvas class="art" id="ccv" width="192" height="112"></canvas><div class="fish">${c.name}</div>
+    <canvas class="art" id="ccv" width="192" height="112" data-act="cardmore"></canvas><div class="fish">${c.name}</div>
     <div class="rar"><span class="badge" style="color:${RARITY[gr].col}">${RARITY[gr].name.toUpperCase()}</span>${c.legend ? '<span class="badge" style="color:' + RARITY.fabled.col + '">ONCE EVER</span>' : ''}</div>
-    <div class="size"><span>${fmtKg(kg)}</span></div><div class="sub">${gearShort(WEAPON()).toLowerCase()} · from ${DIST_NAME[HU ? HU.steps : 0]} · wind ${WIND_NAME[HU ? HU.wind : 'cross']} · ${PHASE_NAME[phaseAt(now())].toLowerCase()}</div>
-    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(value)}</div></div><div class="stat"><div class="n">WEAPON</div><div class="v">${gearShort(WEAPON())}</div></div><div class="stat"><div class="n">GROUND</div><div class="v">${(GRD ? GRD.name : loc().hunt.name).replace(/^the /, '')}</div></div></div>
-    ${c.legend ? `<div class="note">${BEAST_LORE[c.id]} There is only one${onceGone(c.id) ? ', and it is in your bag' : ''}.</div>` : ''}<div class="note">${line}</div><div class="acts"><button class="cta" data-act="closecard">Bag it</button></div>`;
+    <div class="size"><span>${fmtKg(kg)}</span></div>${cardWorth(value)}<div class="more"><div class="sub">${gearShort(WEAPON()).toLowerCase()} · from ${DIST_NAME[HU ? HU.steps : 0]} · wind ${WIND_NAME[HU ? HU.wind : 'cross']} · ${PHASE_NAME[phaseAt(now())].toLowerCase()}</div>
+    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(value)}</div></div><div class="stat"><div class="n">WEAPON</div><div class="v">${gearShort(WEAPON())}</div></div><div class="stat"><div class="n">GROUND</div><div class="v">${(GRD ? GRD.name : loc().hunt.name).replace(/^the /, '')}</div></div></div></div>
+    ${c.legend ? `<div class="note">${BEAST_LORE[c.id]} There is only one${onceGone(c.id) ? ', and it is in your bag' : ''}.</div>` : ''}${line ? `<div class="note">${line}</div>` : ''}<div class="acts"><button class="cta" data-act="closecard">Bag it</button></div>`;
   $('#cardWrap').hidden = false;
   const x = $('#ccv').getContext('2d'); x.imageSmoothingEnabled = false;
   const fR = kRamp(huntDesc(loc()).c), st = [kCss(fR[2]), kCss(fR[1]), kCss(fR[0]), kCss(fR[4])]; x.fillStyle = '#1a2838'; x.fillRect(0, 0, 192, 112); x.fillStyle = st[0]; x.fillRect(0, 98, 192, 14); x.fillStyle = st[1]; x.fillRect(0, 106, 192, 6); x.fillStyle = st[3]; x.fillRect(0, 98, 192, 1); // the island's own ground under it
@@ -27680,19 +27787,19 @@ function showTaken(c, kg, value, tags, line) {
 }
 function renderHunt() {
   if (MODE !== 'hunt') return;
-  $('#hMoney').textContent = money(S.money); { const tab = $('#hBagTab'), txt = `Bag ${S.pack.length}/${packCap()}`; tab.textContent = txt; tab.classList.toggle('tight', txt.length > 10); }
+  $('#hMoney').textContent = money(S.money); tabPic('#hBagTab', 'gamepack:' + S.pack_); $('#hBagN').textContent = `${S.pack.length}/${packCap()}`; tabsKnown();
   const box = $('#hbox'), ph = HU ? HU.phase : 'idle', note = $('#hNote');
   $('#hbar').hidden = ph !== 'seen'; $('#hbar').classList.toggle('flock', !!(HU && HU.flock && ph === 'seen')); // the bar is there when there is something to aim at
   // The panel holds what there is to press and the state of the stalk, in a line. How a stalk goes is taught by the first island's
   // lesson and by the lessons after it (the wind, a head up, a flock, a thinning ground), all in the box under the HUD.
   if (ph === 'idle') { const pw = S.tally ? '' : pressWord(huntKey()), sh = shotOf();
     note.innerHTML = pw ? `<span class="look">${cap1(pw)}.</span>` : '';
-    box.innerHTML = `${thinBar(huntKey())}<div class="mainrow"><button class="kit rig" data-act="open" data-k="kit" aria-label="Hunting kit">${icon('weapon:' + S.weapon)}${icon('shot:' + sh)}${sh !== 'stones' ? `<i>${S.shot[sh] || 0}</i>` : ''}</button><button class="cta" data-act="stalk">Wait for a sign</button></div>`; drawIcons(box); $('#hband').style.width = '0'; }
-  else if (ph === 'wait') { note.innerHTML = `<b>Still.</b> Wind ${WIND_NAME[HU.wind]}.`; box.innerHTML = `${thinBar(huntKey())}<button class="cta alt wide" data-act="leavehunt">Give up</button>`; }
+    box.innerHTML = `${thinBar(huntKey())}<div class="mainrow"><button class="kit rig" data-act="open" data-k="kit" aria-label="Hunting kit">${icon('weapon:' + S.weapon)}${icon('shot:' + sh)}${sh !== 'stones' ? `<i>${S.shot[sh] || 0}</i>` : ''}</button><button class="cta" data-act="stalk">Wait</button></div>`; drawIcons(box); $('#hband').style.width = '0'; }
+  else if (ph === 'wait') { note.innerHTML = `<b>Still.</b>${windBit()}`; box.innerHTML = `${thinBar(huntKey())}<button class="cta alt wide" data-act="leavehunt">Give up</button>`; }
   else if (ph === 'seen') { const c = HU.roll.c, far = HU.steps < maxSteps();
-    note.innerHTML = (HU.flock ? `<b class="gold">A FLOCK · ${HU.flock} left</b> · ` : '') + `<b>${c.name}</b> · ${fmtKg(HU.roll.kg)} · ${tempoWord()} · <span class="${HU.look ? 'look' : ''}">${HU.look ? 'head up!' : distName(HU.steps)}</span> · wind ${WIND_NAME[HU.wind]}`;
+    note.innerHTML = (HU.flock ? `<b class="gold">A FLOCK · ${HU.flock} left</b> · ` : '') + `<b>${c.name}</b> · ${fmtKg(HU.roll.kg)}${tempoWord() !== 'steady' ? ' · ' + tempoWord() : ''}<span class="l2">${stepPips()}${HU.look ? ' · <span class="look">head up!</span>' : windBit()}</span>`; /* the wind and the tempo in words only when they are out of the ordinary */
     box.innerHTML = `<div class="meters"><div class="meter"><span class="lbl">ALERT</span><div class="hbar thin"><div class="hband fill alert" id="halert" style="width:${(Math.min(1, HU.alert) * 100).toFixed(0)}%"></div></div></div><div class="meter"><span class="lbl">BREATH</span><div class="hbar thin"><div class="hband fill breath" id="hbreath" style="width:${(HU.breath * 100).toFixed(0)}%"></div></div></div></div>
-      <div class="acts2"><button class="cta alt" data-act="creep" ${far && !HU.hold ? '' : 'disabled'}>Creep closer</button><button class="cta hit" id="hLoose">Draw</button></div>`; }
+      <div class="acts2"><button class="cta alt" data-act="creep" ${far && !HU.hold ? '' : 'disabled'}>Creep</button><button class="cta hit" id="hLoose">Draw</button></div>`; }
   else if (ph === 'miss') { note.innerHTML = '<b>Gone.</b>'; box.innerHTML = ''; }
   else if (ph === 'taken') { note.innerHTML = '<b>Taken.</b>'; box.innerHTML = ''; }
   renderSay();
@@ -27840,6 +27947,7 @@ function pryBand(m) {
 function startPry(i) {
   const tl = MI.tiles[i], m = MM[tl.m]; MI.sel = i;
   if (m.hard > PICK().hard) { toast(`${m.name}: too hard for your ${gearShort(PICK()).toLowerCase()}. It stays in the wall.`); renderMine(); return; }
+  S.told = S.told || {}; S.told.pries = (S.told.pries || 0) + 1; // the first few pries say how the button is worked
   MI.pry = { i, p: 0, hold: false }; renderMine();
 }
 function stepMine(dt) {
@@ -27948,7 +28056,7 @@ function found(m, how) {
   if (MI.level >= 4) tags.push(MI.level >= 7 ? 'The deep' : 'Deep');
   const find = { id: m.id, kg, value, v: v || null, level: MI.level }; let line;
   if (m.relic) onceHold(m.id); // in hand (or waiting on room) from the moment it is out of the wall
-  if (S.sack.length < sackCap()) { S.sack.push(find); MI.finds.push(find); line = `Into the sack. ${S.sack.length}/${sackCap()}.`; }
+  if (S.sack.length < sackCap()) { S.sack.push(find); MI.finds.push(find); line = ''; }
   else { S.mpending = find; line = 'The sack is full. Drop something to make room, or leave this one.'; }
   if (tutAt('mine')) tutFinishMine();
   save(); showFound(m, find, tags, line);
@@ -27957,13 +28065,13 @@ function showFound(m, find, tags, line) {
   const V = find.v ? MINERAL_VARIANTS[find.v] : null, mr = mineralRarityOf(m);
   const head = m.relic ? 'RELIC!' : find.v === 'flawless' ? 'FLAWLESS!' : find.v === 'giant' ? 'GIANT!' : tags.includes('New record') ? 'NEW RECORD!' : tags.includes('New find') ? 'NEW FIND!' : 'FOUND!';
   const pills = tags.filter(t => t.toUpperCase() + '!' !== head && !(m.relic && t === 'New find')), full = !!S.mpending;
-  $('#card').className = 'card catch';
+  $('#card').className = 'card catch' + (cardMore ? ' all' : '');
   $('#card').innerHTML = `<div class="head" ${V && find.v !== 'chipped' ? `style="color:${V.col}"` : ''}>${head}</div>${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : /^Private/.test(t) ? 'own' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
-    <canvas class="art" id="ccv" width="192" height="112"></canvas><div class="fish">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}</div>
+    <canvas class="art" id="ccv" width="192" height="112" data-act="cardmore"></canvas><div class="fish">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${m.name}</div>
     <div class="rar"><span class="badge" style="color:${RARITY[mr].col}">${RARITY[mr].name.toUpperCase()}</span>${V ? `<span class="badge" style="color:${V.col}">${V.name.toUpperCase()}${V.mult < 1 ? ' · HALF WORTH' : ' · ×' + V.mult + ' WORTH'}</span>` : ''}${m.relic ? '<span class="badge" style="color:' + RARITY.relic.col + '">ONCE EVER</span>' : ''}</div>
-    <div class="size"><span>${fmtKg(find.kg)}</span></div><div class="sub">${gearShort(PICK()).toLowerCase()} · level ${find.level} · ${HARD_NAME[m.hard]}</div>
-    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(find.value)}</div></div><div class="stat"><div class="n">HARDNESS</div><div class="v">${m.hard} of 10</div></div><div class="stat"><div class="n">MINE</div><div class="v">${cap1((minePlace() ? minePlace().name : loc().mine.name).replace(/^the /, ''))}</div></div></div>
-    ${m.relic ? `<div class="note">${RELIC_LORE[m.id]} There is only one. Sold, it is gone for good; dropped or left, it is still down here.</div>` : ''}<div class="note">${line}</div>
+    <div class="size"><span>${fmtKg(find.kg)}</span></div>${cardWorth(find.value)}<div class="more"><div class="sub">${gearShort(PICK()).toLowerCase()} · level ${find.level} · ${HARD_NAME[m.hard]}</div>
+    <div class="stats"><div class="stat"><div class="n">WORTH</div><div class="v">${money(find.value)}</div></div><div class="stat"><div class="n">HARDNESS</div><div class="v">${m.hard} of 10</div></div><div class="stat"><div class="n">MINE</div><div class="v">${cap1((minePlace() ? minePlace().name : loc().mine.name).replace(/^the /, ''))}</div></div></div></div>
+    ${m.relic ? `<div class="note">${RELIC_LORE[m.id]} There is only one. Sold, it is gone for good; dropped or left, it is still down here.</div>` : ''}${line ? `<div class="note">${line}</div>` : ''}
     <div class="acts">${full ? '<button class="cta" data-act="open" data-k="inv">Make room</button><button class="cta alt" data-act="leavefind">Leave it</button>' : '<button class="cta" data-act="closecard">Sack it</button>'}</div>`;
   $('#cardWrap').hidden = false;
   const x = $('#ccv').getContext('2d'); x.imageSmoothingEnabled = false; const kind = MINE_KIND[loc().mine.kind] || MINE_KIND.rock;
@@ -28008,7 +28116,7 @@ function minePanelHold(reset) {
 function renderMine() { if (MODE !== 'mine' || !MI) return; renderMineIn(); minePanelHold(); }
 function renderMineIn() {
   const l = loc(), mn = l.mine, pick = PICK(), lamp = LAMP();
-  { const tab = $('#mSackTab'), txt = `Sack ${S.sack.length}/${sackCap()}`; tab.textContent = txt; tab.classList.toggle('tight', txt.length > 10); }
+  tabPic('#mSackTab', 'sack:' + S.sack_); tabPic('#mKitTab', 'pick:' + S.pick); $('#mSackN').textContent = `${S.sack.length}/${sackCap()}`; tabsKnown();
   $('#mSack').textContent = money(S.money); $('#mSub').textContent = `Level ${MI.level}`;
   $('#mlamp').style.width = (clamp(MI.oil / MI.oilMax, 0, 1) * 100).toFixed(0) + '%'; $('#mroof').style.width = (clamp(MI.roof, 0, 1) * 100).toFixed(0) + '%';
   const low = MI.oil / MI.oilMax < 0.25, groan = MI.roof > 0.7;
@@ -28032,12 +28140,12 @@ function renderMineIn() {
     const m = MM[MI.tiles[P.i].m], band = pryBand(m);
     pry.classList.toggle('low', ((P.i / T_MINE.cols) | 0) === 0);
     pry.innerHTML = `<div class="nm"><b>${m.name}</b> · ${HARD_NAME[m.hard]}, ${m.hard} to your ${pick.hard}</div><div class="hbar" id="pbar"><div class="hband" style="left:${(band.lo * 100).toFixed(1)}%;width:${(band.w * 100).toFixed(1)}%"></div><div class="hmark" id="pmark" style="left:${(P.p * 100).toFixed(1)}%"></div></div>`;
-    box.innerHTML = `<div class="acts2"><button class="cta alt" data-act="prycancel">Leave it<small>in the wall</small></button><button class="cta hit" id="mPry">Pry<small>hold · let go</small></button></div>`;
+    box.innerHTML = `<div class="acts2"><button class="cta alt" data-act="prycancel">Leave it<small>&nbsp;</small></button><button class="cta hit" id="mPry">Pry<small>${((S.told && S.told.pries) || 0) <= T_QUIET.pryHints ? 'hold · let go' : '&nbsp;'}</small></button></div>`;
     drawMineFace(now()); renderSay(); return;
   }
   const ch = chargeOf(), bottom = MI.level >= (MI.max || T_MINE.maxLevel);
   box.innerHTML = `${ch !== 'none' ? `<button class="cta ${MI.blast ? 'hit' : 'alt'} wide" data-act="blast" ${going ? 'disabled' : ''}>${MI.blast ? 'Blast armed: tap the rock' : `Set a blast · ${CHARGES[ch].short} ×${S.charges[ch]}`}</button>` : ''}
-    <div class="acts2"><button class="cta alt" data-act="climb" ${going ? 'disabled' : ''}>Climb out<small>${climbCost() ? climbCost() + ' oil' : 'free from here'}</small></button><button class="cta go" data-act="deeper" ${going || bottom ? 'disabled' : ''}>${bottom ? 'No deeper' : 'Deeper'}<small>${bottom ? 'the bottom' : `${descendCost()} oil · +${T_MINE.clock.down}s`}</small></button></div>`; /* both buttons keep one shape whatever they cost: a price that wrapped onto a second line made the panel taller */
+    <div class="acts2"><button class="cta alt" data-act="climb" ${going ? 'disabled' : ''}>Climb out<small>${climbCost() ? climbCost() + ' oil' : 'free'}</small></button><button class="cta go" data-act="deeper" ${going || bottom ? 'disabled' : ''}>${bottom ? 'No deeper' : 'Deeper'}<small>${bottom ? 'the bottom' : `${descendCost()} oil · +${T_MINE.clock.down}s`}</small></button></div>`; /* both buttons keep one shape whatever they cost: a price that wrapped onto a second line made the panel taller */
   drawMineFace(now()); renderSay();
 }
 const FT = 48; // a face tile on its canvas: 24 logical pixels at 2x
@@ -28712,6 +28820,7 @@ const fcv = $('#fcv'), fg = fcv.getContext('2d');
 function startFight(i) {
   const L = S.lines[i], s = SP[L.c.id], d0 = clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97);
   const heat = S.prologue ? 0 : clamp(Math.log(Math.max(1, L.c.value || 1) / T_FIGHT.heatFrom) / Math.log(T_FIGHT.heatSpan), 0, 1);
+  if (heat >= T_QUIET.hot) hotAt = now();
   const bar = Math.max(0.08, Math.min(0.6, rodBar() * (1 + Math.max(0, 0.45 - d0) * T_FIGHT.netBonus) * (S.prologue ? T_FIGHT.prologueNet : 1)) * (1 - T_FIGHT.heatNet * heat));
   F = { i, s, heat, kg: L.c.kg || 0, diff: clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97), fy: 0.5, tgt: 0.5, tNext: 0.4, by: 0.5 - bar / 2, bv: 0, bar, p: S.prologue ? T_FIGHT.prologueStart : 0.3 + T_FIGHT.startEasy * Math.max(0, 0.45 - d0) / 0.45, hold: false, inside: false, last: performance.now(), over: false, trophy: L.c.trophy };
   $('#fname').textContent = s.legend ? 'Something that should not be here' : L.c.trophy || s.big ? 'Something big' : s.shape === 'fry' ? 'Something small' : 'Something is on';
@@ -28794,6 +28903,9 @@ const RAR_SAY = {
   relic: () => `The one relic in its mine, found once ever. Dropped or left in the wall it is still down there; sold, it is gone for good.`,
 };
 const TIPS = {
+  ups: () => `Pieces on these shelves that better what you carry in some way and are worse in none. Each row says how it measures against yours: tap it.`,
+  temper: () => `How quick this owner is to take offence when you haggle: patient, even-tempered, proud, or quick to take offence. The risk shown on each ask already counts it.`,
+  steps: () => `How near you have crept: a mark for every step your boots allow, filled as you take it. Nearer, the band is wider and the shot is worth more; every step costs the animal's nerve, most with the wind at your back, and nearly all of it while its head is up.`,
   raft: () => `Driftwood comes up on the line now and then. ${T.raftWood} planks build a raft, and a raft gets you off this sand: you have ${S.wood}.`,
   broke: () => `Something in this water is too heavy for your ${lineOf().lb} lb line. It takes the bait and breaks off: ${S.broke && S.broke.n ? S.broke.n + (S.broke.n === 1 ? ' time' : ' times') + ' on this line so far' : 'the count is kept here'}. A heavier line holds it, and every shop makes its own.`,
   clock: () => `The clock. On any second down here the mine may come down on you, likelier the longer you stay: about ${Math.round(mineMean() / 5) * 5} seconds in, on average. A level down puts ${T_MINE.clock.down} more seconds on it. It rings every ${T_MINE.clock.alarm}.`,
@@ -28893,7 +29005,7 @@ window.addEventListener('scroll', () => { if (tipEl) tipHide(); }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, i = +b.dataset.i, k = b.dataset.k;
-  if (a === 'hud') hudFold();
+  if (a === 'hud') { if (performance.now() - restWoke < T_QUIET.wakeMs) return; hudFold(); } // the tap that woke a resting HUD is not also the tap that folds it
   else if (a === 'reloadbuild') buildReload();
   else if (a === 'laterbuild') { BUILD.later = Date.now() + T_BUILD.laterMs; buildShow(); }
   else if (a === 'sel') { S.sel = i; save(); render(); }
@@ -28929,6 +29041,7 @@ document.addEventListener('click', e => {
   else if (a === 'stalk') startStalk();
   else if (a === 'creep') creep();
   else if (a === 'closecard') closeCard();
+  else if (a === 'cardmore') cardToggle();
   else if (a === 'briefgo') briefDone(false);
   else if (a === 'briefnever') briefDone(true);
   else if (a === 'brief') { closeSheet(); mineBrief(null); }
@@ -28939,7 +29052,7 @@ document.addEventListener('click', e => {
   else if (a === 'haul') haulLine(i);
   else if (a === 'build') buildRaft();
   else if (a === 'sell') sellHaul();
-  else if (a === 'open') openSheet(k);
+  else if (a === 'open') { if (b.closest('.tabs')) tabUsed(k); openSheet(k); }
   else if (a === 'close') closeSheet();
   else if (a === 'node') { mapSel = k; renderSheet(); }
   else if (a === 'ixtab') { ixTab = k; renderSheet(); $('#sheet').scrollTop = 0; }
@@ -29044,6 +29157,11 @@ function start(data) {
   setInterval(thinBarUpdate, TALLY.everyMs); // the tally's bar creeps back up while you watch it
   setInterval(buildWatch, 1000); // is there a newer build than this page: ask now and then, and show the bar when nothing is in the way
   $('#sheet').addEventListener('scroll', () => { const el = $('#sheet'); if (sheetKind === 'index' && ixShown < ixList.length && el.scrollTop + el.clientHeight > el.scrollHeight - 700) indexMore(); }, { passive: true }); // the index grows as it is scrolled
+  document.querySelectorAll('.tabs').forEach(drawIcons); tabsKnown(); // the pictures on the HUD's buttons
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, restWake, { capture: true, passive: true }));
+  window.addEventListener('pointermove', e => { if ((e.pointerType || 'mouse') === 'mouse') restWake(); }, { capture: true, passive: true });
+  // The tap that wakes a resting HUD presses nothing on it: what cannot be seen is not pressed (the title's own guard is in its action).
+  window.addEventListener('click', e => { if (performance.now() - restWoke < T_QUIET.wakeMs && e.target.closest && e.target.closest('#hud .tabs,.ihud .tabs,#hud .sub,.ihud .sub')) { e.preventDefault(); e.stopPropagation(); } }, true);
   requestAnimationFrame(frame);
   try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S); } catch (e) {}
 }
