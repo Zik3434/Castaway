@@ -20203,6 +20203,23 @@ const T_BANK = {
   night: 0.46,     // how far night darkens the bank and the ground (the lamps on them stay bright)
   wet: 0.36,       // how far the water tints what is under it at the surface, and
   murk: 120,       // the depth (px) over which that climbs to nearly all
+  foot: {          // where the bank meets the bed: the land is not a slab set down beside the seabed, it goes into it
+    under: 1.5,    // once it is under the bed's sediment the island's flank goes on down at this many px per px out (it falls at fall[1] before that)
+    rough: 5,      // the relief of a flank under the water, px: where it stands proud of the bed it shows, and the bed's sediment lies in its hollows
+    lap: 4,        // toward its foot the flank dips this far under the bed's own line, so the sediment laps up over it
+    band: 13,      // under the bed the island's stuff and the bed's sediment run into each other for this many px either side of the flank,
+    lens: [0.045, 0.28], // in tongues of this grain (along, down),
+    ease: 9,       // and that comes to its full width over this depth under the bed's surface
+    bury: [2, 9],  // a wall stands on the bed: its foot is sunk this far into it, block by block,
+    block: 11,     // this many px to a block,
+    silt: [0.5, 0.3, 0.14], // and the bed's stuff has got into this share of its last rows, from the foot up
+    drift: [9, 24], // the bed's sediment is banked this high against a wall's face, over this many px out
+    drive: 3,      // a pile is driven this far into the bed
+    spill: 46,     // the island's own rubble lies on the bed out to this far from its foot:
+    rubble: 8,     // this many pieces of it,
+    lump: 4.5,     // the nearest this big (px), smaller the further out
+    far: 1.5,      // and a few small pieces lie about the spot's whole bed, this many to the 130 px of water
+  },
 };
 const BANK = {}; // island id -> its bank: { form, mat, tex, cap, core, strew, edge, seat, things, ... }
 function bankSay(T) { for (const id in T) BANK[id] = Object.assign({}, BANK[id], T[id]); }
@@ -20365,7 +20382,7 @@ const EDGE = {
   // timber fenders down the face of a quay
   fenders(P, B, o) { const R = kRamp(o.c || '#5a4630'), step = o.step || 26; for (let x = B.E - 3 - (o.from || 0); x > 2; x -= step) { const y0 = B.gy(clamp(x, 0, B.E - 1)) - 2, y1 = Math.min(P.h, B.wl + 44); for (let y = y0; y < y1; y++) { P.px(x, y, R[1]); P.px(x + 1, y, R[y % 9 === 0 ? 1 : 2]); P.px(x + 2, y, R[3]); } P.rect(x, y0, 3, 1, R[4]); } },
   // a mooring post standing in the water off the end, something perched on it if it says so
-  post(P, B, o) { const R = kRamp(o.c || '#5a4a36'), x = B.xr + (o.out || 7), h = o.h || 11, wl = B.wl; for (let y = wl - h; y < Math.min(P.h, wl + 50); y++) { P.px(x, y, R[1]); P.px(x + 1, y, R[2]); P.px(x + 2, y, R[3]); } P.rect(x, wl - h, 3, 1, R[4]); P.rect(x, wl - 2, 3, 2, kHex('#2a3a2a')); if (o.rope) P.line(x, wl - h + 3, B.E - 2, B.gy(B.E - 3) - 1, kHex('#c8a868')); if (o.on && VPROP[o.on]) VPROP[o.on](P, x + 1, wl - h, T_BANK.u, o.ono || {}); },
+  post(P, B, o) { const R = kRamp(o.c || '#5a4a36'), x = B.xr + (o.out || 7), h = o.h || 11, wl = B.wl; for (let y = wl - h; y < Math.min(P.h, wl + (B.bed ? B.bed(x + 1) + T_BANK.foot.drive : 50)); y++) { P.px(x, y, R[1]); P.px(x + 1, y, R[2]); P.px(x + 2, y, R[3]); } P.rect(x, wl - h, 3, 1, R[4]); P.rect(x, wl - 2, 3, 2, kHex('#2a3a2a')); if (o.rope) P.line(x, wl - h + 3, B.E - 2, B.gy(B.E - 3) - 1, kHex('#c8a868')); if (o.on && VPROP[o.on]) VPROP[o.on](P, x + 1, wl - h, T_BANK.u, o.ono || {}); },
   // a chain run down into the water
   chain(P, B, o) { const c = kHex(o.c || '#3a3a42'), h2 = kHex('#6a6a74'), x0 = B.E - (o.at || 8), y0 = B.gy(clamp(x0, 0, B.E - 1)); for (let i = 0; i < 30; i++) { const x = x0 + Math.round(i * 0.6), y = y0 + i; P.px(x, y, i % 2 ? c : h2); P.px(x + 1, y, c); } },
   // a strand line: what the last tide left, along the beach
@@ -20380,13 +20397,13 @@ const EDGE = {
 const BANKDETAIL = {
   beach(P, B, o) { const wl = B.wl; for (let x = Math.max(0, B.E - 13); x < B.E; x++) for (let y = B.gy(x); y < wl; y++) { const i = y * P.w + x, c = P.d[i]; if (c >>> 24) P.d[i] = kTone(c, y === B.gy(x) ? -0.12 : -0.26); } }, // wet sand where the water has just been
   spit(P, B, o) { BANKDETAIL.beach(P, B, o); },
-  quay(P, B, o) { const R = kRamp(o.coping || o.matc), e = B.E, y = B.gy(e - 1); P.rect(0, y, e + 1, 3, R[3]); P.rect(0, y, e + 1, 1, R[4]); P.rect(0, y + 3, e + 1, 1, R[1]); for (let x = 9; x < e; x += 15) P.rect(x, y + 1, 1, 2, R[1]); for (let yy = y + 4; yy < P.h; yy++) P.px(e - 1, yy, kTone(P.d[yy * P.w + e - 1] || R[2], 0.3)); },
+  quay(P, B, o) { const R = kRamp(o.coping || o.matc), e = B.E, y = B.gy(e - 1); P.rect(0, y, e + 1, 3, R[3]); P.rect(0, y, e + 1, 1, R[4]); P.rect(0, y + 3, e + 1, 1, R[1]); for (let x = 9; x < e; x += 15) P.rect(x, y + 1, 1, 2, R[1]); for (let yy = y + 4; yy < P.h; yy++) { const c = P.d[yy * P.w + e - 1]; if (c >>> 24) P.px(e - 1, yy, kTone(c, 0.3)); } },
   stage(P, B, o) { const R = kRamp(o.matc), D = kRamp(o.pile || '#4a3a2a'), e = B.E, y = B.gy(e - 1), wl = B.wl, step = o.bay || 24;
     for (let yy = y + 4; yy < y + 7; yy++) for (let x = 0; x < e - 1; x++) P.px(x, yy, D[yy === y + 4 ? 2 : 1]); // the bearer under the deck
     for (let x = 0; x < e; x++) for (let yy = y + 7; yy < Math.min(P.h, wl + 9); yy++) P.d[yy * P.w + x] = ((yy < wl ? 0x50 : 0x40) << 24) | 0x100c08; // shade under the staging
     const xs = []; for (let x = B.pile0 == null ? e - 4 : B.pile0; x > -4; x -= step) xs.push(x);
     for (let k = 0; k < xs.length - 1; k++) { const a = xs[k], b = xs[k + 1] + 3; P.line(a, y + 7, b, wl - 1, D[1]); P.line(b, y + 7, a, wl - 1, D[2]); } // cross braces between the piles
-    for (const x of xs) { const hd = x === xs[0] && !B.ground; for (let yy = y - (hd ? 5 : 0); yy < P.h; yy++) { P.px(x, yy, D[1]); P.px(x + 1, yy, D[2]); P.px(x + 2, yy, D[2]); P.px(x + 3, yy, D[3]); } if (hd) { P.rect(x, y - 5, 4, 1, D[4]); P.rect(x - 1, y - 2, 6, 1, kHex('#c8a868')); } P.rect(x, wl - 3, 4, 3, kHex('#26301e')); for (let i = 0; i < 4; i++) if (nH(x + i, 3, B.s) > 0.4) P.px(x + i, wl - 4 - (i & 1), kHex('#c8c4b0')); }
+    for (const x of xs) { const hd = x === xs[0] && !B.ground, end = B.bed && B.foot === 'piles' ? Math.min(P.h, wl + B.bed(x + 1) + T_BANK.foot.drive) : P.h; for (let yy = y - (hd ? 5 : 0); yy < end; yy++) { P.px(x, yy, D[1]); P.px(x + 1, yy, D[2]); P.px(x + 2, yy, D[2]); P.px(x + 3, yy, D[3]); } if (end < P.h) { P.px(x - 1, end - T_BANK.foot.drive, D[0]); P.px(x + 4, end - T_BANK.foot.drive, D[0]); P.px(x + 5, end - T_BANK.foot.drive, D[1]); } /* a pile stops in the bed, a little scoured about its foot */ if (hd) { P.rect(x, y - 5, 4, 1, D[4]); P.rect(x - 1, y - 2, 6, 1, kHex('#c8a868')); } P.rect(x, wl - 3, 4, 3, kHex('#26301e')); for (let i = 0; i < 4; i++) if (nH(x + i, 3, B.s) > 0.4) P.px(x + i, wl - 4 - (i & 1), kHex('#c8c4b0')); }
     for (let x = 4; x < e; x += 5) P.px(x, y + 1, R[1]); },
   raft(P, B, o) { const R = kRamp(o.log || '#7a5a3a'), C = kRamp('#c8a878'), e = B.E, y = B.gy(e - 1), wl = B.wl; for (let x = B.log0 == null ? -3 : (B.log0 % 11) - 11; x < e; x += 11) { for (let j = 0; j < 7; j++) { const hw = [3, 4, 5, 5, 5, 4, 3][j]; P.rect(x + 5 - hw, y + 3 + j - 1, hw * 2, 1, R[j < 2 ? 3 : j > 4 ? 1 : 2]); } P.ell(x + 5, y + 5, 2, 2, C[2]); P.px(x + 5, y + 5, C[1]); } for (let x = 6; x < e; x += 22) P.rect(x, y - 1, 2, 5, kHex('#c8a868')); },
   deck(P, B, o) { const R = kRamp(o.matc), e = B.E, y = B.gy(e - 1), wl = B.wl, st = kHex(o.stripe || '#8a2a2a'), bow = o.bow == null ? 14 : o.bow;
@@ -20430,9 +20447,9 @@ function bankStuff(o, F) {
 }
 // the body: every column from its top down, toned by what it is made of, lit along its top and on the faces that look at the sun.
 // xo, yo carry the texture across from one buffer to the next, so the ground behind a bank runs into it without a seam.
-function bankBody(P, top, thick, wl, K, s, xo, yo) {
-  const w = P.w, h = P.h, M = K.M, tex = K.tex, cap = K.cap, core = K.core, R2 = K.R2, q = K.q;
-  for (let x = 0; x < w; x++) { const hh = top[x]; if (hh !== hh) continue; const X = x + xo, y0 = wl - bankUp(hh), y1 = Math.min(h, y0 + thick[x]), hr = x + 1 < w && top[x + 1] === top[x + 1] ? top[x + 1] : hh, hl = x > 0 && top[x - 1] === top[x - 1] ? top[x - 1] : hh, dr = bankUp(hh) - bankUp(hr), dl = bankUp(hh) - bankUp(hl), above = y0 < wl;
+function bankBody(P, top, thick, wl, K, s, xo, yo, x1) {
+  const w = P.w, h = P.h, M = K.M, tex = K.tex, cap = K.cap, core = K.core, R2 = K.R2, q = K.q, xe = x1 == null ? w : Math.min(w, x1);
+  for (let x = 0; x < xe; x++) { const hh = top[x]; if (hh !== hh) continue; const X = x + xo, y0 = wl - bankUp(hh), y1 = Math.min(h, y0 + thick[x]), hr = x + 1 < w && top[x + 1] === top[x + 1] ? top[x + 1] : hh, hl = x > 0 && top[x - 1] === top[x - 1] ? top[x - 1] : hh, dr = bankUp(hh) - bankUp(hr), dl = bankUp(hh) - bankUp(hl), above = y0 < wl;
     for (let y = Math.max(0, y0); y < y1; y++) { const d = y - y0; let Rr = M.R, tx = tex;
       if (cap && d < cap.d + (nH(X >> 1, 1, s) > 0.6 ? 1 : 0)) { Rr = cap.R; tx = cap.tex; } else if (core && d >= core.from + ((n1(X * 0.11, s + 5) * 5) | 0)) { Rr = core.R; tx = core.tex; }
       let t = (BTEX[tx] || BTEX.smooth)(X, y + yo, d, s, q); if (t > 255) { P.d[y * w + x] = t >>> 0; continue; } // a texture that says its own colour
@@ -20446,27 +20463,112 @@ function bankWet(P, wl, l) {
   const w = P.w, h = P.h, fl = FLOORS[l.id] || FLOORS.shoal, wn = kRGB(fl.near[0], fl.near[1], fl.near[2]), wd = kRGB(fl.deep[0], fl.deep[1], fl.deep[2]);
   for (let y = Math.max(0, wl); y < h; y++) { const dd = y - wl, wc = kMix(wn, wd, clamp(dd / 90, 0, 1)), k0 = T_BANK.wet + dd / T_BANK.murk; for (let x = 0; x < w; x++) { const i = y * w + x, c = P.d[i]; if ((c >>> 24) !== 255) continue; P.d[i] = kMix(c, wc, clamp(k0 + (bay(x, y) - 0.5) * 0.14, 0, 0.94)); } if (dd === 0) for (let x = 0; x < w; x++) { const i = y * w + x; if ((P.d[i] >>> 24) === 255) P.d[i] = kMix(P.d[i], 0xffffffff, 0.22); } }
 }
+// a tree stump, its roots spread (Stump Cay's bank had asked for one by name since the islets, and there was none to draw)
+VPROP.stump = (P, x, y, u, o) => { const R = kRamp(o.c || '#6a4a30'), C = kRamp(o.c2 || '#c8a878'), hw = Math.max(3, Math.round(u * (o.w || 0.3))), hh = Math.max(5, Math.round(u * (o.h || 0.45)));
+  for (let j = 0; j < hh; j++) { const fl = Math.max(0, j - hh + 4); for (let i = -hw - fl; i <= hw + fl; i++) P.px(x + i, y - hh + j, R[i < -hw * 0.4 ? 1 : i > hw * 0.5 ? 3 : (i + j * 2) % 5 === 0 ? 1 : 2]); }
+  for (let i = -hw; i <= hw; i++) { P.px(x + i, y - hh, C[i === -hw ? 2 : 4]); P.px(x + i, y - hh + 1, C[Math.abs(i) < hw * 0.5 && (i & 1) ? 1 : 2]); }
+  P.px(x - hw - 4, y - 1, R[1]); P.px(x + hw + 4, y - 1, R[2]); P.px(x + hw + 5, y - 1, R[1]); };
+VPROP_W.stump = 1;
+// --- where the bank meets the bed ---
+// The bank used to be a slab of its own stuff from the ground to the bottom of the picture, set down beside the spot's bed: a quay of
+// bookshelves ended in a straight line against the sand. Now it goes into the bed, one of three ways by its form (BANKFOOT):
+// 'ground' (a beach, rock, turf, ice: the island itself): its flank goes on down under the water and then under the bed's sediment,
+//   and along that flank the island's stuff and the bed's run into each other in lenses (bankUnder);
+// 'wall' (a quay: something built): it stands on the bed, its foot sunk into it block by block and silted (bankSilt), the bed's
+//   sediment banked against its face (SpotB.bed);
+// 'piles' (a staging, a table): only its piles reach the bed, and stop in it.
+// Anything afloat has no foot. Either way lumps of what the bank is made of lie on the bed off its foot (bankRubble). A bank that
+// says `hard: true` keeps the old straight edge, for an island where that is the look meant. The bank is drawn over the spot's own
+// picture, so wherever nothing is painted here the spot's bed shows: the bank reads that bed's line from the spot's sprite (B.bed).
+const BANKFOOT = { beach: 'ground', spit: 'ground', rocks: 'ground', ledge: 'ground', bank: 'ground', shelf: 'ground', stair: 'ground', roof: 'ground', columns: 'ground', quay: 'wall', stage: 'piles', table: 'piles' };
+const BANKFLANK = { rocks: 'knobs', ledge: 'steps', stair: 'steps', columns: 'steps' }; // the shape of a flank under the water; any other form: smooth
+function bankFoot(l, o) { o = o || bankOf(l); return o.hard ? null : BANKFOOT[BANKFORM[o.form] ? o.form : 'beach'] || null; }
+// one pixel of a bank's stuff, as bankBody would have painted it (X along and Y down in the texture's own space, d rows under the top of the stuff, lo: no darker a tone than this)
+function bankPix(K, X, Y, d, s, lo) { let Rr = K.M.R, tx = K.tex; if (K.core && d >= K.core.from + ((n1(X * 0.11, s + 5) * 5) | 0)) { Rr = K.core.R; tx = K.core.tex; } let t = (BTEX[tx] || BTEX.smooth)(X, Y, d, s, K.q); if (t > 255) return t >>> 0; if (t >= 8) { t -= 8; Rr = K.R2; } if (lo && t < lo) t = lo; return Rr[t < 0 ? 0 : t > 4 ? 4 : t | 0]; }
+// the flank of a 'ground' bank: the depth of its top under the water at each column from the bank's end out, by its form's own shape
+function bankFlank(o, bw, w, s) {
+  const TF = T_BANK.foot, run = T_BANK.fall[0], rate = T_BANK.fall[1], xo = T_BANK.xo, fl = new Float32Array(w).fill(NaN), style = o.flank || BANKFLANK[o.form] || 'smooth', base = q => q <= run ? q * rate : run * rate + (q - run) * TF.under;
+  if (style === 'steps') { const cw = o.form === 'columns' ? (o.q && o.q.pw) || 7 : 0; let a = 0, k = 0; // treads and risers: a ledge's are its own widths, a flight of steps' are even, basalt pipes keep their ranks
+    while (bw + a < w) { const tw = cw ? (a === 0 ? cw - ((bw + xo) % cw) : cw) : o.form === 'stair' ? 6 : 4 + ((nH(k, 61, s) * 6) | 0), d = base(a + tw * 0.6) + (cw ? (nH(Math.floor((bw + a + xo) / cw), 1, s) - 0.5) * 5 : 0); for (let i = 0; i < tw && bw + a + i < w; i++) fl[bw + a + i] = Math.max(0, d); a += tw; k++; } }
+  else for (let x = bw; x < w; x++) { const q = x - bw, X = x + xo, lap = clamp((q - 10) / 14, 0, 1); fl[x] = Math.max(0, base(q) + TF.lap * lap * lap + (style === 'knobs' ? -(4 * Math.abs(Math.sin(X * 0.2 + s)) + 2.5 * Math.abs(Math.sin(X * 0.47 + s * 2.3)) - 3) * Math.min(1, q / 4) : ((n1(X * 0.11, s + 31) - 0.5) * 2 + (n1(X * 0.31, s + 32) - 0.5) * 0.8) * TF.rough * Math.min(1, q / 7))); }
+  return fl;
+}
+// paint that flank: in the water it is the island's own face; under the bed's surface its stuff and the bed's sediment run into each other
+function bankUnder(P, flank, bedAt, bw, wl, K, s) {
+  const TF = T_BANK.foot, w = P.w, dep = P.h - wl, xo = T_BANK.xo, Kf = K.cap ? Object.assign({}, K, { cap: null }) : K;
+  for (let x = bw; x < w; x++) { const ft = flank[x], bd = bedAt(x), fr = x + 1 < w ? flank[x + 1] : ft, reach = TF.band * (x - bw < T_BANK.fall[0] ? T_BANK.fall[1] : TF.under); // the band, as a depth at this column's slope
+    for (let y = Math.max(0, Math.floor(Math.min(ft, bd + 1) - reach - 2)); y < dep; y++) { let inside;
+      if (y <= bd) inside = y >= ft; // in the water
+      else { const k = clamp((y - bd) / TF.ease, 0, 1), u = 0.5 + (y - ft) / (2 * reach * k + 0.001); // how far into the island's own ground this is, 0 to 1 across the band
+        inside = u >= 1 || (u > 0 && n2((x + xo) * TF.lens[0], y * TF.lens[1], s + 41) + (bay(x, y) - 0.5) * 0.05 < Math.pow(u, 0.9)); } // under the bed: tongues of each in the other, thinning out either way
+      if (!inside) continue; const d = Math.max(0, Math.round(y - ft)), open = y <= bd + 1;
+      P.d[(wl + y) * w + x] = bankPix(Kf, x + xo, wl + y, d, s, open && (d < 2 || (fr - ft > 1.5 && y < fr)) ? 3 : 0); } }
+}
+// a wall's foot: the bed's stuff has got into its last rows
+function bankSilt(P, top, thick, E, wl, s) { const TF = T_BANK.foot, w = P.w; for (let x = 0; x < E; x++) { if (top[x] !== top[x]) continue; const yf = wl - bankUp(top[x]) + thick[x]; for (let j = 0; j < TF.silt.length; j++) { const y = yf - 1 - j; if (y > wl && y < P.h && nH(x, y, s + 51) < TF.silt[j]) P.d[y * w + x] = 0; } } }
+// the island's own rubble: what a piece of each kind of stuff looks like lying on the bed (x, yb: where it lies, the bed's top row; r: its size; k: which piece)
+const RUBBLE = { masonry: 'block', brick: 'block', check: 'block', marble: 'block', metal: 'plate', scale: 'plate', plank: 'spar', board: 'spar', bark: 'spar', spines: 'book', page: 'sheet', chart: 'sheet', glass: 'shard', salt: 'shard', soil: 'clod', mud: 'clod', rock: 'rock', stone: 'rock', granite: 'rock', cobble: 'rock', lava: 'rock', coral: 'rock', bone: 'rock', stripe: 'rock', sand: 'drift' }; // ice, snow and wax float or melt: nothing of them lies on a bed
+const RUBBLE_FORM = { columns: 'rock' }; // basalt pipes break into stone, whatever texture stands for them
+const RUBBLE_BOOKS = ['#8a2a2a', '#2a4a7a', '#3a6a3a', '#c8a040', '#5a3a6a', '#7a5a3a', '#a85a2a'];
+const RUBBLE_DRAW = {
+  rock(P, x, yb, r, k, C) { const rx = r * 1.3 + 0.4, ry = r + 0.3, cy = Math.round(yb - r * 0.55); for (let j = -r - 1; j <= r; j++) for (let i = -Math.ceil(rx); i <= Math.ceil(rx); i++) { const yy = cy + j; if (yy > yb + 1) continue; const q = (i / rx) * (i / rx) + (j / ry) * (j / ry); if (q > 1 + (nH(x + i, yb + j, C.s) - 0.5) * 0.3) continue; let t = 2; if (j < -r * 0.35 && i > -r * 0.3) t = 3; if (j <= -r * 0.7 && i >= 0) t = 4; if (i < -rx * 0.55 || j > r * 0.2) t = 1; if (nH(x + i, yy, C.s + 3) > 0.88) t--; P.px(x + i, yy, C.R[Math.max(0, t)]); } },
+  block(P, x, yb, r, k, C) { const bw = r * 2 + 1 + (k % 2), bh = Math.max(2, r + (k % 3 === 0 ? 1 : 0)), lean = k % 3 === 1, R = k % 2 && C.R2 !== C.R ? C.R2 : C.R; for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) P.px(x - (bw >> 1) + i + (lean ? (bh - 1 - j) >> 1 : 0), yb - bh + 2 + j, R[j === 0 ? 4 : i === bw - 1 ? 3 : i === 0 || j === bh - 1 ? 1 : bw > 6 && i === (bw >> 1) ? 1 : 2]); },
+  plate(P, x, yb, r, k, C) { const bw = r * 2 + 2, bh = Math.max(2, (r >> 1) + 1), up = k % 2; for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) P.px(x - (bw >> 1) + i, yb - bh + 2 + j - (up ? (i * r / bw) | 0 : 0), C.R[j === 0 ? 4 : j === bh - 1 ? 1 : i % 4 === 1 ? 3 : 2]); },
+  spar(P, x, yb, r, k, C) { const len = 5 + r * 2, rise = k % 2 ? r : 0; for (let i = 0; i < len; i++) { const xx = x - (len >> 1) + i, yy = yb + 1 - Math.round(i / len * rise); P.px(xx, yy - 1, C.R[i === len - 1 ? 3 : 4]); P.px(xx, yy, C.R[i % 5 === 3 ? 1 : 2]); if (r > 2) P.px(xx, yy + 1, C.R[1]); } },
+  book(P, x, yb, r, k, C) { const cv = kHex(RUBBLE_BOOKS[(k * 3 + (C.s % 7)) % RUBBLE_BOOKS.length]), pg = kHex('#e8dcc0');
+    if (k % 3 === 0) for (let j = 0; j < 6; j++) { const xx = x + ((5 - j) >> 1); P.px(xx, yb - 4 + j, kTone(cv, -0.3)); P.px(xx + 1, yb - 4 + j, cv); P.px(xx + 2, yb - 4 + j, j === 0 ? kTone(cv, 0.3) : pg); } // one standing, leaning
+    else { const bw = 5 + (k % 2); for (let i = 0; i < bw; i++) { P.px(x - 2 + i, yb - 1, i === bw - 1 ? pg : kTone(cv, 0.3)); P.px(x - 2 + i, yb, i === bw - 1 ? kTone(pg, -0.2) : cv); P.px(x - 2 + i, yb + 1, kTone(cv, -0.35)); } if (r > 2) for (let i = 0; i < bw - 1; i++) { P.px(x - 1 + i, yb - 3, kTone(pg, 0.1)); P.px(x - 1 + i, yb - 2, kTone(cv, -0.2)); } } // one lying shut, another on it
+    if (k % 2) { P.px(x + 6, yb, pg); P.px(x + 7, yb, pg); P.px(x + 7, yb - 1, kTone(pg, 0.2)); } }, // a loose page
+  sheet(P, x, yb, r, k, C) { const len = 3 + (k % 3); for (let i = 0; i < len; i++) P.px(x + i, yb, C.R[i === 0 ? 2 : 4]); if (k % 2) P.px(x + len - 1, yb - 1, C.R[3]); P.px(x + 1, yb + 1, C.R[1]); },
+  shard(P, x, yb, r, k, C) { const hh = Math.max(3, Math.round(r * 1.7)), bw = r + 2, lean = (k % 3) - 1; for (let j = 0; j < hh; j++) { const ww = Math.max(1, Math.round(bw * (1 - j / hh))), x0 = x - (ww >> 1) + Math.round(lean * j * 0.4); for (let i = 0; i < ww; i++) P.px(x0 + i, yb + 1 - j, C.R[j === hh - 1 ? 4 : i === ww - 1 ? 4 : i === 0 ? 1 : i >= ww - 2 ? 3 : 2]); } },
+  clod(P, x, yb, r, k, C) { const rx = r * 1.5 + 0.5, ry = Math.max(1.2, r * 0.6), sod = C.cap && k % 3 !== 1; for (let j = -Math.ceil(ry); j <= 1; j++) for (let i = -Math.ceil(rx); i <= Math.ceil(rx); i++) { const q = (i / rx) * (i / rx) + (j / ry) * (j / ry); if (j < 0 ? q > 1 : Math.abs(i) > rx) continue; const top = j < 0 && (i / rx) * (i / rx) + ((j - 1) / ry) * ((j - 1) / ry) > 1; P.px(x + i, yb + j, top ? (sod ? C.cap[nH(x + i, 2, C.s) > 0.5 ? 3 : 2] : C.R[3]) : C.R[i < -rx * 0.5 || j > 0 ? 1 : nH(x + i, yb + j, C.s) > 0.8 ? 3 : 2]); } },
+};
+// lumps of what the bank is made of, lying on the bed from its foot (x0) out to x1: fewer and smaller the further out, each a little sunk in.
+// Sand and snow do not break into lumps: they lie over the bed in streaks ('drift').
+function bankRubble(P, B, K, kind, x0, x1) {
+  const TF = T_BANK.foot, s = B.s + 77, wl = B.wl, C = { R: K.M.R, R2: K.R2, s, cap: K.cap ? K.cap.R : null };
+  if (kind === 'drift') { for (let k = 0; k < TF.rubble * 2; k++) { const f = (k + 0.2 + 0.6 * nH(k, 1, s)) / (TF.rubble * 2), x = Math.round(x0 + (x1 - x0) * f), len = Math.max(2, Math.round((3 + nH(k, 2, s) * 7) * (1 - f * 0.6))); for (let i = 0; i < len; i++) { const xx = x + i, yy = wl + B.bed(xx); if (yy < P.h - 1 && xx < P.w && nH(xx, k, s) > 0.2) { P.px(xx, yy, C.R[i === 0 || nH(xx, 3, s) > 0.7 ? 3 : 2]); if (f < 0.35 && nH(xx, 4, s) > 0.55) P.px(xx, yy + 1, C.R[2]); } } } return; }
+  const fn = RUBBLE_DRAW[kind]; if (!fn) return;
+  for (let k = 0; k < TF.rubble; k++) { const f = (k + 0.2 + 0.6 * nH(k, 1, s)) / TF.rubble, x = Math.round(x0 + 3 + (x1 - x0 - 6) * Math.pow(f, 1.5)), r = Math.max(1, Math.round(TF.lump * (1 - f * 0.72) * (0.7 + 0.6 * nH(k, 2, s)))), yb = wl + B.bed(x);
+    if (x < 2 || x > P.w - 3 || yb >= P.h - 2 || Math.abs(B.bed(x + 3) - B.bed(x - 3)) > 9) continue; // nothing lies on a bed that steep, or out of the picture
+    fn(P, x, yb, r, k, C); }
+}
+
 // things a bank's description may ask for once everything on it is painted (o.post: ['mirror', ...])
 const BANKPOST = {};
 // the things beside him at another of the island's spots: the same things, another of them nearest (one fixed by `at` stays where it is)
 function bankTurned(things, turn) { if (!turn) return things; const fixed = t => Array.isArray(t) && t[1] && t[1].at != null, free = things.filter(t => !fixed(t)), k = turn % Math.max(1, free.length); if (free.length < 2 || !k) return things; const turned = free.slice(k).concat(free.slice(0, k)); let j = 0; return things.map(t => fixed(t) ? t : turned[j++]); }
 function bankSprite(l, noSeat) {
-  const bw = shoreW, dep = clamp(H - SURF, 24, T_BANK.depth), turn = noSeat ? 0 : spotTurn(l), key = l.id + '|' + bw + '|' + dep + (noSeat ? '|n' : '') + '|' + turn; let C = BANK_C.get(key); if (C) return C; // turn: which of the island's spots this is, so each shows another stretch of the same shore
+  const bw = shoreW, dep = clamp(H - SURF, 24, T_BANK.depth), sp = l.noFish ? null : spotShown(l), turn = noSeat ? 0 : spotTurn(l), key = l.id + '|' + bw + '|' + dep + (noSeat ? '|n' : '') + '|' + turn + '|' + (sp ? sp.id : '') + '|' + W + '|' + SW; let C = BANK_C.get(key); if (C) return C; // turn: which of the island's spots this is, so each shows another stretch of the same shore; and the bank goes into that spot's own bed
   if (BANK_C.size > 7) BANK_C.delete(BANK_C.keys().next().value);
-  const o = (typeof hidBank === 'function' && hidBank(l)) || bankOf(l), F = BANKFORM[o.form] || BANKFORM.beach, s = groundSeed(l) % 9973, u = T_BANK.u, w = bw + T_BANK.pad, wl = T_BANK.room, h = wl + dep, P = new Paint(w, h); P.seed = s; /* a hidden water has its own bank (hidBank) */
-  const top = new Float32Array(w).fill(NaN), thick = new Float32Array(w).fill(1e9), E = F.edge ? bw - T_BANK.back : bw, deep = F.under === 'deep';
+  const o = (typeof hidBank === 'function' && hidBank(l)) || bankOf(l), F = BANKFORM[o.form] || BANKFORM.beach, s = groundSeed(l) % 9973, u = T_BANK.u, TF = T_BANK.foot, wl = T_BANK.room, h = wl + dep; /* a hidden water has its own bank (hidBank) */
+  const E = F.edge ? bw - T_BANK.back : bw, deep = F.under === 'deep', foot = bankFoot(l, o); // how it meets the bed: the island's own ground, a wall, piles, or not at all
+  let V = null; try { if (sp && sp.kind !== 'open') V = spotSprite(l, sp); } catch (e) { console.error('bank bed', l.id, e); }
+  const fl0 = FLOORS[l.id] || FLOORS.sea, bedAt = x => V ? V.bed[clamp(x | 0, 0, V.bed.length - 1)] : Math.max(0, (fl0.f(x) | 0) - SURF); // the bed under the water at a column: the spot's own, or the island's old floor where there is no spot (the spaceport's apron)
+  const pad = foot === 'ground' ? Math.max(T_BANK.pad, Math.ceil(T_BANK.fall[0] + Math.max(0, dep - T_BANK.fall[0] * T_BANK.fall[1]) / TF.under) + TF.band + 8, T_BANK.fall[0] + TF.spill + 12) : foot ? T_BANK.pad + TF.spill : T_BANK.pad;
+  const w = bw + pad, P = new Paint(w, h); P.seed = s;
+  const top = new Float32Array(w).fill(NaN), thick = new Float32Array(w).fill(1e9);
   F.top(top, bw, o, s, thick);
-  if (!deep) { for (let x = E; x < bw; x++) top[x] = 0; for (let x = bw; x < Math.min(w, bw + T_BANK.fall[0]); x++) top[x] = -(x - bw) * T_BANK.fall[1]; }
+  let flank = null;
+  if (!deep) { for (let x = E; x < bw; x++) top[x] = 0;
+    if (foot === 'ground') { flank = bankFlank(o, bw, w, s); for (let x = bw; x < w; x++) top[x] = -flank[x]; } // the island's own flank, going on down
+    else for (let x = bw; x < Math.min(w, bw + T_BANK.fall[0]); x++) top[x] = -(x - bw) * T_BANK.fall[1]; }
+  else if (foot === 'wall') for (let x = 0; x < E; x++) { if (top[x] !== top[x]) continue; thick[x] = bankUp(top[x]) + bedAt(x) + Math.round(TF.bury[0] + nH(Math.floor((x + T_BANK.xo) / TF.block), 5, s) * (TF.bury[1] - TF.bury[0])); } // a wall stands on the bed, sunk into it block by block
   const K = bankStuff(o, F), gyRaw = x => wl - bankUp(top[x]), gy = x => wl - bankUp(top[clamp(x | 0, 0, E - 1)]);
-  bankBody(P, top, thick, wl, K, s, T_BANK.xo, 0);
-  const B = { P, o, s, u, bw, E, w, h, wl, top, gy, xr: deep ? E : bw, deep, l, rim: [] };
-  for (let x = Math.max(0, E - 44); x < w; x++) { const hh = top[x]; if (hh !== hh) break; const y0 = gyRaw(x), hr = x + 1 < w ? top[x + 1] : NaN, yn = hr === hr ? gyRaw(x + 1) : Math.min(h, y0 + thick[x]); B.rim.push([x, y0 - 1, 0]); for (let y = y0; y < yn - 1; y++) B.rim.push([x + 1, y, 1]); }
+  bankBody(P, top, thick, wl, K, s, T_BANK.xo, 0, flank ? bw : w);
+  if (flank) bankUnder(P, flank, bedAt, bw, wl, K, s); else if (foot === 'wall') bankSilt(P, top, thick, E, wl, s);
+  const B = { P, o, s, u, bw, E, w, h, wl, top, gy, xr: deep ? E : bw, deep, l, rim: [], bed: bedAt, foot };
+  for (let x = Math.max(0, E - 44), xe = Math.min(w, bw + T_BANK.fall[0]); x < xe; x++) { const hh = top[x]; if (hh !== hh) break; if (flank && x > bw + 3 && -hh > bedAt(x) + 3) break; // the outline ends where the flank goes under the bed
+    const y0 = gyRaw(x), hr = x + 1 < w ? top[x + 1] : NaN, yn = hr === hr ? gyRaw(x + 1) : flank ? y0 : Math.min(h, y0 + thick[x]); B.rim.push([x, y0 - 1, 0]); for (let y = y0; y < yn - 1; y++) B.rim.push([x + 1, y, 1]); }
   o.matc = kCssHex(K.M.R[2]); if (K.cap) o.capc = kCssHex(K.cap.R[2]);
   try {
     if (BANKDETAIL[o.form]) BANKDETAIL[o.form](P, B, o);
     for (const e of [].concat(o.edge || [])) { const nm = Array.isArray(e) ? e[0] : e, fn = EDGE[nm]; if (fn) fn(P, B, (Array.isArray(e) && e[1]) || {}); else console.warn('no such edge:', nm); }
     for (const e of [].concat(o.strew || [])) { const nm = Array.isArray(e) ? e[0] : e, fn = STREW[nm]; if (fn) fn(P, B, (Array.isArray(e) && e[1]) || {}); else console.warn('no such strew:', nm); }
     if (o.paint) o.paint(P, B, o);
+    const rk = !foot || o.rubble === false ? null : o.rubble || RUBBLE_FORM[o.form] || RUBBLE[K.tex] || null; // the island's own rubble on the bed off its foot
+    if (rk && flank) { let xf = bw + 3; while (xf < w - 6 && flank[xf] <= bedAt(xf) + 2) xf++; if (xf < bw + T_BANK.fall[0] + 14) bankRubble(P, B, K, rk, xf, Math.min(w - 3, xf + TF.spill)); } // from where its flank goes under the bed (no bed in reach off a deep spot: nothing)
+    else if (rk && foot === 'wall') bankRubble(P, B, K, rk, E, Math.min(w - 3, E + TF.spill));
   } catch (e) { console.error('bank', l.id, e); }
   bankWet(P, wl, l);
   // where he sits, and what he sits on
@@ -20738,7 +20840,7 @@ Object.assign(EDGE, {
   // water tearing past along the bank
   race(P, B, o) { const wl = B.wl, x0 = B.xr; P.em.push({ k: 'fn', x: x0, y: wl, wide: true, draw: (x, y, t) => { g.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 7; k++) { const p = ((t / (o.ms || 900) + k / 7) % 1), xx = x + 2 + p * 38, yy = y - 1 + (k % 3); g.fillRect(xx | 0, yy, 3 + (k % 2) * 2, 1); } g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x - 1, y - 2 - ((t / 160 | 0) % 2), 3, 2); } }); },
   // something lying on the bed under the water off the bank (thing: a VPROP; out: how far off)
-  sunk(P, B, o) { const fn = VPROP[o.thing || 'anchor']; if (!fn) return; const x = B.xr + (o.out || 10), y = B.deep ? B.wl + 84 : B.wl + Math.min(62, Math.round((x - B.bw) * T_BANK.fall[1])) + 2; if (y < P.h - 2) fn(P, x, Math.min(P.h - 1, y), o.u || Math.round(B.u * 0.8), o.o || {}); },
+  sunk(P, B, o) { const fn = VPROP[o.thing || 'anchor']; if (!fn) return; const x = B.xr + (o.out || 10), y = B.bed ? B.wl + B.bed(x) + 1 : B.deep ? B.wl + 84 : B.wl + Math.min(62, Math.round((x - B.bw) * T_BANK.fall[1])) + 2; if (y < P.h - 2) fn(P, x, Math.min(P.h - 1, y), o.u || Math.round(B.u * 0.8), o.o || {}); },
   // a pipe or a sluice in the face with water falling from it
   spout(P, B, o) { const x = B.xr, y = B.gy(B.E - 1) + (o.down || 5), c = kHex(o.c || '#3a3a42'); P.rect(x - 2, y, 5, 3, c); P.px(x + 2, y + 1, kHex('#1a1a20')); P.em.push({ k: 'fall', x: x + 2, y: y + 2, w: 2, h: Math.max(3, B.wl - y - 2) }); },
 });
@@ -20845,7 +20947,7 @@ BANKFORM.columns = { keep: true, tex: 'board', edge: true, top(h, bw, o, s) { co
 BANKFORM.cloud = { keep: true, tex: 'cloud', edge: true, under: 'deep', body: 'float', top(h, bw, o, s, th) { const e = o.high || 8, E = bw - T_BANK.back; for (let x = 0; x < E; x++) { const X = x + T_BANK.xo; h[x] = e + 2.2 * Math.abs(Math.sin(X * 0.11 + s)) + 1.2 * Math.abs(Math.sin(X * 0.27 + s * 2)) - Math.max(0, x - E + 5) * 0.8; th[x] = h[x] + 7 + 5 * Math.abs(Math.sin(X * 0.09 + s * 3)) + 3 * Math.abs(Math.sin(X * 0.23 + s)); } } };
 BANKFORM.slab = { keep: true, tex: 'smooth', edge: true, under: 'deep', body: 'float', top(h, bw, o, s, th) { const e = o.high || 8, E = bw - T_BANK.back; for (let x = 0; x < E; x++) { h[x] = e; th[x] = o.thick || 4; } } };
 BANKFORM.table = { keep: true, tex: 'smooth', edge: true, under: 'deep', body: 'float', top(h, bw, o, s, th) { const e = o.high || 11, E = bw - T_BANK.back; for (let x = 0; x < E; x++) { h[x] = e; th[x] = 3; } } };
-BANKDETAIL.table = (P, B, o) => { const C = kRamp(o.matc), hem = kHex(o.hem || '#c8a040'), L = kRamp(o.leg || '#6a4630'), e = B.E, y = B.gy(0), per = 46; for (let x = B.ground ? (e - 1) % per : e - 8; x > 2; x -= per) for (let j = 3; j < P.h - y; j++) { const ww = (j % 14 < 4) ? 3 : 2; P.rect(x - ww + 1, y + j, ww * 2, 1, L[2]); P.px(x - ww + 1, y + j, L[1]); P.px(x + ww, y + j, L[3]); }
+BANKDETAIL.table = (P, B, o) => { const C = kRamp(o.matc), hem = kHex(o.hem || '#c8a040'), L = kRamp(o.leg || '#6a4630'), e = B.E, y = B.gy(0), per = 46; for (let x = B.ground ? (e - 1) % per : e - 8; x > 2; x -= per) for (let j = 3, end = B.bed && B.foot === 'piles' ? Math.min(P.h, B.wl + B.bed(x) + T_BANK.foot.drive) : P.h; j < end - y; j++) { const ww = (j % 14 < 4) ? 3 : 2; P.rect(x - ww + 1, y + j, ww * 2, 1, L[2]); P.px(x - ww + 1, y + j, L[1]); P.px(x + ww, y + j, L[3]); }
   for (let x = 0; x < e + 1; x++) { const X = x + T_BANK.xo, len = 9 + Math.round(3 * Math.abs(Math.sin(X * 0.2))); for (let j = 3; j < len; j++) P.px(x, y + j, X % 6 === 0 ? C[1] : X % 6 === 3 ? C[4] : C[3]); P.px(x, y + len, hem); if (X % 3 === 0) P.px(x, y + len - 2, hem); } };
 // --- once everything is painted: a looking-glass under the bank, a line of shadow across it, two shadows to everything ---
 Object.assign(BANKPOST, {
@@ -21006,7 +21108,7 @@ Object.assign(GROUND_STREW, { tally: 1, lacing: 1, tinyshrines: 1 });
 // --- once everything is painted ---
 Object.assign(BANKPOST, {
   // turn the bank (or the landward part of it) into a pencil drawing on paper
-  sketch(P, B, o) { const w = P.w, xl = Math.min(w, Math.round((o.at == null ? 1 : o.at) * w)), paper = kHex(o.paper || '#f0ead8'), pen = kHex(o.pen || '#5a5a66'), src = P.d.slice(); const df = (a, b) => Math.abs((a & 255) - (b & 255)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs(((a >> 16) & 255) - ((b >> 16) & 255)); for (let y = 0; y < P.h - 1; y++) for (let x = 0; x < xl - 1; x++) { const i = y * w + x, c = src[i]; if ((c >>> 24) !== 255) continue; const r = src[i + 1], dn = src[i + w], up = y > 0 ? src[i - w] : 0; P.d[i] = !(r >>> 24) || !(up >>> 24) || df(c, r) > 110 || df(c, dn) > 110 ? pen : (nH(x, y, 3) > 0.985 ? kTone(paper, -0.15) : paper); } },
+  sketch(P, B, o) { const w = P.w, xl = o.at == null ? w : Math.min(w, Math.round(o.at * (B.bw + T_BANK.pad))), paper = kHex(o.paper || '#f0ead8'), pen = kHex(o.pen || '#5a5a66'), src = P.d.slice(); const df = (a, b) => Math.abs((a & 255) - (b & 255)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs(((a >> 16) & 255) - ((b >> 16) & 255)); for (let y = 0; y < P.h - 1; y++) for (let x = 0; x < xl - 1; x++) { const i = y * w + x, c = src[i]; if ((c >>> 24) !== 255) continue; const r = src[i + 1], dn = src[i + w], up = y > 0 ? src[i - w] : 0; P.d[i] = !(r >>> 24) || !(up >>> 24) || df(c, r) > 110 || df(c, dn) > 110 ? pen : (nH(x, y, 3) > 0.985 ? kTone(paper, -0.15) : paper); } },
   // a wash of one colour over the whole bank (a low gold light, a white noon)
   tint(P, B, o) { const c = kHex(o.c || '#ffd880'), a = o.a == null ? 0.16 : o.a; for (let i = 0; i < P.d.length; i++) if ((P.d[i] >>> 24) === 255) P.d[i] = kMix(P.d[i], c, a); },
   // a line of dead weed a yard above the water, across everything
@@ -22060,7 +22162,7 @@ function SpotB(l, sp) {
   this.F = new Paint(this.w, this.h); this.F.seed = this.s; this.top = new Float32Array(this.w).fill(this.h + 4);
   const fl = FLOORS[l.id] || FLOORS.sea, wt = wildTone(l); this.near = fl.near; this.deep = fl.deep; this.kDeep = kRGB(fl.deep[0], fl.deep[1], fl.deep[2]);
   this.noBank = l.id === 'trench' || sp.kind === 'open'; // fished from your own boat: no shore for the bed to come up to
-  this.rock = kRamp(wt.rock || kRGB(fl.near[0] * 0.7 + 44, fl.near[1] * 0.7 + 44, fl.near[2] * 0.7 + 48)); this.deepBank = sp.hidden ? false : bankDeep(l);
+  this.rock = kRamp(wt.rock || kRGB(fl.near[0] * 0.7 + 44, fl.near[1] * 0.7 + 44, fl.near[2] * 0.7 + 48)); this.deepBank = sp.hidden ? false : bankDeep(l); this.wallBank = !sp.hidden && bankFoot(l) === 'wall';
   this.x0 = shoreW + T_SPOT.clear; this.x1 = W - 3; this.floats = [0, 1, 2, 3].map(floatX); this.n = Math.max(1, (this.x1 - this.x0) / 130);
   this.bedTex = 'sand'; this.bedC = null; this.lit = 0; this.fish = 0; this.tint = null; this.mods = [];
   const cold = climateOf(l) === 'cold'; this.pal = cold ? ['#c8a8a0', '#a8b8c0', '#d8c8b0', '#b89a8a'] : [['#e07a6a', '#f0b040', '#c85aa0', '#6ac8b8'], ['#f4d8c8', '#8a6ad8', '#e8904a', '#5aa8d8'], ['#d85a5a', '#f0d060', '#a878c8', '#68c098']][this.s % 3];
@@ -22079,7 +22181,8 @@ SpotB.prototype = {
     for (let x = 0; x < this.w; x++) {
       let d = D ? D[0] + (D[1] - D[0]) * n1(x * 0.022 + 3, s) + (n1(x * 0.11, s + 5) - 0.5) * rel * 2 : 60 + Math.max(0, x - sw - 20) * (o.fall || 3.2);
       for (const m of this.mods) d = m(x, d); if (o.f) d = o.f(x, d); // what the spot's name does to the bed first, then the shape its kind lays on that
-      if (this.noBank) d = D ? Math.max(d, 80) : 110 + x * 0.8; else if (this.deepBank) { const k = clamp((x - sw) / 50, 0, 1), kk = k * k * (3 - 2 * k); d = Math.max(d, 56) * (1 - kk) + d * kk; } else d = x < sw ? 0 : Math.min(d, (x - sw) * 2.5);
+      if (this.noBank) d = D ? Math.max(d, 80) : 110 + x * 0.8; else if (this.deepBank) { const k = clamp((x - sw) / 50, 0, 1), kk = k * k * (3 - 2 * k); d = Math.max(d, 56) * (1 - kk) + d * kk; if (this.wallBank && x >= sw - T_BANK.back) { const q = 1 - clamp((x - sw + T_BANK.back) / T_BANK.foot.drift[1], 0, 1); d -= T_BANK.foot.drift[0] * q * q * (0.75 + 0.5 * n1(x * 0.37, s + 9)); } } // the bed's stuff is banked against the face of a wall
+      else d = x < sw ? 0 : Math.min(d, (x - sw) * 2.5);
       this.top[x] = up + Math.max(0, d);
     }
     this.bedTex = o.tex || 'sand'; if (o.c) this.bedC = o.c;
@@ -22269,7 +22372,8 @@ SpotB.prototype = {
     const fd = F.d, pd = P.d, kd = this.kDeep; for (let y = 0; y < h; y++) { const wet = y > up ? clamp(0.16 + (y - up) / 140, 0, 0.72) : 0; for (let x = 0; x < w; x++) { const c = fd[y * w + x]; if ((c >>> 24) === 255) pd[y * w + x] = wet ? kMix(c, kd, wet) : c; } }
     // where something stands through the surface: a wet line, and a fleck of foam either side
     if (up > 0 && up < h - 1) for (let x = 1; x < w - 1; x++) { if ((fd[(up - 1) * w + x] >>> 24) !== 255 || (fd[(up + 1) * w + x] >>> 24) !== 255) continue; pd[up * w + x] = kMix(pd[up * w + x], 0xff181010, 0.45); if ((fd[(up - 1) * w + x - 1] >>> 24) !== 255 && nH(x, 1, s) > 0.3) pd[up * w + x - 1] = 0xffffffff; if ((fd[(up - 1) * w + x + 1] >>> 24) !== 255 && nH(x, 2, s) > 0.3) pd[up * w + x + 1] = 0xffffffff; }
-    return { cv: P.canvas(), dark: nightShape(P), glow: F.glowCanvas(), em: F.em, up, lit: this.lit, fish: this.fish || clamp(shallow - 6, 12, 54), tint: this.tint };
+    const bed = new Int16Array(w); for (let x = 0; x < w; x++) bed[x] = Math.max(0, Math.round(this.top[x]) - up); // the bed's line, for the bank that goes into it
+    return { cv: P.canvas(), dark: nightShape(P), glow: F.glowCanvas(), em: F.em, up, lit: this.lit, fish: this.fish || clamp(shallow - 6, 12, 54), tint: this.tint, bed };
   },
 };
 // --- each kind of water, and what a spot's own name adds to it ---
@@ -22345,11 +22449,18 @@ function spotLife(B) {
   else if (k === 'lake' || k === 'pond' || k === 'river') { if (r < 0.55) B.bird(r < 0.3 ? 'duck' : cold ? 'goose' : 'duck', x, 2, fl); }
   else if (k === 'flats' || k === 'marsh' || k === 'saltflat') { if (r < 0.55) B.bird(l.id === 'flamingo' ? 'flamingo' : r < 0.3 ? 'heron' : cold ? 'gull' : 'heron', x, Math.min(5, B.bedY(x) - B.up), fl); }
 }
+// the island's own stuff lies about its waters too: a few small pieces of what its bank is made of, out on the bed past the rubble at its foot
+function spotRubble(B) {
+  const l = B.l; if (B.noBank || B.sp.hidden) return; const o = bankOf(l), F = BANKFORM[o.form] || BANKFORM.beach; if (!bankFoot(l, o)) return;
+  const K = bankStuff(o, F), fn = RUBBLE_DRAW[o.rubble === false ? '' : o.rubble || RUBBLE_FORM[o.form] || RUBBLE[K.tex]]; if (!fn) return;
+  const C = { R: K.M.R, R2: K.R2, s: B.s + 177, cap: K.cap ? K.cap.R : null }; let k = 3;
+  for (const x of B.xs(T_BANK.foot.far * B.n, 71, 6, shoreW + T_BANK.fall[0] + T_BANK.foot.spill + 8)) { const yb = B.bedY(x); k++; if (yb < B.h - 3 && Math.abs(B.bedY(x + 3) - B.bedY(x - 3)) <= 7) fn(B.F, x, yb, 1 + (nH(x, 5, B.s) > 0.6 ? 1 : 0), k, C); }
+}
 const SPOT_C = new Map();
 function spotSprite(l, sp) {
   const key = l.id + '|' + sp.id + '|' + W + '|' + H + '|' + SURF + '|' + shoreW + '|' + SW; let C = SPOT_C.get(key); if (C) return C; if (SPOT_C.size >= T_SPOT.keep) SPOT_C.delete(SPOT_C.keys().next().value);
   const B = new SpotB(l, sp), kind = SPOTKIND[sp.kind] || SPOTKIND.shore, nm = sp.name || '';
-  try { for (const [re, mod] of SPOTBED) if (re.test(nm)) { B.mods.push(mod(B)); break; } if (sp.hidden === 'up') spotFarBank(B); kind(B); if (sp.hidden === 'down' && sp.kind !== 'cave' && !B.caveIsle) B.roof(); spotExtras(B); if (!sp.hidden) spotLife(B); } catch (e) { console.error('spot', l.id, sp.id, e); if (B.top[0] > B.h) B.bed({ D: [56, 70] }); }
+  try { for (const [re, mod] of SPOTBED) if (re.test(nm)) { B.mods.push(mod(B)); break; } if (sp.hidden === 'up') spotFarBank(B); kind(B); if (sp.hidden === 'down' && sp.kind !== 'cave' && !B.caveIsle) B.roof(); spotExtras(B); spotRubble(B); if (!sp.hidden) spotLife(B); } catch (e) { console.error('spot', l.id, sp.id, e); if (B.top[0] > B.h) B.bed({ D: [56, 70] }); }
   C = B.finish(); SPOT_C.set(key, C); return C;
 }
 // the spot the shore of island l shows: the one being fished, or its first when it is seen from elsewhere (a landfall, a cutscene)
@@ -23710,7 +23821,7 @@ bankSay({
   frozenlightning: { form: 'beach', mat: '#d8e8f0', tex: 'glass', seat: 'ice', lit: 0.8, strew: [['glints', { n: 3 }]], edge: [['bolt', {}]], things: [['rod'], ['crystals', { c: '#e8f4fc' }], ['rod', {}], ['crystals']] },
   returning: { form: 'quay', mat: '#9a948a', seat: 'keg', edge: ['fenders', ['ring', {}], ['post', { rope: true, on: 'gull' }]], things: [['shipwheel'], ['table'], ['kegs'], ['signalmast', { flags: ['#c03030', '#3060c0', '#e8c040', '#3a8a4a'] }], ['anchor']] },
   fishnursery: { form: 'ledge', mat: '#e0d8c8', tex: 'coral', seat: 'bucket', strew: [['pools', {}]], edge: ['coral'], things: [['nest'], ['jars'], ['baskets'], ['tool', { kind: 'gaff' }]] },
-  maperror: { form: 'spit', mat: '#e8dcb8', tex: 'chart', seat: 'books', post: [['sketch', { at: 1 }]], things: [['easel'], ['signpost'], ['inkpot'], ['notice']] },
+  maperror: { form: 'spit', mat: '#e8dcb8', tex: 'chart', seat: 'books', hard: true, post: [['sketch', { at: 1 }]], things: [['easel'], ['signpost'], ['inkpot'], ['notice']] },
   worldkeel: { form: 'ledge', mat: '#2a2622', tex: 'plank', q: { ph: 7 }, seat: 'keg', edge: [['stain', { c: '#5a9a7a', up: 3, down: 18 }]], things: [['cauldron'], ['tool', { kind: 'pick', h: 1.2 }], ['kegs', { c: '#1e1c1a' }], ['ladder'], ['coil']] },
   spentwishes: { form: 'beach', mat: '#6a7a5a', tex: 'cobble', q: { cw: 4, ch: 2 }, core: false, seat: 'chest', strew: [['bits', { cs: ['#c8a040', '#8a8a90', '#3a6a4a', '#2a2a2a'], w: [2, 2], h: [1, 1], per: 3 }], ['glints', { c: '#e8e0b0' }]], edge: [['leap', { c: '#e8c040', every: 5200 }]], things: [['well'], ['coins'], ['chest'], ['coins', {}]] },
   wrongsea: { form: 'spit', mat: '#d8c898', seat: 'crate', strew: [['tufts', { c: '#6a9a48', n: 1.6, h: 6, to: 0.6 }]], things: [['rushes', { h: 1.6 }], ['frog'], ['pump'], ['boat'], ['rushes', {}]] },
