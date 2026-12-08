@@ -299,6 +299,20 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 .fightbox canvas{width:176px;height:auto;border:2px solid var(--edge)}
 .fightbox .fname{font-family:var(--display);font-size:9px;color:var(--brass);text-align:center;max-width:176px;line-height:1.6}
 .fightbox .note{font-size:14px;max-width:176px;line-height:1.1}
+.fightbox.tro{border-color:var(--brass);box-shadow:0 0 0 2px rgba(240,192,80,.2),0 0 18px rgba(240,192,80,.22)}
+.fightbox.tro .fname{color:#ffd76a}
+.fightbox.shake{animation:fshake .45s steps(8)}
+@keyframes fshake{0%{transform:translate(0,0)}15%{transform:translate(-4px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,-2px)}60%{transform:translate(3px,2px)}75%{transform:translate(-2px,1px)}100%{transform:translate(0,0)}}
+.frun{font-family:var(--display);font-size:10px;letter-spacing:.5px;text-transform:uppercase;width:180px;padding:11px 4px;background:var(--panel-2);color:var(--brass);border:2px solid var(--brass-2);box-shadow:0 3px 0 #0b1223;touch-action:none}
+.frun.now{background:var(--brass);color:#2b1d05;border-color:#fff1b8;animation:frunNow .32s steps(2) infinite alternate}
+@keyframes frunNow{from{box-shadow:0 3px 0 var(--brass-3)}to{box-shadow:0 3px 0 var(--brass-3),0 0 12px 3px rgba(255,215,106,.85)}}
+.frun.wait{color:#7d8697;border-color:#3b4454;background:#2c3444}
+.frun.run{color:#cfe6ff;border-color:#8fb4d8;border-style:dashed;background:rgba(120,160,200,.18)}
+.frun.gone{color:#e27b5f;border-color:#7a3a30;background:#1a1418 linear-gradient(118deg,transparent 0 31%,#e27b5f 31% 32.5%,transparent 32.5% 58%,#7a3a30 58% 59.5%,transparent 59.5%);box-shadow:none;text-decoration:line-through}
+.card.catch.tro{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.25),0 0 26px rgba(255,215,106,.3)}
+.card.catch.tro .head{color:#ffd76a;animation:troHead 1.1s steps(4) infinite alternate}
+@keyframes troHead{from{text-shadow:3px 3px 0 #2b1d05}to{text-shadow:3px 3px 0 #2b1d05,0 0 14px rgba(255,215,106,.8)}}
+.trot{color:#ffd76a;font-weight:normal}.nb{white-space:nowrap}
 #tip{position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#0e1730;border:2px solid var(--brass);box-shadow:0 4px 0 rgba(0,0,0,.5);padding:7px 9px 8px;font-size:17px;line-height:1.15;color:var(--text);pointer-events:none;text-align:left}
 #tip b{display:block;font-family:var(--display);font-size:8px;line-height:1.4;letter-spacing:.5px;color:var(--brass);margin-bottom:4px;font-weight:normal;text-transform:uppercase}
 @media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend .kind,[data-tip]{cursor:help}}
@@ -395,6 +409,13 @@ html.land .sheet{max-height:100%;max-width:600px}
 html.land .overlay.center{align-items:flex-start;overflow:auto;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
 html.land .card{max-width:440px}
 html.land #fightWrap{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+/* a trophy's fight, phone held sideways: no room under the water for the button, so it stands beside it, under the other thumb */
+html.land .fightbox{background:rgba(11,17,34,.92)} /* sideways it lies over the panel: nothing of that shows through its words */
+html.land .fightbox.tro{grid-template-columns:auto auto;column-gap:6px}
+html.land .fightbox.tro .fname{grid-column:1/3;max-width:none}
+html.land .fightbox.tro .frun{grid-column:1;grid-row:2;width:78px;align-self:stretch;padding:4px;line-height:2}
+html.land .fightbox.tro canvas{grid-column:2;grid-row:2}
+html.land .fightbox.tro .note{grid-column:1/3;max-width:262px}
 html.land .toasts{right:360px}
 .walkrow{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:stretch}
 .walk{font-family:var(--display);font-size:16px;background:var(--panel-2);border:2px solid var(--edge);color:var(--brass);padding:14px 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -706,9 +727,10 @@ html.land #panel,html.land #ipanel,html.land #hpanel{align-self:flex-end;border-
 <div class="overlay" id="sheetWrap" style="z-index:21" hidden><div class="sheet" id="sheet"></div></div>
 <div class="overlay center" id="cardWrap" hidden><div class="card" id="card"></div></div>
 <div class="overlay center" id="fightWrap" hidden>
-  <div class="fightbox">
+  <div class="fightbox" id="fbox">
     <div class="fname" id="fname"></div>
     <canvas id="fcv" width="128" height="192"></canvas>
+    <button class="frun" id="frun" hidden>Let it run</button>
     <div class="note" style="text-align:center" id="fhint">Hold anywhere to lift the net. Let go to drop it. Keep the fish inside.</div>
   </div>
 </div>
@@ -906,7 +928,7 @@ const T_QUIET = {
   placeTimes: 2,                   // a place says its line the first times a voyage comes to it; after that only its name
   nameMs: 2600,                    // ...which stays this long
   pryHints: 3,                     // the Pry button says how it is worked for the first pries of a voyage
-  lessonGen: 2,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
+  lessonGen: 3,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
   hot: 0.5,                        // a fight at this heat or over (see T_FIGHT.heatFrom) is one the 'heat' lesson may speak of...
   hotMs: 90000,                    // ...for this long after it began
   moreHints: 4,                    // a card says "tap for more" under its price on the first cards, until it has been tapped once
@@ -9544,6 +9566,29 @@ const distName = steps => steps >= maxSteps() ? 'point blank' : DIST_NAME[Math.m
 // The fight. Easy fish are slow, lazy, and give a wider net and a fast fill; hard fish are quick and drain the bar fast.
 // netBonus: how much wider the net gets below difficulty 0.45 (a sardine at 0.1 gets ×1.35). Prologue adds a little more.
 const T_FIGHT = { netBonus: 1.6, speedBase: { dart: 0.5, other: 0.2 }, speedPerDiff: 1.5, gainBase: 0.22, gainEasy: 0.3, drainBase: 0.05, drainPerDiff: 0.32, netAccelUp: 2.6, netAccelDown: 2.4, netMaxV: 1.3, prologueNet: 1.25, startEasy: 0.3, prologueGain: 0.3, prologueStart: 0.1, prologueDrain: 0.5, prologueFloor: 0.04, heatFrom: 60, heatSpan: 40, heatNet: 0.2, heatTwitch: 0.45, heatBounce: 0.25, heatSpeed: 0.3, heatRestless: 0.3 };
+// Trophies: the dearest one fish in a hundred that an island's waters give (trophyMark). A trophy is too strong to hold at first, and its
+// fight has a second thing to press. LET IT RUN pauses the duel under a pane of glass, gives the fish line (the bar falls) and tires it (its
+// strength falls, and with it how hard it fights). It thrashes now and then, and a run given then takes less line, tires it more and risks
+// less. Every run may break the pause for good, likelier with every run made before: the glass over the mechanic cracks, and that fish has
+// to be held by hand from there. Everything about it is here.
+const T_TROPHY = {
+  top: 0.01,                 // the share of what an island gives, by worth, that is a trophy
+  baits: ['scraps', 'shrimp', 'squid'], steps: 12, straySteps: 4, // ...as a rod finds it at the island's own waters over a whole day on each of these in turn (one bait of each class); how finely a species' size range is cut for the sum, and a stray's
+  floor: 0.5, hard: 0.1,     // a trophy fights like one: at full strength its difficulty is at least floor, and hard is added (0.99 at most)
+  spent: 0.45, heatSpent: 0.35, // spent, it fights at this share of that, and the heat of its price (a narrow, twitchy net) is down to this share
+  pace: 0.5, start: 0.45,    // the bar moves at this share of an ordinary fight's rate (a trophy is a long fight), and starts here
+  reel: 0.3,                 // at full strength the bar fills at only this share of that even with the fish in the net: it has to be tired before it can be brought in
+  tireIn: 0.012,             // strength it loses for every second it is held in the net
+  tough: 0.5,                // a harder fish tires less by a run: × (1 − tough × how far its difficulty stands between floor + hard and 0.99)
+  run: { ms: 1700, cost: 0.15, tire: 0.11, cool: 900, need: 0.05, grace: 450, daze: 1500 }, // letting it run: how long the pause lasts, the line it takes, the strength it costs the fish, the wait before another, the line that must be left over, the slack moment after, and how long it is dazed when it comes back (it fights as if spent, and gathers itself again over this)
+  clean: { cost: 0.55, tire: 1.7, crack: 0.5 }, // a run given while it thrashes: × the line, × the tiring, × the risk
+  surge: { first: [1400, 2400], every: [3600, 5600], keen: 0.6, tell: 800, ms: 1500, speed: 2.1, flip: [220, 420], drain: 1.5, until: 0.2 }, // it thrashes: ms to the first, ms between (× keen at full strength, the whole of it when it is spent), how long it gathers itself (the tell), how long it lasts, × its speed at full strength, how often it turns, × the drain while it is out of the net; under `until` of its strength it has none left in it
+  crack: { base: 0.015, step: 0.015, max: 0.12, at: 0.4, ms: 750, tire: 0.5, grace: 350 }, // the pause breaks: odds on the first run, + step for every run made before, max at most; it breaks this far into the run, the cracks spread over ms, the fish has tired by only this share of that run, and the moment of slack after
+  legend: { tire: 0.75, crack: 1.5 }, // a legend: a run tires it by only this share, and the pause is this much likelier to break on it
+  wear: 4,                   // hairlines on the glass: one for every run made, this many at most
+  hints: 3,                  // the first trophy fights of a voyage say how it is done
+  lessonMs: 150000,          // how long after a trophy fight (or its card put away) its lesson is still due
+};
 // heat: how much the fish is worth, 0 at $60 and 1 at $2,400 (heatFrom × heatSpan). A valuable fish gets a narrower net that is twitchier and bounces harder, and it moves faster and changes its mind more often. // the prologue's fights are easy but not quick: the bar starts near empty, fills slowly and never quite empties, so the first fish takes 8-10 s and cannot be lost
 // How long a hooked fish holds before it spits the hook: the base window, stretched up to ×2.8 for the easiest fish (and ×1.5 more in the prologue).
 const hitWindowFor = sp => T.hitWindow * (1 + Math.max(0, 0.45 - (sp.diff || 0)) * 4) * (S.prologue ? 1.5 : 1);
@@ -12010,6 +12055,53 @@ function dealTape(l, d) {
 }
 // the first time on an island with owners: what the engine in the village is
 function factorTell() {} // what the engine in the village is: a lesson now (LESSON.factor), said on the strip the first time an island has owners
+// ---------- trophies ----------
+// An island's trophy mark: the worth that only the dearest T_TROPHY.top of its fish reach. "Its fish" are what a rod lands at its own
+// waters over a whole day on each of the three classes of bait in turn (T_TROPHY.baits), every water of its shore alike and each as it
+// is (a private water with its own fish, luck, size and price), the hours by their length, a sky-only fish by how often its sky comes,
+// with the strays that wander in and the variants a rod lands (a large, a gigantic, an albino) in their shares; no luck but the bait's
+// and the water's, no legend (a legend is always a trophy). It is worked out once from the
+// tables and is the same for everybody, so a trophy is a thing of the island and not of the gear: scraps never reach the mark, lesser
+// bait seldom, and squid, the trophy line, offshore, a private water or dearer bait more often than one cast in a hundred.
+const TROPHY_MARK = {};
+function trophyMark(locId) {
+  if (TROPHY_MARK[locId] !== undefined) return TROPHY_MARK[locId];
+  const l = LOC[locId], TT = T_TROPHY;
+  if (!l || l.noFish || !l.spots || !l.spots.length) return TROPHY_MARK[locId] = Infinity;
+  const spots = l.spots.some(sp => !sp.boat) ? l.spots.filter(sp => !sp.boat) : l.spots, HOURS = { dawn: 2, day: 11, dusk: 2, night: 9 }, clim = CLIMATE[climateOf(l)] || {};
+  const BINS = 520, LO = Math.log(T_VALUE.floor), HI = Math.log(1e8), hist = new Float64Array(BINS); let all = 0; // a histogram over the logarithm of worth: no list to sort
+  const add = (v, w) => { hist[clamp(Math.floor((Math.log(Math.max(T_VALUE.floor, v)) - LO) / (HI - LO) * BINS), 0, BINS - 1)] += w; all += w; };
+  const VAR = [[VARIANTS.large.odds, VARIANTS.large.mult, 0.8, 0], [VARIANTS.gigantic.odds, VARIANTS.gigantic.mult, 1, 1], [VARIANTS.albino.odds, VARIANTS.albino.mult, 0, 0]], plain = 1 - VAR.reduce((a, x) => a + x[0], 0); // [how often, × worth, the least it is up its size range, always at the top of it]
+  const at = fr => sizeWorth(fr) * (fr >= 0.85 ? T_VALUE.trophy : 1);
+  const spread = (f, base, share, steps, B, tall) => { for (let k = 0; k < steps; k++) { const fr = Math.pow(Math.pow((k + 0.5) / steps, 1 / (1 + (B.size || 0))), 1 / tall), w = share / steps;
+    if (f.mutant) { add(base * at(fr), w); continue; }
+    add(base * at(fr), w * plain); for (const [o, m, lo, full] of VAR) add(base * at(full ? 1 : Math.max(fr, lo)) * m, w * o); } };
+  const strays = [...straysTo(locId)], sShare = STRAY.share / (1 + STRAY.share);
+  for (const baitId of TT.baits) { const B = BAITS[baitId], bt = B.tier, K = wonderK(locId) * (B.worth || 1);
+    const wOf = (f, w0, ph, luck) => { if (f.kind || f.legend || (f.time && !f.time.includes(ph)) || (f.minBait || 0) > bt) return 0; let w = w0;
+      if (f.weather) { let sh = 0; for (const k of f.weather) sh += clim[k] || 0; w *= sh / 100; }
+      if (bt > 0 && (f.minBait || 0) === bt) w *= 1.5;
+      return w * baitTaste(B, f, ph, 'clear') * (1 + (RARITY_RANK[rarityOf(f)] || 0) * ((B.luck || 0) + luck) * 0.5); };
+    for (const ph in HOURS) {
+      for (const sp of spots) { const mass = HOURS[ph] / spots.length, dw = waterPerk(locId, sp); let out = []; // every water as it is: a private water's own fish, luck, size and price are the island's too
+        const luck = (dw ? dw.luck : 0) + (l.wonder ? T_WONDER.luck : 0) + (l.plenty ? T_PLENTY.luck : 0) + (l.islet ? T_ISLET.luck : 0), tall = (1 + (dw ? dw.tall : 0)) * (1 + (l.plenty ? T_PLENTY.tall : 0)) * (1 + (l.islet ? T_ISLET.tall : 0)), KW = K * (dw ? dw.worth : 1);
+        const far = []; let FW = 0; for (const f of strays) { const w = wOf(f, 1, ph, luck); if (w > 0) { far.push([f, w]); FW += w; } }
+        for (const id in sp.fish) { const f = SP[id]; if (!f) continue; const w = wOf(f, (f.loc[locId] || 10) * sp.fish[id], ph, luck); if (w > 0) out.push([f, w]); }
+        if (bt > 0) { const kept = out.filter(x => kgOf(x[0], x[0].size[1], 0) >= (B.mouth || 0)); if (kept.length) out = kept;
+          const need = out.filter(x => (x[0].minBait || 0) > 0), rest = out.filter(x => !(x[0].minBait || 0)), N = need.reduce((a, x) => a + x[1], 0), R0 = rest.reduce((a, x) => a + x[1], 0);
+          if (N > 0 && R0 > N * (B.share || 1)) { const k = N * (B.share || 1) / R0; for (const x of rest) x[1] *= k; } }
+        if (dw) for (const x of out) x[1] *= dw.rank[RARITY_RANK[rarityOf(x[0])] || 0] || 1;
+        if (l.plenty) for (const x of out) x[1] *= T_PLENTY.rank.spot[RARITY_RANK[rarityOf(x[0])] || 0] || 1;
+        const tot = out.reduce((a, x) => a + x[1], 0); if (!(tot > 0)) continue;
+        for (const [f, w] of out) spread(f, worthOf('fish', f) * KW, w / tot * mass * (FW > 0 ? 1 - sShare : 1), TT.steps, B, tall);
+        if (FW > 0) for (const [f, w] of far) spread(f, worthOf('fish', f) * KW, w / FW * mass * sShare, TT.straySteps, B, tall); }
+    } }
+  if (!(all > 0)) return TROPHY_MARK[locId] = Infinity;
+  let acc = 0, b = BINS - 1; for (; b > 0; b--) { if (acc + hist[b] > all * TT.top) break; acc += hist[b]; } // the highest worth with no more than `top` of the fish above it
+  const mark = Math.exp(LO + (b + 1) / BINS * (HI - LO)), mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, mark))) - 1)); // two figures, rounded up: "anything worth $4,200 or more"
+  return TROPHY_MARK[locId] = Math.max(T_VALUE.floor, Math.ceil(mark / mag) * mag);
+}
+const isTrophy = (locId, sp, value) => !sp.kind && !S.prologue && (!!sp.legend || value >= trophyMark(locId)); // a legend is always one
 // ---------- fishing ----------
 const STRAYS = {}; // per island: the set of species that can stray in, computed once
 function straysTo(locId) {
@@ -12062,9 +12154,9 @@ function pool(locId, rig, baitId, t, spotId) {
   }
   if (bt > 0 || rig === 'trophy') { // better bait and the trophy line are for the bigger fish
     const floor = Math.max(BAITS[baitId].mouth || 0, rig === 'trophy' ? T.trophyMinKg : 0), big = x => x[0].kind || kgOf(x[0], x[0].size[1], 0) >= floor;
-    const kept = out.filter(big); if (kept.some(x => !x[0].kind)) { out.length = 0; out.push(...kept); } // too small to get the bait in its mouth (unless nothing here is bigger)
+    const kept = out.filter(big); if (kept.some(x => !x[0].kind && !x[0].legend)) { out.length = 0; out.push(...kept); } // too small to get the bait in its mouth (unless nothing here is bigger: the legend does not count, or where it alone was big enough it was the whole pool)
     if (bt > 0) { // the scrap-takers together weigh at most `share` of the fish that need this bait
-      const need = out.filter(x => !x[0].kind && (x[0].minBait || 0) > 0), rest = out.filter(x => !x[0].kind && !(x[0].minBait || 0));
+      const need = out.filter(x => !x[0].kind && !x[0].legend && (x[0].minBait || 0) > 0), rest = out.filter(x => !x[0].kind && !(x[0].minBait || 0)); // never the legend: where it was the only fish that needed the bait it had been three quarters of every cast in its hours
       const N = need.reduce((a, x) => a + x[1], 0), R0 = rest.reduce((a, x) => a + x[1], 0), share = BAITS[baitId].share || 1;
       if (N > 0 && R0 > N * share) { const k = N * share / R0; for (const x of rest) x[1] *= k; }
     }
@@ -12131,7 +12223,8 @@ function rollCatch(locId, rig, baitId, t, waitMs) {
   const kg = s.kind ? 0 : kgOf(s, cm, rnd(-0.08, 0.08));
   const mult = v && !s.mutant ? VARIANTS[v].mult : 1;
   const bw = s.kind ? 1 : (BAITS[baitId].worth || 1); // a fish taken on better bait sells for more
-  return { id: s.id, cm, kg, value: Math.round(valueOf(s, f, trophy, rnd(-T_VALUE.jit, T_VALUE.jit)) * mult * bw * (s.kind ? 1 : wonderK(locId)) * (dwp && !s.kind ? dwp.worth : 1)), trophy, v, stray, capped, won: !s.kind && LOC[locId].wonder ? 1 : undefined, ple: !s.kind && LOC[locId].plenty ? 1 : undefined, off: offS || undefined, hid: spotOf(locId, S.spot).hidden ? 1 : undefined, own: dwp && !s.kind ? 1 : undefined, wx: weatherAt(t, locId) };
+  const value = Math.round(valueOf(s, f, trophy, rnd(-T_VALUE.jit, T_VALUE.jit)) * mult * bw * (s.kind ? 1 : wonderK(locId)) * (dwp && !s.kind ? dwp.worth : 1));
+  return { id: s.id, cm, kg, value, trophy, tro: isTrophy(locId, s, value) ? 1 : undefined, v, stray, capped, won: !s.kind && LOC[locId].wonder ? 1 : undefined, ple: !s.kind && LOC[locId].plenty ? 1 : undefined, off: offS || undefined, hid: spotOf(locId, S.spot).hidden ? 1 : undefined, own: dwp && !s.kind ? 1 : undefined, wx: weatherAt(t, locId) };
 }
 // The rod bites within a few seconds. A passive line soaks: a small chance every second, so the wait is exponential (memoryless), sampled
 // once at cast time so it survives closing the game. Nothing waits longer than soakCap means.
@@ -12162,13 +12255,13 @@ function reelLine(i) {
 }
 function haulLine(i) {
   const L = S.lines[i]; if (!L || L.phase !== 'hooked' || (F && !F.over)) return;
-  if (L.rig === 'trophy' && !SP[L.c.id].kind) { startFight(i); return; }
+  if ((L.rig === 'trophy' || L.c.tro) && !SP[L.c.id].kind) { startFight(i); return; } // the trophy line's fish, and a trophy on any line, are still to be fought in
   land(i);
 }
 function land(i) {
   const L = S.lines[i], c = L.c, s = SP[c.id];
   L.phase = 'idle'; L.c = null;
-  const p = { id: c.id, cm: c.cm, kg: c.kg, value: c.value, trophy: c.trophy, v: c.v || null, stray: !!c.stray, capped: !!c.capped, bait: L.bait, rig: L.rig, phase: phaseAt(L.at || now()), wx: c.wx || weatherAt(L.at || now(), S.loc), wait: L.t0 ? Math.max(0, (L.at || now()) - L.t0) : 0, tags: [] };
+  const p = { id: c.id, cm: c.cm, kg: c.kg, value: c.value, trophy: c.trophy, tro: c.tro || undefined, v: c.v || null, stray: !!c.stray, capped: !!c.capped, bait: L.bait, rig: L.rig, phase: phaseAt(L.at || now()), wx: c.wx || weatherAt(L.at || now(), S.loc), wait: L.t0 ? Math.max(0, (L.at || now()) - L.t0) : 0, tags: [] };
   if (s.kind) {
     if (s.kind === 'wood' && !S.raft) { S.wood++; if (S.wood >= T.raftWood) p.tags.push('Enough for a raft'); }
     if (s.kind === 'bottle') { const w = wonderNext(); if (w) { S.known[w.id] = true; p.wonder = w.id; } } // the chart in it: one wonder, on yours from now
@@ -12178,7 +12271,8 @@ function land(i) {
     if (c.cm > ix.best) { if (ix.n > 0) p.tags.push('New record'); ix.best = c.cm; }
     if ((c.kg || 0) > (ix.bestKg || 0)) ix.bestKg = c.kg;
     ix.n++;
-    if (c.trophy) { ix.trophies++; p.tags.push('Trophy size'); }
+    if (c.tro) { ix.tro = (ix.tro || 0) + 1; if (!s.legend) p.tags.push('Trophy'); }
+    if (c.trophy) { ix.trophies++; p.tags.push('Specimen'); }
     if (c.v) { ix.v = ix.v || {}; ix.v[c.v] = (ix.v[c.v] || 0) + 1; }
     if (c.stray) p.tags.push('Far from home');
     if (c.off) p.tags.push('Offshore');
@@ -12196,13 +12290,14 @@ function land(i) {
 function resolveCatch(how) {
   const p = S.pending; if (!p) return;
   const s = SP[p.id]; S.pending = null; closeCard();
+  if (p.tro) troAt = now(); // its lesson waits for the card to be put away
   if (!s.kind) {
     if (how === 'sell' && loc().sell) {
       const b = loc().shop ? openBounty(loc(), p.id) : null, pay = Math.round(p.value * (b ? b.mult : sellMultOf(loc())));
       if (b) b.done = true; if (s.legend) onceSold(p.id);
       S.money += pay; S.sold += pay; toast(b ? `Bounty paid: ${money(pay)} for the ${s.name.toLowerCase()}.` : `Sold the ${s.name.toLowerCase()} for ${money(pay)}.`);
     }
-    else if (how === 'keep' && S.bucket.length < bucketCap()) { S.bucket.push({ id: p.id, cm: p.cm, kg: p.kg, value: p.value, trophy: p.trophy, v: p.v || null }); setTimeout(() => bump($('#action .kit.inv')), 80); } // no sentence: the bucket nods and its count goes up
+    else if (how === 'keep' && S.bucket.length < bucketCap()) { S.bucket.push({ id: p.id, cm: p.cm, kg: p.kg, value: p.value, trophy: p.trophy, tro: p.tro || undefined, v: p.v || null }); setTimeout(() => bump($('#action .kit.inv')), 80); } // no sentence: the bucket nods and its count goes up
     else { if (s.legend) onceFree(p.id); toast(s.legend ? `Released. ${s.name} is out there again.` : 'Released.'); }
   } else if (s.kind === 'junk') toast('Tossed back.');
   if (S.prologue && !s.kind) { S.proCaught++; if (S.proCaught >= 2) { save(); render(); toast('The light is going.'); setTimeout(startStorm, 1400); return; } }
@@ -12545,6 +12640,9 @@ const LESSON = {
             say: () => `<b>The trophy line</b> waits a long while for a big fish, and you still have to fight it in when you come back.` },
   snap:   { in: 'game', t: 'A line that breaks', when: () => !!(S.broke && S.broke.n), had: vet,
             say: () => `<b>Snap.</b> Something too heavy for a ${lineOf().lb} lb line took the bait and broke off. A heavier line holds it: every shop makes its own.` },
+  tro:    { in: 'game', gen: 3, t: 'Trophies', when: () => troAt > 0 && now() - troAt < T_TROPHY.lessonMs,
+            say: () => `<b>A trophy.</b> The dearest one fish in a hundred an island gives${isFinite(trophyMark(S.loc)) ? ': here, anything worth ' + money(trophyMark(S.loc)) + ' or more' : ''}. Too strong to hold: <b>let it run</b> when it thrashes, and it tires. Now and then the pause cracks, for that fish only.`,
+            g: () => `A <b>trophy</b> is among the dearest one fish in a hundred an island gives${isFinite(trophyMark(S.loc)) ? ' (on this one, anything worth ' + money(trophyMark(S.loc)) + ' or more)' : ''}. It is too strong to hold at first: the gauge on the left is its strength. When it thrashes, <b>LET IT RUN</b> (Enter on a keyboard): it takes line, tires, and comes back dazed. Every run may crack the pause, and a cracked pause is gone for that fish. Spent, it comes in like any other.` },
   heat:   { in: 'game', gen: 2, t: 'A fish that fights', when: () => now() - hotAt < T_QUIET.hotMs, had: vet,
             say: () => `<b>That one fought.</b> The dearer the fish, the harder it fights. The net burns orange when the stakes are high.` },
   off:    { in: 'game', t: 'Offshore', when: () => !!spot().boat && !!shoreSpot(loc()), had: () => vet() && S.boat !== 'none',
@@ -12919,7 +13017,7 @@ function renderSheet0() {
     const total = bucketTotal(), boat = BOATS.find(b => b.id === S.boat), rod = rodOf();
     const landed = S.pending && !SP[S.pending.id].kind && S.bucket.length >= bucketCap() ? SP[S.pending.id] : null;
     const order = S.bucket.map((f, j) => j); if (landed) order.sort((a, b) => S.bucket[a].value - S.bucket[b].value); // making room: the cheapest fish first, so the one to let go is at the top
-    const rows = order.map(j => { const f = S.bucket[j], sp = SP[f.id], V = f.v ? VARIANTS[f.v] : null, r = rarityOf(sp); return `<div class="row"><canvas class="mini" width="64" height="36" data-fish="${f.id}" data-known="1" data-v="${fishMode(f) === 'color' ? '' : fishMode(f)}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${sp.name}<small class="d"><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> · ${f.cm} cm · ${fmtKg(fishKg(f))}${f.trophy ? ' · ★ trophy' : ''}</small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="release" data-i="${j}">LET GO</button></div>`; }).join('');
+    const rows = order.map(j => { const f = S.bucket[j], sp = SP[f.id], V = f.v ? VARIANTS[f.v] : null, r = rarityOf(sp); return `<div class="row"><canvas class="mini" width="64" height="36" data-fish="${f.id}" data-known="1" data-v="${fishMode(f) === 'color' ? '' : fishMode(f)}"></canvas><div class="name" style="flex:1">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${sp.name}<small class="d"><span style="color:${RARITY[r].col}">${RARITY[r].name}</span> · <span class="nb">${f.cm} cm</span> · <span class="nb">${fmtKg(fishKg(f))}${f.tro && !SP[f.id].legend ? ' <b class="trot" data-tip="trophy">♛</b>' : ''}${f.trophy ? ' <b class="trot" data-tip="specimen">★</b>' : ''}</span></small></div><div class="price">${money(f.value)}</div><button class="buy" data-act="release" data-i="${j}">LET GO</button></div>`; }).join('');
     const market = loc().sell ? `${!loc().shop && tutHere() && tutShopText() ? `<div class="tide tut">${tutShopText()}</div>` : ''}${!loc().shop ? keeperBox(loc(), talkLine) : ''}<button class="cta" data-act="sell" ${haulCount() ? '' : 'disabled'}>Sell the haul · ${money(total)}</button>`
       : `<div class="note keep">${S.prologue ? 'Supper, if you can catch it.' : 'No market here.'}</div>`;
     el.innerHTML = `<div class="head"><h2>Inventory</h2><button class="x" data-act="close">✕</button></div>
@@ -12994,7 +13092,7 @@ function indexRowFish(s) {
       const homeT = homesText(homes);
       const mini = `<canvas class="mini" width="64" height="36" data-fish="${s.id}" data-known="${ix ? 1 : 0}" data-v="${s.mutant ? 'mutated' : ''}"></canvas>`;
       const vT = ix && ix.v ? ' · ' + Object.entries(ix.v).map(([k, n]) => `<span style="color:${VARIANTS[k].col}">${VARIANTS[k].name.toLowerCase()}${n > 1 ? ' ×' + n : ''}</span>`).join(', ') : '';
-      if (ix) return `<div class="row">${mini}<div class="name" style="flex:1">${s.name}<small class="d">${rarT}</small><small>${s.legend ? home.name + ' · legend, ' + (S.once[s.id] === 'sold' ? 'landed and sold' : S.once[s.id] ? 'in your bucket' : 'landed and let go: still out there') : homeT + (s.time ? ' · ' + s.time.join('/') : '') + (weatherText(s) ? ' · ' + weatherText(s) : '') + (ix.bestKg ? ' · best ' + fmtKg(ix.bestKg) : '') + vT}</small></div><div class="price">×${ix.n} · ${ix.best} cm${ix.trophies ? ' · ★' + ix.trophies : ''}</div></div>`;
+      if (ix) return `<div class="row">${mini}<div class="name" style="flex:1">${s.name}<small class="d">${rarT}</small><small>${s.legend ? home.name + ' · legend, ' + (S.once[s.id] === 'sold' ? 'landed and sold' : S.once[s.id] ? 'in your bucket' : 'landed and let go: still out there') : homeT + (s.time ? ' · ' + s.time.join('/') : '') + (weatherText(s) ? ' · ' + weatherText(s) : '') + (ix.bestKg ? ' · best ' + fmtKg(ix.bestKg) : '') + vT}</small></div><div class="price">×${ix.n} · ${ix.best} cm${ix.trophies ? ` · <span data-tip="specimen">★${ix.trophies}</span>` : ''}${ix.tro && !s.legend ? ` · <b class="trot" data-tip="trophy">♛${ix.tro}</b>` : ''}</div></div>`;
       return `<div class="row dim">${mini}<div class="name" style="flex:1">???<small class="d">${rarT}</small><small>${S.visited[home.id] ? homeT : 'somewhere out there'}${s.legend ? ' · legend: rod, squid or its like, ' + s.time.join('/') : s.rare ? ' · rod or trophy line' : ''}${!s.legend && weatherText(s) ? ' · ' + weatherText(s) : ''}</small></div><div class="price">—</div></div>`;
 }
 function indexRowGame(c) { const gx = S.gindex[c.id], home = LOCS.find(l => c.loc[l.id]);
@@ -13667,7 +13765,7 @@ function showCatch() {
   else if (s.kind === 'bottle') { head = p.wonder ? 'A CHART IN A BOTTLE' : 'A BOTTLE'; acts = `<button class="cta" data-act="catch" data-k="ok">${p.wonder ? 'Keep the chart' : 'Toss it back'}</button>`; }
   else if (s.kind) { head = 'JUNK'; acts = '<button class="cta alt" data-act="catch" data-k="ok">Toss it back</button>'; }
   else {
-    head = s.legend ? 'LEGENDARY!' : p.v === 'gigantic' ? 'GIGANTIC!' : p.v === 'albino' ? 'ALBINO!' : p.trophy ? 'TROPHY!' : pills.includes('New record') ? 'NEW RECORD!' : pills.includes('New species') ? 'NEW SPECIES!' : 'LANDED!';
+    head = s.legend ? 'LEGENDARY!' : p.tro ? 'TROPHY!' : p.v === 'gigantic' ? 'GIGANTIC!' : p.v === 'albino' ? 'ALBINO!' : p.trophy ? 'SPECIMEN!' : pills.includes('New record') ? 'NEW RECORD!' : pills.includes('New species') ? 'NEW SPECIES!' : 'LANDED!';
     if (s.legend) pills = pills.filter(t => t !== 'New species');
     pills = pills.filter(t => t.toUpperCase() + '!' !== head); // the headline already says it
     if (full) warn = 'The bucket is full. Let one go to make room, or release this one.';
@@ -13685,11 +13783,11 @@ function showCatch() {
       <div class="stat"><div class="n">WORTH</div><div class="v">${money(p.value)}</div></div>
       <div class="stat"><div class="n">BAIT</div><div class="v">${p.bait === 'scraps' ? 'Scraps' : BAITS[p.bait].name + ((BAITS[p.bait].worth || 1) > 1 && !SP[p.id].kind ? ' · ×' + BAITS[p.bait].worth : '')}</div></div>
       <div class="stat"><div class="n">SKY</div><div class="v">${PHASE_NAME[p.phase]}${p.wx && p.wx !== 'clear' ? ', ' + WEATHER[p.wx].name.toLowerCase() : ''}</div></div></div>`;
-  const rar = rarityOf(s), V = p.v ? VARIANTS[p.v] : null, headCol = V && (p.v === 'gigantic' || p.v === 'albino') ? `style="color:${V.col}"` : '';
+  const rar = rarityOf(s), V = p.v ? VARIANTS[p.v] : null, troHead = !!p.tro && !s.legend && !s.kind, headCol = troHead ? 'data-tip="trophy"' : V && (p.v === 'gigantic' || p.v === 'albino') ? `style="color:${V.col}"` : '';
   const rarLine = rar ? `<div class="rar"><span class="badge" style="color:${RARITY[rar].col}">${RARITY[rar].name.toUpperCase()}</span>${V ? `<span class="badge" style="color:${V.col}">${V.name.toUpperCase()}${s.mutant ? '' : V.mult < 1 ? ' · HALF WORTH' : ' · ×' + V.mult + ' WORTH'}</span>` : ''}</div>` : '';
-  $('#card').className = 'card catch' + (cardMore ? ' all' : '');
+  $('#card').className = 'card catch' + (cardMore ? ' all' : '') + (troHead ? ' tro' : '');
   $('#card').innerHTML = `<div class="head" ${headCol}>${head}</div>
-    ${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Trophy size' || t === 'Legend' || t === 'Wanted' ? 'gold' : t === 'Far from home' ? 'far' : t === 'Offshore' ? 'off' : t === 'Hidden water' ? 'hid' : t === 'Private water' ? 'own' : t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
+    ${pills.length ? `<div class="pills">${pills.map(t => `<div class="pill ${t === 'Specimen' || t === 'Trophy' || t === 'Legend' || t === 'Wanted' ? 'gold' : t === 'Far from home' ? 'far' : t === 'Offshore' ? 'off' : t === 'Hidden water' ? 'hid' : t === 'Private water' ? 'own' : t === 'Wonder' ? 'won' : t === 'Plenty' ? 'ple' : ''}">${t.toUpperCase()}</div>`).join('')}</div>` : ''}
     <canvas class="art" id="ccv" width="192" height="96"${s.kind ? '' : ' data-act="cardmore"'}></canvas>
     <div class="fish">${V ? `<span style="color:${V.col}">${V.name}</span> ` : ''}${s.name}</div>
     ${rarLine}
@@ -28019,7 +28117,7 @@ function showKnocked(K) {
 let BRIEF_FN = null;
 const mineBriefDue = pid => !(S.told && S.told.mine) && !(S.mine && S.mine.loc === S.loc && (S.mine.place || '') === (pid || '')); // not before going back down a descent already begun
 function mineBrief(fn) {
-  BRIEF_FN = fn || null; const C = T_MINE.clock, K = T_MINE.collapse, pc = v => +(v * 100).toFixed(1), what = K.goods.map(k => ({ sack: 'ore', pack: 'game', bucket: 'fish' })[k]).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  BRIEF_FN = fn || null; const K = T_MINE.collapse, pc = v => +(v * 100).toFixed(1), what = K.goods.map(k => ({ sack: 'ore', pack: 'game', bucket: 'fish' })[k]).join(', ').replace(/, ([^,]*)$/, ' and $1');
   const row = (ic, html, bad) => `<div class="bl${bad ? ' bad' : ''}">${icon(ic)}<div>${html}</div></div>`;
   $('#card').className = 'card brief';
   $('#card').innerHTML = `<div class="bhead"><h2>HOW A MINE WORKS</h2>${fn ? '<button class="skip" data-act="briefgo">SKIP ▸</button>' : ''}</div>
@@ -28027,7 +28125,7 @@ function mineBrief(fn) {
       ${row('pick:' + S.pick, '<b>Strike.</b> Tap a rock tile to break it open. A glint on a tile is the colour of what lies beside it; a green haze is gas, which flares the lamp; a damp sheen is water.')}
       ${row('sack:' + S.sack_, '<b>Pry.</b> Tap an opened stone, hold PRY and let go inside the band. A stone harder than your pick stays in the wall. Break too much of one face and its roof gives: the ROOF bar says how near.')}
       ${row('lamp:' + S.lamp, '<b>Oil is the budget.</b> Every strike, every pry, every ladder down and the climb back are paid in it. The counter is at the top right of the screen.')}
-      ${row('tool:alarm', `<b>The clock.</b> Any second the mine may come down, and the longer you stay the likelier: on average about ${Math.round(mineMean() / 5) * 5} seconds in. Every level down puts ${C.down} more seconds on the clock. It rings every ${C.alarm}.`)}
+      ${row('tool:alarm', '<b>The clock.</b> Any second the mine may come down, and the longer you stay the likelier.')}
       ${row('tool:rockfall', `<b>If it comes down</b> you are knocked out. Everything you carry is lost (${what}) and ${pc(K.money[0])} to ${pc(K.money[1])}% of your money. Sell before you go down, and climb out while you can.`, true)}
     </div>
     ${fn ? `<div class="acts"><button class="cta" data-act="briefgo">Go down</button><button class="cta alt" data-act="briefnever">Do not show again</button></div>` : `<div class="acts one"><button class="cta" data-act="closecard">Close</button></div>`}`;
@@ -28815,23 +28913,57 @@ function drawMap() {
 }
 
 // ---------- the fight ----------
-let F = null;
+let F = null, fHoldId = null, troAt = 0; // the fight in progress; the pointer that holds the net; when the last trophy fight began (its lesson)
 const fcv = $('#fcv'), fg = fcv.getContext('2d');
+const fightBar = (d, heat) => Math.max(0.08, Math.min(0.6, rodBar() * (1 + Math.max(0, 0.45 - d) * T_FIGHT.netBonus) * (S.prologue ? T_FIGHT.prologueNet : 1)) * (1 - T_FIGHT.heatNet * heat));
 function startFight(i) {
-  const L = S.lines[i], s = SP[L.c.id], d0 = clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97);
+  const L = S.lines[i], s = SP[L.c.id], TT = T_TROPHY, K = !!L.c.tro && !S.prologue;
+  const d0 = clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97), dHi = K ? clamp(Math.max(d0, TT.floor) + TT.hard, 0, 0.99) : d0;
   const heat = S.prologue ? 0 : clamp(Math.log(Math.max(1, L.c.value || 1) / T_FIGHT.heatFrom) / Math.log(T_FIGHT.heatSpan), 0, 1);
   if (heat >= T_QUIET.hot) hotAt = now();
-  const bar = Math.max(0.08, Math.min(0.6, rodBar() * (1 + Math.max(0, 0.45 - d0) * T_FIGHT.netBonus) * (S.prologue ? T_FIGHT.prologueNet : 1)) * (1 - T_FIGHT.heatNet * heat));
-  F = { i, s, heat, kg: L.c.kg || 0, diff: clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97), fy: 0.5, tgt: 0.5, tNext: 0.4, by: 0.5 - bar / 2, bv: 0, bar, p: S.prologue ? T_FIGHT.prologueStart : 0.3 + T_FIGHT.startEasy * Math.max(0, 0.45 - d0) / 0.45, hold: false, inside: false, last: performance.now(), over: false, trophy: L.c.trophy };
-  $('#fname').textContent = s.legend ? 'Something that should not be here' : L.c.trophy || s.big ? 'Something big' : s.shape === 'fry' ? 'Something small' : 'Something is on';
-  const fh = S.prologue || ((S.told && S.told.fights) || 0) < T_QUIET.fightHints; $('#fhint').hidden = !fh; if (fh && !S.prologue) { S.told = S.told || {}; S.told.fights = (S.told.fights || 0) + 1; } /* how a fight is fought: said through the prologue and for the first few fights after it */
+  const bar = fightBar(dHi, heat);
+  F = { i, s, heat, kg: L.c.kg || 0, diff: dHi, fy: 0.5, tgt: 0.5, tNext: 0.4, by: 0.5 - bar / 2, bv: 0, bar, p: S.prologue ? T_FIGHT.prologueStart : K ? TT.start : 0.3 + T_FIGHT.startEasy * Math.max(0, 0.45 - d0) / 0.45, hold: false, inside: false, last: performance.now(), over: false, trophy: L.c.trophy };
+  if (K) { troAt = now(); Object.assign(F, { tro: true, legend: !!s.legend, st: 1, runs: 0, cool: 0, grace: 0, run: null, cracked: false, crackT: 0, reel: 0, ui: '', said: 0, cracks: crackLines(strHash(L.c.id + '|' + (L.at || 0))),
+    tough: 1 - TT.tough * clamp((dHi - TT.floor - TT.hard) / Math.max(0.01, 0.99 - TT.floor - TT.hard), 0, 1), sg: { ph: 'calm', t: rnd(TT.surge.first[0], TT.surge.first[1]), flip: 0 } }); }
+  $('#fname').textContent = s.legend ? 'Something that should not be here' : K ? 'A trophy' : L.c.trophy || s.big ? 'Something big' : s.shape === 'fry' ? 'Something small' : 'Something is on';
+  S.told = S.told || {};
+  const fh = S.prologue || (S.told.fights || 0) < T_QUIET.fightHints, th = K && (S.told.tros || 0) < TT.hints; // how a fight is fought: said through the prologue and for the first few fights after it; how a trophy is, for the first few of those
+  $('#fhint').hidden = !(fh || th); $('#fhint').textContent = th ? 'Too strong to hold. When it thrashes, tap LET IT RUN: it takes line and tires. Now and then the pause cracks for good.' : 'Hold anywhere to lift the net. Let go to drop it. Keep the fish inside.';
+  if (th) S.told.tros = (S.told.tros || 0) + 1; else if (fh && !S.prologue) S.told.fights = (S.told.fights || 0) + 1;
+  $('#fbox').classList.toggle('tro', K); $('#fbox').classList.remove('shake'); $('#frun').hidden = !K; if (K) fightUI();
   $('#fightWrap').hidden = false; renderSay();
   requestAnimationFrame(fightFrame);
 }
 function fightFrame(ts) {
   if (!F || F.over) return;
   const dt = Math.min(0.05, (ts - F.last) / 1000); F.last = ts;
-  const d = F.diff, s = F.s;
+  const end = fightStep(dt);
+  if (F.tro) fightUI();
+  drawFight(ts);
+  if (end) { endFight(end === 'win'); return; }
+  requestAnimationFrame(fightFrame);
+}
+// One step of the duel: the fish moves, the net moves, the bar fills or drains. It answers 'win', 'lose' or nothing. A trophy brings its
+// strength to it (how hard it fights now), its thrashing, and the runs it is let take. Nothing here draws, so a sim can step it.
+function fightStep(dt) {
+  const s = F.s, TT = T_TROPHY, K = !!F.tro, pro = !!S.prologue;
+  let d = F.diff, heat = F.heat, spd = 1, drainK = 1, pace = 1, reel = 1;
+  if (K) {
+    F.daze = Math.max(0, (F.daze || 0) - dt * 1000); const st = F.st * (F.daze > 0 ? Math.pow(1 - F.daze / TT.run.daze, 2) : 1); // back from a run it is dazed for a moment, and gathers itself again
+    d = F.diff * (TT.spent + (1 - TT.spent) * st); heat = F.heat * (TT.heatSpent + (1 - TT.heatSpent) * st); pace = TT.pace; reel = TT.reel + (1 - TT.reel) * (1 - st); // a strong fish gives little line even in the net: it has to be tired
+    const nb = fightBar(d, heat); if (nb !== F.bar) { F.by = clamp(F.by - (nb - F.bar) / 2, 0, 1 - nb); F.bar = nb; } // the net widens as it tires
+    F.cool = Math.max(0, F.cool - dt * 1000); F.grace = Math.max(0, F.grace - dt * 1000); if (F.cracked) F.crackT += dt * 1000;
+    if (F.run) { runStep(dt); return null; }
+    const G = F.sg, SU = TT.surge;
+    if (F.st <= SU.until) { if (G.ph === 'on') F.tNext = 0.2; G.ph = 'spent'; } // nothing left to thrash with
+    else { G.t -= dt * 1000;
+      if (G.ph === 'calm' && G.t <= 0) { G.ph = 'tell'; G.t = SU.tell; }
+      else if (G.ph === 'tell' && G.t <= 0) { G.ph = 'on'; G.t = SU.ms; G.flip = 0; }
+      else if (G.ph === 'on' && G.t <= 0) { G.ph = 'calm'; G.t = surgeGap(); F.tNext = 0.2; }
+      if (G.ph === 'on') { spd = 1 + (SU.speed - 1) * (0.4 + 0.6 * F.st); drainK = SU.drain; G.flip -= dt * 1000;
+        if (G.flip <= 0) { G.flip = rnd(SU.flip[0], SU.flip[1]); const c = F.by + F.bar / 2; F.tgt = c > 0.5 ? rnd(0.02, Math.max(0.04, c - F.bar * 0.8)) : rnd(Math.min(0.96, c + F.bar * 0.8), 0.98); F.tNext = 9; } } // it throws itself at whichever end the net is not
+    }
+  }
   F.tNext -= dt;
   if (F.tNext <= 0) {
     const lazy = Math.max(0.8, 1.4 - d); // easy fish change their minds less often
@@ -28839,24 +28971,107 @@ function fightFrame(ts) {
     else if (s.beh === 'sinker') { F.tgt = Math.random() < 0.25 ? rnd(0.05, 0.5) : rnd(0.6, 1); F.tNext = rnd(0.8, 1.8) * lazy; }
     else if (s.beh === 'floater') { F.tgt = Math.random() < 0.25 ? rnd(0.5, 0.95) : rnd(0, 0.4); F.tNext = rnd(0.8, 1.8) * lazy; }
     else { F.tgt = Math.random(); F.tNext = rnd(1.2, 2.4) * lazy; }
-    F.tNext *= 1 - T_FIGHT.heatRestless * F.heat;
+    F.tNext *= 1 - T_FIGHT.heatRestless * heat;
   }
-  const spd = ((s.beh === 'dart' ? T_FIGHT.speedBase.dart : T_FIGHT.speedBase.other) + T_FIGHT.speedPerDiff * d) * (1 + T_FIGHT.heatSpeed * F.heat), step = spd * dt, dir = Math.sign(F.tgt - F.fy);
+  const sp0 = ((s.beh === 'dart' ? T_FIGHT.speedBase.dart : T_FIGHT.speedBase.other) + T_FIGHT.speedPerDiff * d) * (1 + T_FIGHT.heatSpeed * heat) * spd, step = sp0 * dt, dir = Math.sign(F.tgt - F.fy);
   F.fy = Math.abs(F.tgt - F.fy) <= step ? F.tgt : F.fy + dir * step;
-  const tw = 1 + T_FIGHT.heatTwitch * F.heat, bounce = -(0.3 + T_FIGHT.heatBounce * F.heat); // a valuable fish makes the net twitchy and bouncy
+  const tw = 1 + T_FIGHT.heatTwitch * heat, bounce = -(0.3 + T_FIGHT.heatBounce * heat); // a valuable fish makes the net twitchy and bouncy
   F.bv += (F.hold ? -T_FIGHT.netAccelUp : T_FIGHT.netAccelDown) * tw * dt; F.bv = clamp(F.bv, -T_FIGHT.netMaxV * tw, T_FIGHT.netMaxV * tw); F.by += F.bv * dt;
   if (F.by < 0) { F.by = 0; F.bv *= bounce; }
   if (F.by > 1 - F.bar) { F.by = 1 - F.bar; F.bv *= bounce; }
   F.inside = F.fy >= F.by - 0.02 && F.fy <= F.by + F.bar + 0.02;
-  F.p += (F.inside ? (T_FIGHT.gainBase + T_FIGHT.gainEasy * (1 - d)) * (S.prologue ? T_FIGHT.prologueGain : 1) : -(T_FIGHT.drainBase + T_FIGHT.drainPerDiff * d) * (S.prologue ? T_FIGHT.prologueDrain : 1)) * dt; F.p = clamp(F.p, S.prologue ? T_FIGHT.prologueFloor : 0, 1);
-  drawFight(ts);
-  if (F.p >= 1) { endFight(true); return; }
-  if (F.p <= 0) { endFight(false); return; }
-  requestAnimationFrame(fightFrame);
+  const gain = (T_FIGHT.gainBase + T_FIGHT.gainEasy * (1 - d)) * (pro ? T_FIGHT.prologueGain : 1) * pace * reel, drain = (T_FIGHT.drainBase + T_FIGHT.drainPerDiff * d) * (pro ? T_FIGHT.prologueDrain : 1) * pace * drainK;
+  F.p += (F.inside ? gain : K && F.grace > 0 ? 0 : -drain) * dt; F.p = clamp(F.p, pro ? T_FIGHT.prologueFloor : 0, 1);
+  if (K && F.inside) F.st = Math.max(0, F.st - TT.tireIn * dt); // held, it tires a little
+  return F.p >= 1 ? 'win' : F.p <= 0 ? 'lose' : null;
+}
+// LET IT RUN: the duel stops under glass, the fish bolts for the far end of the water with the line it is given, tires, and comes back to
+// the net. Given while it thrashes, a run is clean: less line, more tiring, less risk. A run may break the pause for good.
+const surgeGap = () => rnd(T_TROPHY.surge.every[0], T_TROPHY.surge.every[1]) * (T_TROPHY.surge.keen + (1 - T_TROPHY.surge.keen) * (1 - F.st)); // the stronger it is, the sooner it thrashes again
+const runCost = () => T_TROPHY.run.cost * (F && F.tro && !F.run && (F.sg.ph === 'tell' || F.sg.ph === 'on') ? T_TROPHY.clean.cost : 1);
+const runOdds = () => Math.min(T_TROPHY.crack.max, T_TROPHY.crack.base + T_TROPHY.crack.step * F.runs) * (F.sg.ph === 'tell' || F.sg.ph === 'on' ? T_TROPHY.clean.crack : 1) * (F.legend ? T_TROPHY.legend.crack : 1);
+function fightRun() {
+  if (!F || !F.tro || F.over || F.cracked || F.run || F.cool > 0) return false;
+  const TT = T_TROPHY, clean = F.sg.ph === 'tell' || F.sg.ph === 'on', cost = runCost();
+  if (F.p <= cost + TT.run.need) { F.said = performance.now(); return false; } // no line to give
+  const c = F.by + F.bar / 2;
+  F.run = { t: 0, clean, cost, tire: TT.run.tire * (clean ? TT.clean.tire : 1) * F.tough * (F.legend ? TT.legend.tire : 1), p0: F.p, st0: F.st, fy0: F.fy, end: c > 0.5 ? 0.04 : 0.96, breaks: Math.random() < runOdds() };
+  F.runs++; F.bv = 0; F.sg = { ph: 'calm', t: 9e9, flip: 0 };
+  return true;
+}
+function runStep(dt) {
+  const R = F.run, TT = T_TROPHY; R.t += dt * 1000;
+  const k = clamp(R.t / TT.run.ms, 0, 1), e = k * (2 - k), c = F.by + F.bar / 2, sm = x => x * x * (3 - 2 * x);
+  F.reel += dt * (26 - 20 * k); // the reel screams, then slows
+  F.p = Math.max(0.02, R.p0 - R.cost * e); F.st = Math.max(0, R.st0 - R.tire * e); F.bv = 0;
+  F.fy = k < 0.55 ? R.fy0 + (R.end - R.fy0) * sm(k / 0.55) : R.end + (c - R.end) * sm((k - 0.55) / 0.45);
+  if (R.breaks && k >= TT.crack.at) { // the pause breaks: the glass cracks across, and the duel is on again with the fish at the far end of its run
+    F.cracked = true; F.crackT = 0; F.run = null; F.p = Math.max(0.02, R.p0 - R.cost); F.st = Math.max(0, R.st0 - R.tire * TT.crack.tire); F.grace = TT.crack.grace; F.tgt = F.fy; F.tNext = 0.3;
+    F.sg = { ph: 'calm', t: surgeGap(), flip: 0 }; fightShake(); return;
+  }
+  if (k >= 1) { F.run = null; F.cool = TT.run.cool; F.grace = TT.run.grace; F.daze = TT.run.daze; F.fy = c; F.tgt = c; F.tNext = 0.35; F.sg = { ph: 'calm', t: surgeGap(), flip: 0 }; }
+}
+function fightShake() { const b = $('#fbox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+// The words over a trophy's fight and the button under it: set only when what they say changes.
+function fightUI() {
+  if (!F || !F.tro) return; const TT = T_TROPHY, G = F.sg, thr = !F.run && (G.ph === 'tell' || G.ph === 'on'), short = F.p <= runCost() + TT.run.need;
+  const st = F.cracked ? 'gone' : F.run ? 'run' : F.cool > 0 || short ? 'wait' : thr ? 'now' : 'ok', nm = F.run ? 'It runs' : F.cracked && F.crackT < 2200 ? 'The pause cracked!' : thr ? 'It thrashes!' : G.ph === 'spent' ? 'It is spent' : F.legend ? 'Something that should not be here' : 'A trophy';
+  const key = st + '|' + nm; if (key === F.ui) return; F.ui = key;
+  const b = $('#frun'); b.className = 'frun ' + st; b.textContent = st === 'gone' ? 'Cracked' : st === 'run' ? 'Running' : 'Let it run';
+  $('#fname').textContent = nm;
+}
+// The cracks the pause breaks along: jagged rays from the corner of the glass where the reel sits, each with a branch or two, made once a
+// fight from a seed. The hairlines that show as the runs mount up are the first lengths of the same rays, so the break grows out of them.
+function crackLines(seed) {
+  let h = seed >>> 0; const r = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) / 4294967296, FH = fcv.height, rays = [], todo = [];
+  const grow = (x, y, a, len, depth, at) => { const pts = [[Math.round(x), Math.round(y)]]; let L = 0;
+    while (L < len) { const seg = 6 + r() * 10; a += (r() - 0.5) * 0.8; x += Math.cos(a) * seg; y += Math.sin(a) * seg; L += seg;
+      if (x < 3 || x > 124 || y < 2 || y > FH - 3) { pts.push([clamp(Math.round(x), 2, 125), clamp(Math.round(y), 1, FH - 2)]); break; }
+      pts.push([Math.round(x), Math.round(y)]);
+      if (depth < 1 && L > 16 && r() < 0.2) todo.push([x, y, a + (r() < 0.5 ? 1 : -1) * (0.6 + r() * 0.6), len * (0.16 + r() * 0.2), depth + 1, at + (1 - at) * Math.min(0.9, L / len) * 0.85]); }
+    let tot = 0; for (let q = 1; q < pts.length; q++) tot += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
+    rays.push({ pts, len: tot, at }); };
+  const N = 4; for (let q = 0; q < N; q++) grow(27, 7, 0.14 + q * 0.4 + (r() - 0.5) * 0.14, 60 + r() * 100, 0, 0); // few enough that the fish and the net stay in sight under them
+  const main = rays.length; while (todo.length) { const t = todo.shift(); grow(t[0], t[1], t[2], t[3], t[4], t[5]); }
+  const shards = []; for (let q = 0; q < 14; q++) { const R = rays[(r() * rays.length) | 0], P = R.pts[(r() * R.pts.length) | 0]; shards.push({ x: P[0], y: P[1], vx: (r() - 0.5) * 60, vy: -20 - r() * 50, s: r() < 0.35 ? 2 : 1, c: r() < 0.5 ? '#eaf6ff' : '#9fc4e8' }); }
+  return { rays, main, shards };
+}
+function drawCrackery(FH) {
+  const TT = T_TROPHY, C = F.cracks; if (!C) return;
+  const lineTo = (pts, lim, dx, dy) => { let L = 0; for (let q = 1; q < pts.length && L < lim; q++) { const x0 = pts[q - 1][0], y0 = pts[q - 1][1], x1 = pts[q][0], y1 = pts[q][1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1, seg = Math.hypot(x1 - x0, y1 - y0);
+    for (let k = 0; k <= n; k++) { if (L + seg * k / n > lim) break; fg.fillRect(Math.round(x0 + (x1 - x0) * k / n) + dx, Math.round(y0 + (y1 - y0) * k / n) + dy, 1, 1); } L += seg; } };
+  if (!F.cracked) { // the runs made so far show as hairlines at the corner of the glass
+    const w = Math.min(TT.wear, F.runs, C.main); if (!w) return; const lim = 7 + 6 * w;
+    for (let q = 0; q < w; q++) { fg.fillStyle = 'rgba(6,10,22,0.5)'; lineTo(C.rays[q].pts, lim, 1, 1); fg.fillStyle = 'rgba(234,246,255,0.7)'; lineTo(C.rays[q].pts, lim, 0, 0); }
+    return; }
+  const q = clamp(F.crackT / TT.crack.ms, 0, 1), e = 1 - (1 - q) * (1 - q);
+  fg.fillStyle = 'rgba(6,10,22,0.55)'; for (let y = 0; y < 9; y++) fg.fillRect(24, 1 + y, Math.max(0, 11 - y - (y > 5 ? 1 : 0)), 1); // the corner where it gave: the glass is out
+  const set = clamp((F.crackT - TT.crack.ms) / 900, 0, 1), la = 1 - 0.55 * set, sa = 0.6 - 0.35 * set; // white as it runs across, then it settles to a pale line the duel is read through
+  for (const R of C.rays) { const k = clamp((e - R.at) / Math.max(0.05, 1 - R.at), 0, 1); if (k <= 0) continue; const lim = R.len * k; fg.fillStyle = 'rgba(6,10,22,' + sa.toFixed(2) + ')'; lineTo(R.pts, lim, 1, 1); fg.fillStyle = 'rgba(226,242,255,' + la.toFixed(2) + ')'; lineTo(R.pts, lim, 0, 0); }
+  if (F.crackT < 170) { fg.fillStyle = 'rgba(255,255,255,' + (0.75 * (1 - F.crackT / 170)).toFixed(3) + ')'; fg.fillRect(0, 0, 128, FH); } // the snap
+  const t = F.crackT / 1000; if (t < 1.4) for (const sh of C.shards) { const x = sh.x + sh.vx * t, y = sh.y + sh.vy * t + 210 * t * t; if (y < FH && x > 1 && x < 126) { fg.fillStyle = sh.c; fg.fillRect(x | 0, y | 0, sh.s, sh.s); } } // shards of it, falling
+}
+// A trophy's side of the frame: the reel at the top (it spins as line goes out; it is split once the pause has cracked) and under it the
+// fish's strength, with a notch where it has nothing left to thrash with.
+function drawReel(ts, FH) {
+  const TT = T_TROPHY, cx = 12, cy = 13, a = F.reel, gone = F.cracked, rim = gone ? '#7a4a3a' : '#f0c050', rim2 = gone ? '#4a2a22' : '#b8871c';
+  for (let dy = -8; dy <= 8; dy++) for (let dx = -8; dx <= 8; dx++) { const d = Math.hypot(dx, dy); if (d > 8.4) continue;
+    if (gone && Math.abs(dx + dy) <= 1 && d > 2) continue; // split across
+    if (d >= 6.4) { fg.fillStyle = (dx + dy < 0) ? rim : rim2; fg.fillRect(cx + dx, cy + dy, 1, 1); } else if (d < 2.2) { fg.fillStyle = rim; fg.fillRect(cx + dx, cy + dy, 1, 1); } else { fg.fillStyle = '#1a2440'; fg.fillRect(cx + dx, cy + dy, 1, 1); } }
+  fg.fillStyle = rim2; for (let k = 0; k < 3; k++) { const an = a + k * 2.0944; for (let rr = 2; rr <= 6; rr++) fg.fillRect(Math.round(cx + Math.cos(an) * rr), Math.round(cy + Math.sin(an) * rr), 1, 1); }
+  fg.fillStyle = '#f4ecd0'; fg.fillRect(Math.round(cx + Math.cos(a) * 7) - 1, Math.round(cy + Math.sin(a) * 7) - 1, 2, 2); // the handle
+  if (F.run && ((ts / 60) | 0) % 2) { fg.fillStyle = 'rgba(244,236,208,0.7)'; fg.fillRect(2, cy - 10, 3, 1); fg.fillRect(19, cy - 9, 3, 1); fg.fillRect(1, cy + 9, 3, 1); fg.fillRect(20, cy + 8, 3, 1); } // it screams
+  const ty = 34, th = FH - 30 - ty, st = F.st, spent = st <= TT.surge.until, col = spent ? '#8ad48a' : st > 0.6 ? '#e25f4a' : '#f0c050';
+  fg.fillStyle = spent && ((ts / 300) | 0) % 2 ? '#8ad48a' : '#9fabc4'; fg.fillRect(9, 26, 5, 3); fg.fillRect(10, 25, 3, 1); fg.fillRect(10, 29, 3, 1); fg.fillRect(14, 27, 1, 1); fg.fillRect(15, 26, 1, 3); fg.fillRect(16, 25, 1, 5); fg.fillStyle = '#0d1a2e'; fg.fillRect(10, 27, 1, 1); // a fish over its gauge, head down the tube's way
+  fg.fillStyle = '#2a1c10'; fg.fillRect(6, ty - 1, 12, th + 2); fg.fillStyle = '#3b2a1c'; fg.fillRect(7, ty, 10, th);
+  const sh = Math.round(st * (th - 2)); fg.fillStyle = col; fg.fillRect(9, ty + 1 + (th - 2) - sh, 6, sh);
+  if (F.run) { const s0 = Math.round(F.run.st0 * (th - 2)); if (s0 > sh) { fg.fillStyle = 'rgba(244,236,208,0.55)'; fg.fillRect(9, ty + 1 + (th - 2) - s0, 6, s0 - sh); } } // what this run is taking out of it
+  const uy = ty + 1 + Math.round((1 - TT.surge.until) * (th - 2)); fg.fillStyle = '#9fabc4'; fg.fillRect(4, uy, 3, 1); fg.fillRect(17, uy, 3, 1);
 }
 function drawFight(ts) {
-  // 128 wide, FH tall: hold indicator on the left, the water column x 24..88, the progress tube on the right.
-  const FH = fcv.height, TR = FH - 12; // TR: the track the net and the fish move on
+  // 128 wide, FH tall: the hold indicator on the left (over it, for a trophy, the reel and the fish's strength), the water column x 24..88, the progress tube on the right.
+  const FH = fcv.height, TR = FH - 12, K = !!F.tro, TT = T_TROPHY, R = K ? F.run : null, G = K ? F.sg : null, thr = K && !R && (G.ph === 'tell' || G.ph === 'on'); // TR: the track the net and the fish move on
+  const heat = K ? F.heat * (TT.heatSpent + (1 - TT.heatSpent) * F.st) : F.heat;
   fg.imageSmoothingEnabled = false;
   fg.fillStyle = '#0d1a2e'; fg.fillRect(0, 0, 128, FH);
   const FL = fightLook(); // the fight is fought in this island's water, at this spot
@@ -28866,23 +29081,43 @@ function drawFight(ts) {
   fg.fillStyle = 'rgba(255,255,255,0.06)'; for (let y = 12; y < FH; y += 14) fg.fillRect(24, y, 64, 1);
   if (FL.bed) { fg.fillStyle = css(FL.bed); fg.fillRect(24, FH - 6, 64, 6); fg.fillStyle = css(FL.bed2); for (let x = 26; x < 88; x += 7) fg.fillRect(x, FH - 6, 3, 1); } // the island's own bed, where this water has one in reach
   fightDress(fg, FL, FH, ts);
-  const by = 4 + F.by * TR, bh = F.bar * TR, nc = lerpC([240, 192, 80], [255, 96, 48], F.heat), ncd = lerpC([184, 135, 28], [170, 50, 20], F.heat); // the net runs from brass to hot orange as the fish is worth more
-  fg.fillStyle = rgba(nc, F.inside ? 0.45 : 0.18); fg.fillRect(26, by, 60, bh);
-  fg.fillStyle = css(nc); fg.fillRect(26, by, 60, 1); fg.fillRect(26, by + bh - 1, 60, 1); fg.fillRect(26, by, 1, bh); fg.fillRect(85, by, 1, bh);
-  fg.fillStyle = css(ncd); for (let y = by + 3; y < by + bh - 2; y += 4) { fg.fillRect(26, y, 1, 1); fg.fillRect(85, y, 1, 1); }
-  const m = fishMap(F.s.id), fh = m.length, fyp = 4 + F.fy * TR;
-  blitFishCentered(fg, F.s.id, 56, clamp(fyp, 4 + (fh >> 1), FH - 8 - (fh >> 1)), 1, 'shadow'); // a shadow only: you learn what it is when you land it
-  if (!F.inside) { fg.fillStyle = 'rgba(226,123,95,0.12)'; fg.fillRect(24, 0, 64, FH); }
+  const by = 4 + F.by * TR, bh = F.bar * TR, nc = lerpC([240, 192, 80], [255, 96, 48], heat), ncd = lerpC([184, 135, 28], [170, 50, 20], heat); // the net runs from brass to hot orange as the fish is worth more
+  if (R) { // slack: the net hangs open while it runs
+    fg.fillStyle = rgba(nc, 0.08); fg.fillRect(26, by, 60, bh); fg.fillStyle = rgba(nc, 0.75);
+    for (let x = 26; x < 86; x += 4) { fg.fillRect(x, by, 2, 1); fg.fillRect(x, by + bh - 1, 2, 1); } for (let y = by; y < by + bh - 1; y += 4) { fg.fillRect(26, y, 1, 2); fg.fillRect(85, y, 1, 2); }
+  } else {
+    fg.fillStyle = rgba(nc, F.inside ? 0.45 : 0.18); fg.fillRect(26, by, 60, bh);
+    fg.fillStyle = css(nc); fg.fillRect(26, by, 60, 1); fg.fillRect(26, by + bh - 1, 60, 1); fg.fillRect(26, by, 1, bh); fg.fillRect(85, by, 1, bh);
+    fg.fillStyle = css(ncd); for (let y = by + 3; y < by + bh - 2; y += 4) { fg.fillRect(26, y, 1, 1); fg.fillRect(85, y, 1, 1); }
+  }
+  const m = fishMap(F.s.id), fh = m.length, fyp = 4 + F.fy * TR, lo = 4 + (fh >> 1), hi = FH - 8 - (fh >> 1), fcy = clamp(fyp, lo, hi);
+  let jx = 0, jy = 0; if (thr) { const amp = G.ph === 'on' ? 2 : 1; jx = (((ts / 45) | 0) % 3 - 1) * amp; jy = ((((ts / 60) | 0) + 1) % 3 - 1) * (amp - 1); } // it gathers itself, then thrashes
+  if (R && R.t < TT.run.ms * 0.55) { const dy = R.end < 0.5 ? 1 : -1; for (let q = 3; q >= 1; q--) { fg.globalAlpha = 0.12 * (4 - q); blitFishCentered(fg, F.s.id, 56, clamp(fcy + dy * q * 8, lo, hi), 1, 'shadow'); } fg.globalAlpha = 1; } // it streaks away
+  blitFishCentered(fg, F.s.id, 56 + jx, fcy + jy, 1, 'shadow'); // a shadow only: you learn what it is when you land it
+  if (thr) {
+    fg.fillStyle = G.ph === 'on' ? 'rgba(255,96,48,0.6)' : 'rgba(255,215,106,' + (((ts / 90) | 0) % 2 ? 0.75 : 0.25) + ')'; fg.fillRect(24, 0, 2, FH); fg.fillRect(86, 0, 2, FH);
+    if (((ts / 110) | 0) % 2) { fg.fillStyle = G.ph === 'on' ? '#ff6030' : '#ffd76a'; for (const ex of [76, 80]) { fg.fillRect(ex, fcy - 6, 2, 6); fg.fillRect(ex, fcy + 2, 2, 2); } }
+  }
+  if (!F.inside && !R && !(K && F.grace > 0)) { fg.fillStyle = 'rgba(226,123,95,0.12)'; fg.fillRect(24, 0, 64, FH); }
+  if (R) { // the duel is stopped under glass
+    fg.fillStyle = 'rgba(190,225,255,0.13)'; fg.fillRect(24, 0, 64, FH);
+    fg.fillStyle = 'rgba(255,255,255,0.10)'; const gx = ((ts / 7) % (64 + FH)) | 0; for (let y = 0; y < FH; y += 2) { const x = 24 + gx - y; if (x >= 24 && x < 84) fg.fillRect(x, y, 4, 2); }
+    if (((ts / 260) | 0) % 2) { fg.fillStyle = '#f4ecd0'; fg.fillRect(51, 8, 3, 9); fg.fillRect(58, 8, 3, 9); }
+  }
   fg.fillStyle = '#2a1c10'; fg.fillRect(96, 4, 12, FH - 10); fg.fillStyle = '#3b2a1c'; fg.fillRect(97, 5, 10, FH - 12);
-  const ph = Math.round(F.p * (FH - 14)); fg.fillStyle = F.p > 0.5 ? '#8ad48a' : '#e27b5f'; fg.fillRect(99, 6 + (FH - 14) - ph, 6, ph);
+  const PH = FH - 14, ph = Math.round(F.p * PH); fg.fillStyle = F.p > 0.5 ? '#8ad48a' : '#e27b5f'; fg.fillRect(99, 6 + PH - ph, 6, ph);
+  if (R) { const p0 = Math.round(R.p0 * PH); if (p0 > ph) { fg.fillStyle = 'rgba(244,236,208,0.6)'; fg.fillRect(99, 6 + PH - p0, 6, p0 - ph); } } // the line it is taking
   fg.fillStyle = '#9fabc4'; fg.fillRect(94, (FH >> 1) - 1, 2, 1); fg.fillRect(108, (FH >> 1) - 1, 2, 1);
+  if (K && !F.cracked) { const ny = 6 + PH - Math.round((runCost() + TT.run.need) * PH); fg.fillStyle = '#f0c050'; fg.fillRect(92, ny, 4, 1); fg.fillRect(108, ny, 4, 1); } // under this there is no line to give
   fg.fillStyle = '#9fabc4'; fg.fillRect(8, FH - 18, 8, 1); fg.fillRect(11, FH - 21, 2, 7);
   fg.fillStyle = F.hold ? '#f0c050' : '#3b5280'; fg.fillRect(6, FH - 14, 12, 6);
+  if (K) { drawReel(ts, FH); drawCrackery(FH); }
 }
 function endFight(win) {
-  F.over = true; const i = F.i; $('#fightWrap').hidden = true; F = null; renderSay();
+  const tro = !!F.tro && !F.legend; if (F.tro) troAt = now();
+  F.over = true; const i = F.i; $('#fightWrap').hidden = true; F = null; fHoldId = null; renderSay();
   if (win) land(i);
-  else { const L = S.lines[i]; L.phase = 'idle'; L.c = null; save(); render(); toast(S.prologue ? 'It threw the hook. Cast again; the next one will not be long.' : 'It threw the hook.'); }
+  else { const L = S.lines[i]; L.phase = 'idle'; L.c = null; save(); render(); toast(S.prologue ? 'It threw the hook. Cast again; the next one will not be long.' : tro ? 'It threw the hook. That was a trophy.' : 'It threw the hook.'); }
 }
 
 // ---------- input ----------
@@ -28903,6 +29138,8 @@ const RAR_SAY = {
   relic: () => `The one relic in its mine, found once ever. Dropped or left in the wall it is still down there; sold, it is gone for good.`,
 };
 const TIPS = {
+  specimen: () => `A specimen: one of the largest of its kind, in the top of its size range. Sells for ${tipX(T_VALUE.trophy)}.`,
+  trophy: () => `A trophy: among the dearest one fish in a hundred that ${S.loc && LOC[S.loc] && !loc().noFish ? 'this island gives. Here that is anything worth ' + money(trophyMark(S.loc)) + ' or more' : 'an island gives'}. It is too strong to hold at first: let it run when it thrashes and it tires.`,
   ups: () => `Pieces on these shelves that better what you carry in some way and are worse in none. Each row says how it measures against yours: tap it.`,
   temper: () => `How quick this owner is to take offence when you haggle: patient, even-tempered, proud, or quick to take offence. The risk shown on each ask already counts it.`,
   steps: () => `How near you have crept: a mark for every step your boots allow, filled as you take it. Nearer, the band is wider and the shot is worth more; every step costs the animal's nerve, most with the wind at your back, and nearly all of it while its head is up.`,
@@ -28943,7 +29180,8 @@ const TIP_RULES = [
   [/^LINE HELD$/, () => `This fish ran heavier than your line's test weight, and the line held it down to what it can carry. A heavier line lands all of it.`],
   [/^FAR FROM HOME$/, () => `A stray. It lives on an island a tier away and wandered here; only the rod and the trophy line meet one.`],
   [/^(CLEAR|OVERCAST|RAIN|FOG|STORM|SNOW) FISH$/, m => `It bites only under this sky: ${m[1].toLowerCase()}.`],
-  [/^TROPHY SIZE$/, () => `In the top of its size range. Sells for ${tipX(T_VALUE.trophy)}.`],
+  [/^(SPECIMEN!?|★ SPECIMEN|★\d*)$/, () => TIPS.specimen()],
+  [/^(TROPHY!?|♛\d*)$/, () => TIPS.trophy()],
   [/^NEW RECORD$/, () => `The biggest of its kind you have had so far.`],
   [/^NEW (SPECIES|FIND)$/, () => `The first of its kind in your index.`],
   [/^WANTED$/, () => `There is a bounty on this fish on the shop's board here. Turned in, it pays ${T_BOUNTY.mult[0]} to ${T_BOUNTY.mult[1]} times its worth, once.`],
@@ -29107,10 +29345,10 @@ $('#hbox').addEventListener('pointerdown', e => { if (e.target.id === 'hLoose' &
 ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { if (MODE === 'hunt' && HU && HU.hold) { HU.hold = false; loose(false); } }));
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
 const fw = $('#fightWrap');
-fw.addEventListener('pointerdown', e => { e.preventDefault(); if (F) F.hold = true; });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fw.addEventListener(ev, () => { if (F) F.hold = false; }));
+fw.addEventListener('pointerdown', e => { e.preventDefault(); if (!F) return; if (e.target.closest && e.target.closest('#frun')) { fightRun(); return; } F.hold = true; fHoldId = e.pointerId; }); // the button under the water is not the net
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fw.addEventListener(ev, e => { if (F && (fHoldId === null || e.pointerId === fHoldId)) { F.hold = false; fHoldId = null; } })); // a second finger on the button does not drop the net
 fw.addEventListener('contextmenu', e => e.preventDefault());
-window.addEventListener('keydown', e => { if (e.code === 'Space' && F) { e.preventDefault(); F.hold = true; } });
+window.addEventListener('keydown', e => { if (!F) return; if (e.code === 'Space') { e.preventDefault(); F.hold = true; } else if (F.tro && !e.repeat && (e.key === 'Enter' || e.code === 'KeyR' || e.key === 'Shift')) { e.preventDefault(); fightRun(); } });
 // desktop: Escape closes whatever is open; Space or Enter on the fishing shore presses the selected line's big button
 window.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
