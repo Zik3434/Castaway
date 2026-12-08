@@ -379,6 +379,8 @@ html.land #newbuild:not(.hard){left:calc((100vw - 360px) / 2);max-width:calc(100
 .legend .mtag.hid{color:#7fe0b0;border-color:#3f9a70}
 .legend .mtag.wonder{color:#d9c2ff;border-color:#8a63c8;background:#2a1b44}
 .legend .mtag.sole{color:#ffe9a8;border-color:#c8982a;background:#3a2c0c}
+.legend .mtag.ab.a0{color:#d08a6a}.legend .mtag.ab.a1{color:#c8b89a}.legend .mtag.ab.a3{color:#8fd0e8}.legend .mtag.ab.a4{color:#7fe8ff;border-color:#2aa0c8;background:#0c2a3a}
+.legend .mtag.sp{border-style:dashed}.legend .mtag.sp.lean{color:#e27b5f}.legend .mtag.sp.run{color:#8ad48a}.legend .mtag.sp.dear{color:#ffd76a}.legend .mtag.sp.big{color:#c8b0ff}
 .mapkey .wn{color:#d9c2ff}
 .mapkey .il{color:#cfd6dd}
 .legend .ttag.sz{color:#cfd6dd}
@@ -928,7 +930,7 @@ const T_QUIET = {
   placeTimes: 2,                   // a place says its line the first times a voyage comes to it; after that only its name
   nameMs: 2600,                    // ...which stays this long
   pryHints: 3,                     // the Pry button says how it is worked for the first pries of a voyage
-  lessonGen: 3,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
+  lessonGen: 4,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
   hot: 0.5,                        // a fight at this heat or over (see T_FIGHT.heatFrom) is one the 'heat' lesson may speak of...
   hotMs: 90000,                    // ...for this long after it began
   moreHints: 4,                    // a card says "tap for more" under its price on the first cards, until it has been tapped once
@@ -11397,7 +11399,7 @@ const HARD_NAME = ['', 'soft as talc', 'soft', 'soft', 'firm', 'firm', 'hard', '
 // if the server's copy is later, a bar says so and RELOAD fetches it, the voyage saved first. A build that meets a save made by a
 // later build (on the cloud, or under a code) is behind too, and that is the dangerous case: it cannot read the save and would
 // write its own older copy over it. It stops saving, keeps the newer save where the next build will find it, and offers only RELOAD.
-const SAVE_V = 22; // the save's version: bump it and write a migration in load() when the shape changes
+const SAVE_V = 23; // the save's version: bump it and write a migration in load() when the shape changes
 const T_BUILD = { everyMs: 300000, frontMs: 30000, firstMs: 15000, slackMs: 3000, laterMs: 600000, reloadMs: 2000 }; // ask every five minutes in front, at once on coming back to the front if half a minute has passed, first a quarter of a minute after the page opens; the server's copy must be this much later; LATER hides the bar for ten minutes; RELOAD waits this long at most for the cloud to take the save
 const BUILD = { own: 0, dated: null, t0: Date.parse(document.lastModified) || 0, at0: Date.now(), etag: '', asked: 0, checked: 0, newer: false, frozen: false, later: 0, on: '' }; // own: when the running page was last changed on the server; dated: whether it has such a date at all (null until known)
 BUILD.asked = BUILD.at0 - T_BUILD.everyMs + T_BUILD.firstMs;
@@ -11443,7 +11445,7 @@ function newerSave(d) {
 const buildDate = () => BUILD.own ? new Date(BUILD.own).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 function freshState() {
   return {
-    v: SAVE_V, started: false, loc: 'shoal', shoreSpot: null, tally: false, wake: [], once: {}, found: {}, fished: {}, deeds: {}, sighted: {}, boatsOwned: [], wbought: {}, hunted: {}, stock: {}, broke: null, money: 0, bucket: [], wood: 0, raft: false, boat: 'none', rod: 'stick', slots: 1, trophyRig: false,
+    v: SAVE_V, started: false, loc: 'shoal', shoreSpot: null, tally: false, wake: [], once: {}, found: {}, fished: {}, deeds: {}, news: {}, sighted: {}, boatsOwned: [], wbought: {}, hunted: {}, stock: {}, broke: null, money: 0, bucket: [], wood: 0, raft: false, boat: 'none', rod: 'stick', slots: 1, trophyRig: false,
     line: 'l10', pail: 'pail', // the line's test weight and the bucket in use (both bought in the shop)
     rodsOwned: ['stick'], linesOwned: ['l10'], pailsOwned: ['pail'], // everything bought stays in the rig sheet and can be put back on
     heldRod: true, // the storm's one question; let go and the sea takes you, and the voyage starts over
@@ -11556,6 +11558,7 @@ function load(seed) {
   if (d && d.v === 21) { // v21 -> v22: land has owners (S.deeds). Nobody is put off the water they were fishing: it is theirs, as it was
     d.deeds = {}; const L = LOC[d.loc]; if (L && deeded(L)) for (const id of [d.spot, d.shoreSpot]) { const dd = id ? deedOf(L, id) : null; if (dd && dd.kind === 'spot') (d.deeds[L.id] = d.deeds[L.id] || {})[id] = { st: 'own', paid: 0, old: 1 }; }
     d.v = 22; }
+  if (d && d.v === 22) { d.news = {}; d.v = 23; } // v22 -> v23: what keepers have told you of other islands' waters (S.news)
   if (d && d.v > SAVE_V) { newerSave(d); return; } // saved by a later build than this one: not ours to open, and not ours to overwrite
   if (d && d.v === SAVE_V) S = Object.assign(freshState(), d);
   if (d && d.v === SAVE_V) lessonsHad(); // a voyage from before the quiet screen is not taught what it has plainly met
@@ -12055,6 +12058,73 @@ function dealTape(l, d) {
 }
 // the first time on an island with owners: what the engine in the village is
 function factorTell() {} // what the engine in the village is: a lesson now (LESSON.factor), said on the strip the first time an island has owners
+// ---------- how much is in the water ----------
+// (CLAUDE.md, the abundance bullet.) Islands are not one water. Every island has a grade of abundance, a fixed thing of the island
+// (barren, thin, fair, rich, teeming: abundOf, by what the island is where that says anything, else a fixed hash of it), and any
+// island's water has its spells: for a slot of real time the fishing there is lean, or the fish are running, or the dear ones are in, or
+// the big ones (spellAt: a fixed hash of the island and the slot, so nothing is saved, a reload keeps it and neighbours differ). The
+// grade and the spell change every wait on the island's waters, how many fish are to be seen in them, how large they run, and (a spell
+// only) which of them bite. Keepers know both, of their own island and of the islands near (the talk engine), and the chart keeps what
+// you were told (S.news) beside what you have seen for yourself.
+const T_ABUND = {
+  name: ['barren', 'thin', 'fair', 'rich', 'teeming'],
+  odds: [8, 22, 36, 24, 10],          // of a hundred islands, where nothing below says otherwise
+  islet: [0, 0, 40, 45, 15],          // an islet: nobody has thinned it
+  gentle: 1,                          // an island up to this tier is never barren (the home waters feed a beginner)
+  wait: [1.8, 1.32, 1, 0.78, 0.6],    // × every wait on its waters
+  tall: [0.3, 0.12, 0, 0, 0],         // where there is little, what is there is old: the size roll leans up
+  swim: [2, 4, 7, 10, 14],            // fish to be seen in the water at a phone's width
+  waitMin: 0.42, waitMax: 2.5,        // a grade and a spell together never stretch or shorten a wait past these
+  set: { // by what the island is: 0 barren .. 4 teeming
+    shoal: 2, harbor: 2, sea: 2, tidal: 2, coracle: 2,
+    sargasso: 4, boomtown: 4, salmonrun: 4, fishnursery: 4, rainingfish: 4, feast: 4, plenty: 4,
+    lantern: 3, tiderace: 3, silverwreck: 3, heronry: 3, tidemill: 3, codliver: 3, pilchard: 3, almadraba: 3, market: 3, delta: 3, forest: 3, coral: 3, kelpotters: 3, lazaret: 3, sealpool: 3, cannery: 3, garum: 3, codflakes: 3, caviar: 3, bore: 3, orchard: 3, frogs: 3, packice: 3, wrongsea: 3,
+    whaling: 1, copperisle: 1, tarpits: 1, shipbreakers: 1, powdermill: 1, saltmine: 1, ironisle: 1, coalsea: 1, runoff: 1, mirage: 1, saltstatues: 1, firstcastaway: 1, heldbreath: 1, greatnet: 1, lakeoftears: 1, slackwater: 1, graveyard: 1,
+    deadsea: 0, thirst: 0, deadstar: 0,
+  },
+  spell: {
+    ms: 90 * 60000,                   // a spell lasts one slot of real time (an hour and a half: three and three quarter game days)
+    odds: { lean: 10, run: 10, dear: 8, big: 7 }, // of a hundred slots; the rest are ordinary
+    wait: { lean: 1.6, run: 0.62 },   // lean: nobody has caught much lately. run: the fish are running
+    rank: [0.75, 1.5, 2.6, 3.2],      // dear: the rarer fish weighed up against the common, common to epic; the pool's total is kept
+    share: 0.06,                      // dear: and the island's rare fish leave their own waters for every water of its kind: together this share of what is there (a rare fish is worth sixteen common ones, so a little is a lot)
+    tall: 0.9,                        // big: the size roll leans up
+    grown: 2.5,                       // big: and a fish on the rod or the trophy line is a Large or a Gigantic this many times as often
+    swim: { lean: 0.5, run: 1.6 },    // × the fish to be seen
+    fresh: 15 * 60000,                // a keeper speaks of a spell on another island only while it has this long left to run
+    tag: { lean: 'lean lately', run: 'fish running', dear: 'dear fish in', big: 'big fish in' },
+  },
+};
+const ABUND = {};
+function abundOf(l) { // 0 barren .. 4 teeming
+  if (!l || l.noFish || !l.spots) return 2;
+  if (ABUND[l.id] !== undefined) return ABUND[l.id];
+  const A = T_ABUND; let g = A.set[l.id];
+  if (g === undefined) { const odds = l.islet ? A.islet : A.odds; let r = strHash('abund|' + l.id) % 100; g = 0; while (g < 4 && r >= odds[g]) { r -= odds[g]; g++; } if (g === 0 && l.range <= A.gentle) g = 1; }
+  return ABUND[l.id] = g;
+}
+function spellAt(t, locId) { // what the fishing on an island has been like lately: 'lean' | 'run' | 'dear' | 'big', or nothing out of the ordinary
+  const l = LOC[locId], SPL = T_ABUND.spell; if (!l || l.noFish || !l.spots || l.id === 'sea' || !l.range) return null; // never the prologue's sea, never the shoal
+  const off = strHash('spelloff|' + locId) % SPL.ms, slot = Math.floor((t + off) / SPL.ms); let r = strHash('spell|' + slot + '|' + locId) % 100; // every island turns at its own minute
+  for (const k in SPL.odds) { if (r < SPL.odds[k]) return k === 'lean' && S.tut && S.tut !== 'done' && S.tutIsland === locId ? null : k; r -= SPL.odds[k]; } // the first port is never lean while its lesson runs
+  return null;
+}
+const spellEnds = (t, locId) => { const SPL = T_ABUND.spell, off = strHash('spelloff|' + locId) % SPL.ms; return (Math.floor((t + off) / SPL.ms) + 1) * SPL.ms - off; };
+const abundWait = (locId, t) => { const l = LOC[locId], A = T_ABUND, sp = spellAt(t, locId); return clamp((l.plenty ? 1 : A.wait[abundOf(l)]) * ((sp && A.spell.wait[sp]) || 1), A.waitMin, A.waitMax); }; // (The Plenty has its own wait)
+const abundTall = (locId, t) => T_ABUND.tall[abundOf(LOC[locId])] + (spellAt(t, locId) === 'big' ? T_ABUND.spell.tall : 0);
+// What you know of an island's water: its grade once you have landed there or a keeper has said (S.news[id].a); a spell while you are
+// there to see it, or for as long as it lasts once a keeper has told you of it (S.news[id].s and .u, when it ends).
+const newsOf = id => (S.news && S.news[id]) || null;
+const knowsWater = l => !!S.visited[l.id] || !!(newsOf(l.id) && newsOf(l.id).a);
+const spellKnown = (l, t) => { const sp = spellAt(t, l.id); if (!sp) return null; if (l.id === S.loc) return sp; const n = newsOf(l.id); return n && n.s === sp && n.u > t ? sp : null; };
+function newsTell(l, what) { S.news = S.news || {}; const n = S.news[l.id] || (S.news[l.id] = {}); if (what === 'a') n.a = 1; else { n.s = what; n.u = spellEnds(now(), l.id); } }
+const SPELL_SAY = { // the water's own voice (the caption under the HUD), three ways each
+  lean: ['the water has been empty for days.', 'nothing has moved here in a long while.', 'thin pickings lately. The water is resting.'],
+  run: ['the water is alive: they are running.', 'fish on fish on fish, lately.', 'they are running. The surface will not keep still.'],
+  dear: ['there is colour in the water lately.', 'the dear ones are in, and everything else gives them room.', 'something worth money has moved in.'],
+  big: ['big shapes, lately.', 'the old ones are up from the deep.', 'the small fry keep to the weed: big ones are about.'],
+};
+const ABUND_SAY = ['near empty, this water. What is left in it is old.', 'thin water. You wait for what there is.', '', 'rich water: something is always moving.', 'the water is thick with them.'];
 // ---------- trophies ----------
 // An island's trophy mark: the worth that only the dearest T_TROPHY.top of its fish reach. "Its fish" are what a rod lands at its own
 // waters over a whole day on each of the three classes of bait in turn (T_TROPHY.baits), every water of its shore alike and each as it
@@ -12084,7 +12154,7 @@ function trophyMark(locId) {
       return w * baitTaste(B, f, ph, 'clear') * (1 + (RARITY_RANK[rarityOf(f)] || 0) * ((B.luck || 0) + luck) * 0.5); };
     for (const ph in HOURS) {
       for (const sp of spots) { const mass = HOURS[ph] / spots.length, dw = waterPerk(locId, sp); let out = []; // every water as it is: a private water's own fish, luck, size and price are the island's too
-        const luck = (dw ? dw.luck : 0) + (l.wonder ? T_WONDER.luck : 0) + (l.plenty ? T_PLENTY.luck : 0) + (l.islet ? T_ISLET.luck : 0), tall = (1 + (dw ? dw.tall : 0)) * (1 + (l.plenty ? T_PLENTY.tall : 0)) * (1 + (l.islet ? T_ISLET.tall : 0)), KW = K * (dw ? dw.worth : 1);
+        const luck = (dw ? dw.luck : 0) + (l.wonder ? T_WONDER.luck : 0) + (l.plenty ? T_PLENTY.luck : 0) + (l.islet ? T_ISLET.luck : 0), tall = (1 + (dw ? dw.tall : 0)) * (1 + (l.plenty ? T_PLENTY.tall : 0)) * (1 + (l.islet ? T_ISLET.tall : 0)) * (1 + T_ABUND.tall[abundOf(l)]), KW = K * (dw ? dw.worth : 1);
         const far = []; let FW = 0; for (const f of strays) { const w = wOf(f, 1, ph, luck); if (w > 0) { far.push([f, w]); FW += w; } }
         for (const id in sp.fish) { const f = SP[id]; if (!f) continue; const w = wOf(f, (f.loc[locId] || 10) * sp.fish[id], ph, luck); if (w > 0) out.push([f, w]); }
         if (bt > 0) { const kept = out.filter(x => kgOf(x[0], x[0].size[1], 0) >= (B.mouth || 0)); if (kept.length) out = kept;
@@ -12125,15 +12195,26 @@ function offVisitors(locId) {
     for (const id in sp.fish) { const f = SP[id]; if (!f || f.kind || f.legend || own[id] || !(RARITY_RANK[rarityOf(f)] > 0)) continue; m[id] = T.offshore.visit; } }
   return m;
 }
+// The dear fish are in: for a spell the island's rare and epic fish leave their own waters for every water of the same kind (what
+// lives in a river, a lake or a pond keeps to fresh water, and the sea's to the sea: the water off the island counts as the sea's).
+// Bait, line, hour and sky still gate them, so on scraps a dear spell brings little.
+const DEAR_VISIT = {};
+function dearVisitors(locId, sp) {
+  const key = locId + '|' + sp.id; if (DEAR_VISIT[key]) return DEAR_VISIT[key];
+  const l = LOC[locId], m = DEAR_VISIT[key] = {}, inl = k => T.offshore.inland.includes(k), mine = inl(sp.kind);
+  for (const o of l.spots) { if (o === sp || inl(o.kind) !== mine) continue;
+    for (const id in o.fish) { const f = SP[id]; if (!f || f.kind || f.legend || sp.fish[id] || !(RARITY_RANK[rarityOf(f)] >= 2)) continue; m[id] = 1; } }
+  return m;
+}
 let POOL_LOST = []; // what the last pool() left out for being too heavy for the line: [species, weight]
 function pool(locId, rig, baitId, t, spotId) {
   const lost = POOL_LOST = [];
   if (LOC[locId].noFish) return [];
   const ph = phaseAt(t), wx = weatherAt(t, locId), bt = BAITS[baitId].tier, out = [], sp = spotOf(locId, spotId === undefined ? S.spot : spotId);
   if (sp.boat && S.boat === 'none') return []; // open water: you need something that floats
-  const strays = rig === 'set' ? null : straysTo(locId), far = [], off = sp.boat && !S.prologue ? T.offshore : null, fresh = sp.hidden ? waterFresh(locId, sp.id) : 0, dw = waterPerk(locId, sp), offLuck = (off ? offshoreLuck() : 0) + fresh * T_SIZE.water.luck + (dw ? dw.luck : 0) + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), visit = off ? offVisitors(locId) : null;
+  const strays = rig === 'set' ? null : straysTo(locId), far = [], come = [], off = sp.boat && !S.prologue ? T.offshore : null, fresh = sp.hidden ? waterFresh(locId, sp.id) : 0, dw = waterPerk(locId, sp), offLuck = (off ? offshoreLuck() : 0) + fresh * T_SIZE.water.luck + (dw ? dw.luck : 0) + (LOC[locId].wonder ? T_WONDER.luck : 0) + (LOC[locId].plenty ? T_PLENTY.luck : 0) + (LOC[locId].islet ? T_ISLET.luck : 0), spl = S.prologue ? null : spellAt(t, locId), visit = off ? offVisitors(locId) : spl === 'dear' && !sp.hidden ? dearVisitors(locId, sp) : null;
   for (const s of SPECIES) {
-    let mult = sp.fish[s.id] || (visit && visit[s.id]), stray = false; // a spot's own roster: overlapping, but each spot has fish the others lack
+    let mult = sp.fish[s.id] || (visit && visit[s.id]), stray = false; const inn = !off && !!visit && !sp.fish[s.id] && !!visit[s.id]; // a spot's own roster: overlapping, but each spot has fish the others lack (inn: a rare fish of another water of the island, in for a spell)
     if (!mult) { if (!strays || !strays.has(s)) continue; stray = true; } // ...or a stray, far from its own waters
     const w0 = stray ? 1 : (s.loc[locId] || 10) * mult;
     if (s.time && !s.time.includes(ph)) continue;
@@ -12148,9 +12229,9 @@ function pool(locId, rig, baitId, t, spotId) {
     if (rig === 'set' && s.shape === 'big') w *= 0.5;
     if (s.likes && s.likes[wx]) w *= s.likes[wx]; // ...and some bite harder under one
     if (!s.kind) w *= baitTaste(BAITS[baitId], s, ph, wx); // what this bait suits comes to it
-    if (!s.kind && !lineOf().all && kgOf(s, s.size[0], 0) > lineKg() * 1.05) { if (!stray && !s.legend) lost.push([s, w]); continue; } // too heavy for the line at its smallest: it is never landed (it can take the bait and break off: rollCatch)
+    if (!s.kind && !lineOf().all && kgOf(s, s.size[0], 0) > lineKg() * 1.05) { if (!stray && !inn && !s.legend) lost.push([s, w]); continue; } // too heavy for the line at its smallest: it is never landed (it can take the bait and break off: rollCatch)
     if (!s.kind) { const luck = (rig === 'hand' ? rodOf().luck : 0) + (BAITS[baitId].luck || 0) + offLuck, rk = RARITY_RANK[rarityOf(s)] || 0; w *= 1 + rk * luck * 0.5; } // better rod, better bait: rarer fish more often
-    (stray ? far : out).push([s, w, stray]);
+    (stray ? far : inn ? come : out).push([s, w, stray]);
   }
   if (bt > 0 || rig === 'trophy') { // better bait and the trophy line are for the bigger fish
     const floor = Math.max(BAITS[baitId].mouth || 0, rig === 'trophy' ? T.trophyMinKg : 0), big = x => x[0].kind || kgOf(x[0], x[0].size[1], 0) >= floor;
@@ -12183,6 +12264,14 @@ function pool(locId, rig, baitId, t, spotId) {
     for (const x of fishy) x[1] *= RK[RARITY_RANK[rarityOf(x[0])] || 0] || 1;
     const T1 = sum(fishy); if (T1 > 0) for (const x of fishy) x[1] *= T0 / T1;
   }
+  if (spl === 'dear') { // the dear fish are in: for a spell the rarer fish are weighed up against the common, whatever else has had its say; the total stays what it was
+    const fishy = out.filter(x => !x[0].kind && !x[0].legend), sum = a => a.reduce((n, x) => n + x[1], 0), T0 = sum(fishy), RK = T_ABUND.spell.rank;
+    for (const x of fishy) x[1] *= RK[RARITY_RANK[rarityOf(x[0])] || 0] || 1;
+    const T1 = sum(fishy); if (T1 > 0) for (const x of fishy) x[1] *= T0 / T1;
+    // ...and the rare fish of the island's other waters are in this one: together a fixed share of what is here, as the strays are (they are kept out of the sums above: counted among the fish that need a bait they would be most of a plain water's pool, at sixteen times a common fish's worth)
+    const floor = bt > 0 || rig === 'trophy' ? Math.max(BAITS[baitId].mouth || 0, rig === 'trophy' ? T.trophyMinKg : 0) : 0, vis = come.filter(x => kgOf(x[0], x[0].size[1], 0) >= floor), V = sum(vis);
+    if (V > 0 && T0 > 0) { const k = T_ABUND.spell.share * T0 / V; for (const x of vis) { x[1] *= k; out.push(x); } }
+  }
   if (rig !== 'trophy' && !S.prologue && locId === S.loc && wonderNext()) { const tot = out.reduce((a, x) => a + x[1], 0); if (tot > 0) out.push([SP.bottle, tot * T_WONDER.bottle * (LOC[locId].islet ? T_ISLET.bottle : 1), false]); } // a bottle: now and then, wherever there is a wonder left to name
   if (far.length) { // far-from-home fish share a fixed sliver of the pool between them, however many islands feed it
     const R = out.reduce((a, x) => a + x[1], 0), SW = far.reduce((a, x) => a + x[1], 0), k = STRAY.share * R / SW;
@@ -12208,11 +12297,12 @@ function rollCatch(locId, rig, baitId, t, waitMs) {
   if (LOC[locId].islet && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + T_ISLET.tall))); // an islet's water has never been fished
   const dwp = waterPerk(locId, spotOf(locId, S.spot)); if (dwp && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + dwp.tall))); // a private water is kept: what is in it has had time to grow
   if (LOC[locId].plenty && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + T_PLENTY.tall))); // and so does the one island where nothing has ever gone hungry
+  { const at = S.prologue ? 0 : abundTall(locId, t); if (at && !s.kind) f = Math.min(rig === 'set' ? 0.8 : 1, Math.pow(f, 1 / (1 + at))); } // little in the water, or the big ones in for a spell: what bites runs larger
   const soak = soakBonus(rig, waitMs || 0, baitId); if (soak > 0) f = Math.min(1, f + (1 - f) * soak * 0.95); // ...but the longer it soaks, the bigger what takes it
   let v = null; // the variant, if any
   if (!s.kind && !s.legend && !S.prologue) {
     if (s.mutant) v = 'mutated';
-    else { let u = Math.random(); for (const id in VARIANTS) { const V = VARIANTS[id]; if (V.rigs && !V.rigs.includes(rig)) continue; u -= V.odds; if (u <= 0) { v = id; break; } } }
+    else { let u = Math.random(); const grown = spellAt(t, locId) === 'big' ? T_ABUND.spell.grown : 1; for (const id in VARIANTS) { const V = VARIANTS[id]; if (V.rigs && !V.rigs.includes(rig)) continue; u -= V.odds * (id === 'large' || id === 'gigantic' ? grown : 1); if (u <= 0) { v = id; break; } } }
   }
   if (v === 'large') f = Math.max(f, 0.7 + 0.3 * Math.random());
   let cm = s.kind ? 0 : Math.round(s.size[0] + (s.size[1] - s.size[0]) * f), capped = false;
@@ -12228,7 +12318,7 @@ function rollCatch(locId, rig, baitId, t, waitMs) {
 }
 // The rod bites within a few seconds. A passive line soaks: a small chance every second, so the wait is exponential (memoryless), sampled
 // once at cast time so it survives closing the game. Nothing waits longer than soakCap means.
-const placeWait = () => { const dw = LOC[S.loc] && LOC[S.loc].spots ? waterPerk(S.loc, spot()) : null; return (LOC[S.loc] && LOC[S.loc].plenty ? T_PLENTY.wait : 1) * (dw ? dw.wait : 1); }; // where the water is thick with fish every wait is shorter, and on a private water by its grade
+const placeWait = () => { const dw = LOC[S.loc] && LOC[S.loc].spots ? waterPerk(S.loc, spot()) : null; return (LOC[S.loc] && LOC[S.loc].plenty ? T_PLENTY.wait : 1) * (dw ? dw.wait : 1) * (LOC[S.loc] && LOC[S.loc].spots && !S.prologue ? abundWait(S.loc, now()) : 1); }; // where the water is thick with fish every wait is shorter, and on a private water by its grade; and by how much is in the island's water, and how it has been lately
 const passiveMean = (rig, baitId) => (rig === 'set' ? T.setMean : T.trophyMean) * (offshore() ? T.offshore.wait : 1) * placeWait() * (baitId ? baitWait(baitId, spot()) : 1); // offshore every line soaks longer; a bait can shorten or lengthen any wait
 function waitFor(rig, baitId) { if (rig === 'hand') { const w = S.prologue ? T.prologueWait : T.handWait; return rnd(w[0], w[1]) * (offshore() ? T.offshore.wait : 1) * placeWait() * (baitId ? baitWait(baitId, spot()) : 1); } const m = passiveMean(rig, baitId); return Math.min(m * T.soakCap, Math.max(1500, -m * Math.log(1 - Math.random()))); }
 // How much a long soak grows the fish: 0 at one mean or under, 1 at soakGrow means.
@@ -12630,6 +12720,9 @@ const LESSON = {
   size:   { in: 'land', t: 'Larger islands', when: () => !loc().noFish && !!isleSize(loc()), had: () => LOCS.some(l => S.visited[l.id] && l.id !== 'sea' && !l.noFish && !!isleSize(l)),
             say: () => `<b>${cap1(anA(SIZE_NAME[isleSize(loc())]))} island.</b> There is more of it than the shore shows.`,
             g: () => `Some islands are <b>larger</b> than their shore shows. Walk to the back of one.` },
+  waters: { in: 'land', gen: 4, t: 'Waters differ', when: () => S.order.length > 1 && !loc().noFish && !!loc().spots && !loc().plenty && (abundOf(loc()) !== 2 || !!spellAt(now(), S.loc)),
+            say: () => `<b>${abundOf(loc()) !== 2 ? cap1(T_ABUND.name[abundOf(loc())]) + ' water.' : 'A spell on the water.'}</b> Islands differ: some are thick with fish and some nearly empty, and any water has its spells. A keeper knows how the fishing has been lately, here and nearby.`,
+            g: () => `Islands are not one water. A <b>teeming</b> or a <b>rich</b> one bites sooner; a <b>thin</b> or a <b>barren</b> one slower, and what is there runs large. Any water has its spells, an hour or two long: lean, the fish running, the dear fish in, the big fish in. Keepers know how the fishing has been lately, here and on the islands near, and what they tell you goes on the chart.` },
   lines:  { in: 'game', t: 'More than one line', when: () => S.slots >= 2, had: () => vet() && S.slots >= 2,
             say: () => `<b>Two lines.</b> Each has a card: tap one to take that line in hand. Each keeps its own rig and bait.` },
   bait:   { in: 'game', t: 'Bait', when: () => Object.keys(S.bait).some(k => S.bait[k] > 0), had: () => vet() && Object.keys(S.seen || {}).some(k => k.indexOf('bait:') === 0 && k !== 'bait:scraps'),
@@ -12760,6 +12853,9 @@ function waterText(t) {
   const mood = { dawn: ['the water is waking.', 'mist on the surface, and rings under it.', 'the first shapes are moving.'], day: ['small things flicker near the surface.', 'bright and still. Something watches the float.', 'the light goes a long way down today.'], dusk: ['the surface goes glassy. Shadows come up.', 'the last light, and the water changes hands.', 'something turns over, far out.'], night: ['dark, and something stirs in it.', 'you cannot see the float. Something can.', 'the water breathes slower at night.'] }[phaseAt(t)];
   if (h % 4 === 1 && waterDeed(S.loc, spot())) return ['your own water. Nobody else has a line in it.', 'kept water: what is in it has had time to grow.', 'private water, and it fishes like it.'][h % 3];
   if (spot().hidden && h % 2 === 0) { const fr = waterFresh(S.loc, S.spot); return fr > 0.75 ? 'nobody fishes this water, and it shows.' : fr > 0.3 ? 'this water is being fished down.' : fr > 0 ? 'nearly fished down. It will want resting.' : 'fished down: an ordinary water until it has rested.'; }
+  const spl = spellAt(t, S.loc), ab = abundOf(loc());
+  if (spl && h % 2 === 0) return SPELL_SAY[spl][(h >> 1) % 3]; // how it has been lately, every other hour
+  if (ab !== 2 && !loc().plenty && h % 5 === 4) return ABUND_SAY[ab]; // and what kind of water this island's is
   const line = h % 3 === 0 && skyfish ? skyLine : h % 7 === 3 && legend ? 'something old is awake tonight.' : h % 5 === 1 && big > 0.2 ? 'something heavy moves below.' : h % 4 === 2 && rare ? 'a flash of colour, then nothing.' : h % 6 === 5 && stray ? 'a shape that does not belong here.' : mood[h % mood.length];
   return line;
 }
@@ -12768,9 +12864,10 @@ function waterText(t) {
 function waterTell(force) {
   const t = now(), ph = phaseAt(t), wx = weatherAt(t, S.loc), ch = ph !== lastPhase || wx !== lastWx; lastPhase = ph; lastWx = wx;
   if (S.prologue || MODE !== 'game' || !(ch || force)) return;
-  whisper(PHASE_NAME[ph] + (wx === 'clear' ? '' : ' · ' + WEATHER[wx].name.toLowerCase()), cap1(waterText(t)));
+  const spl = spellAt(t, S.loc);
+  whisper(PHASE_NAME[ph] + (wx === 'clear' ? '' : ' · ' + WEATHER[wx].name.toLowerCase()) + (spl ? ' · ' + T_ABUND.spell.tag[spl] : ''), cap1(waterText(t)));
 }
-const isleWord = l => l.plenty ? 'alone in its tier' : l.wonder ? 'a wonder' : l.islet ? 'an islet' : !l.noFish && isleSize(l) ? anA(SIZE_NAME[isleSize(l)]) + ' island' : ''; // what kind of land this is, in a word or two
+const isleWord = l => [l.plenty ? 'alone in its tier' : l.wonder ? 'a wonder' : l.islet ? 'an islet' : !l.noFish && isleSize(l) ? anA(SIZE_NAME[isleSize(l)]) + ' island' : '', !l.noFish && l.spots && !l.plenty && abundOf(l) !== 2 ? T_ABUND.name[abundOf(l)] + ' water' : ''].filter(Boolean).join(' · '); // what kind of land this is, and what kind of water, in a word or two
 // Arriving: from the sea, the island's own name, what it is and its air; otherwise the water's name and what it is doing.
 function placeSay(l) {
   if (S.prologue || MODE !== 'game') return; const t = now(); lastPhase = phaseAt(t); lastWx = weatherAt(t, S.loc);
@@ -12832,24 +12929,365 @@ function renderExtra() {
 // ---------- sheets ----------
 let sheetKind = null, mapSel = 'shoal', talkLine = '', talkN = 0, talkExpr = 'neutral';
 function openSheet(k) { if (k !== sheetKind) { sheetHelp = false; sheetOpen.clear(); } sheetKind = k; if (k === 'menu') buildCheck(true).then(() => { if (sheetKind === 'menu' && !$('#sheetWrap').hidden) renderSheet(); }); if (k === 'map') mapSel = S.loc; if (k === 'shop' || k === 'inv') { talkLine = ''; talkExpr = 'neutral'; } $('#sheetWrap').hidden = false; renderSheet(); }
-// Shopkeepers talk. Every few lines, one who hears rumors names an island you have not seen: it appears on the chart.
+// ---------- what keepers know ----------
+// (CLAUDE.md, the keepers bullet.) Nearly everything a keeper says is a true thing about the game as it stands this minute, worked
+// out when TALK is pressed: how the fishing has been lately (the spell on the water) and what kind of water the island's is, what
+// your line would never hold here, which bait the dear fish want, which water pays best and whose it is, the hours, the sky that is
+// coming, the legend, the trophy mark, the ground, the mine, the shelf, the board, what is shut, an owner's temper, the back of the
+// island, the yard, and news of the islands near. Each fact (KNOWS, tried in order, none twice a visit) is said in the keeper's own
+// way of speaking: a voice (VOICES: by hand for the first keepers, else by what the keeper is called) and, for the ones who speak
+// like nobody else, a tic (TICS: a slate, a drum's count, a word that means everything). Every third thing still names an island
+// not on your chart, and a keeper's own three lines come round now and then.
+const T_TALK = {
+  rumorEvery: 3,                 // every third thing a keeper says names an island that is not on your chart, while there is one to name (one who hears every rumor names the far ones first)
+  ownEvery: 7,                   // and every seventh is one of the keeper's own lines
+  hear: 120,                     // a keeper hears how the water is on islands this near, in chart pixels (four days' sail)
+  ahead: 12,                     // how many turns of the sky ahead a keeper reads (two game days)
+  better: 1.25,                  // a water or an hour is worth naming when a catch there is worth this many times one elsewhere
+  lead: 0.4,                     // how often a plain fact is led in by a word of the keeper's own
+};
+const VOICES = ['salt', 'warm', 'clerk', 'terse', 'pious', 'trade', 'wild', 'odd'];
+const VOICE_SET = { // the first keepers, by ear
+  harbor: 'salt', brine: 'salt', lantern: 'warm', trench: 'terse', delta: 'warm', fjord: 'salt', bell: 'wild', cinder: 'terse', glass: 'terse', hollow: 'terse', thunder: 'terse',
+  tortoise: 'warm', gannet: 'warm', market: 'warm', monastery: 'pious', pirate: 'trade', whaling: 'salt', tidal: 'pious', crater: 'warm', iceship: 'clerk', witch: 'odd', biolum: 'odd',
+  deadsea: 'odd', frogs: 'odd', clockwork: 'clerk', ribcage: 'terse', stormeye: 'odd', sleeper: 'terse', spaceport: 'clerk', plenty: 'warm', wreckers: 'trade', smugglers: 'trade',
+  steppe: 'wild', coral: 'wild', whirlpool: 'terse', geyser: 'salt', salmonrun: 'wild', totem: 'wild', driftice: 'wild', ferry: 'terse', hermit: 'warm', threelights: 'terse',
+};
+const VOICE_WORD = [ // everyone else, by what they are called
+  [/\b(Brother|Sister|Pilgrim|Pandit|Muezzin|Vicar|Sacristan|Abbot)\b|Anchorite/, 'pious'],
+  [/\b(Auntie|Grandmother|Mother|Nan|Tante|Bi|Dona|Baker|Dairymaid|Nurse|Spinster|Knitter)\b|-wife|-mother/, 'warm'],
+  [/\b(Merchant|Trader|Monger|Broker|Sutler|Chandler|Factor|Hatter|Glover|Vintner|Nakhoda|Rais)\b|-seller|-taker/, 'trade'],
+  [/\b(Falconer|Diver|Herder|Shepherd|Forester|Warden|Watcher|Beachwalker|Comber|Picker|Digger|Cutter|Peeler|Stripper|Gardener|Orchardist|Grower|Gardian|Netsman|Raker)\b|-warden|-shepherd|-farmer/, 'wild'],
+  [/\b(Doctor|Director|Quartermaster|Commissary|Collector|Officer|Observer|Operator|Counter|Timekeeper|Overseer|Purser|Astronomer|Cartographer|Coxswain|Pilot|Mate|Tallyman|Arbiter|Postmistress|Weigher|Steward|Herald|Physician|Mayor|Refiner|Foreman|Harbourmistress|Storekeeper|Scribe|Scrivener|Reader|Underlibrarian|Impresario|Founder|Captain|Bosun|Dentist|Master)\b|-master|-keeper|-counter|-mistress|-pilot/, 'clerk'],
+];
+function voiceOf(l) {
+  if (l._voice !== undefined) return l._voice; const nm = (l.keeper && l.keeper.name) || ''; let v = VOICE_SET[l.id];
+  if (!v) for (const [re, w] of VOICE_WORD) if (re.test(nm)) { v = w; break; }
+  if (!v) { const far = ['odd', 'odd', 'terse', 'odd'], near = ['salt', 'salt', 'terse', 'warm', 'salt', 'wild']; v = l.range >= 5 ? far[strHash(l.id + '|voice') % far.length] : near[strHash(l.id + '|voice') % near.length]; }
+  return l._voice = VOICES.indexOf(v);
+}
+const TALK_LEAD = [ // a word of the keeper's own before a plain fact, some of the time
+  ['Mark this.', 'I will tell you for nothing.', 'Listen.'], ['Now, dear.', 'Sit a minute.', 'Listen, love.'], ['For the record.', 'Note it down.', 'It is in the book.'], [],
+  ['It is no secret.', 'Hear it.', 'I am permitted to say this.'], ['Free advice.', 'No charge for this.', 'Between traders.'], ['Read the signs.', 'I have watched it.', 'The ground says so.'],
+  ['It is known here.', 'Listen closely.', 'You did not hear this from me.'],
+];
+const TALK_SAME = ['Much as always, lately.', 'The same as ever, dear.', 'Nothing out of the ordinary to report.', 'As ever.', 'As it has always been.', 'No change in the trade.', 'No change that the birds can see.', 'As it always is.'];
+const TALK_WATER = [ // the island's own water, by its grade; {w} is how its waits compare (waitSlow, waitQuick)
+  ['This is barren water: you wait {w} for a bite here, and what comes up is old and big.', 'There was never much in this water. You wait {w} here, and what you do catch is a fine size.', 'The water here is barren. A bite takes {w} on this island; what is landed runs large.', 'Barren water. You wait {w}. Big fish, when they come.',
+    'The sea gives little here. We wait {w} for it, and what we are given is old and large.', 'Barren water, and I buy what little comes out of it. You wait {w} here. The fish run big, I grant it.', 'No birds over this water, ever. It is barren: you wait {w}, and only the old big fish are left.', 'This water forgot most of its fish. You wait {w} for the few it kept, and they are old and large.'],
+  ['It is thin water, this: you wait {w} between bites, and the fish run a bit bigger for it.', 'Thin water, this. You wait {w}, but they are a decent size when they come.', 'The water here is thin. A bite takes {w} on this island, and sizes are a little up.', 'Thin water. You wait {w}.',
+    'The sea gives sparingly here. We wait {w}, and the fish are somewhat larger.', 'Thin water. I buy less here than I would like. You wait {w}.', 'Few birds, thin water. You wait {w} between fish here.', 'There is not much in this water and it is in no hurry. You wait {w}.'],
+  ['Fair water, this. Nothing wrong with it and nothing special.', 'A fair water. Nobody goes hungry here and nobody gets rich.', 'The water here is fair: neither better nor worse than most islands.', 'Fair water.',
+    'The sea gives here what it gives most places.', 'Fair water, fair trade.', 'Birds some days, none on others. A fair water.', 'This water is neither full nor empty.'],
+  ['This is rich water, all year round. Bites come {w} here.', 'It is always good here: rich water. Bites come {w}.', 'The water here is rich. A bite comes {w} on this island.', 'Rich water. Bites come {w}.',
+    'The sea is generous to this island. Bites come {w} here.', 'Rich water, and I am not complaining: bites come {w} here and I buy more.', 'Birds over it every day of the year. Rich water: bites come {w}.', 'This water remembers every fish it ever had. Bites come {w} here.'],
+  ['This water is thick with fish, always. Teeming. Bites come {w} here.', 'There is always fish here, more than anyone can eat. Bites come {w}.', 'The water here teems. A bite comes {w} on this island: I know of nowhere quicker.', 'Teeming. Bites come {w}.',
+    'The sea pours itself out on this island. Bites come {w} here.', 'The water is thick with them and I never stop weighing. Bites come {w} here.', 'You could walk on the birds. Teeming water: bites come {w}.', 'There is more fish than water here, and they wait their turn. Bites come {w}.'],
+];
+const TALK_SPELL = { // how the fishing has been lately: two ways each, by voice; {w} is how the waits compare while it lasts
+  lean: [['Nobody has landed much here in days. The water has gone quiet: you wait {w}.', 'Lean, lately. Boats come in with the buckets rattling. You wait {w} for a bite.'],
+    ['It has been poor, dear. Thin suppers on this quay all week. You wait {w} for a bite.', 'Nothing is biting, love. Everyone comes back with a long face, and you wait {w}.'],
+    ['Landings have been down for days. A bite is taking {w}. I keep the figures.', 'A lean spell: every wait on these waters is running {w}.'],
+    ['Lean water. Days now. You wait {w}.', 'Nothing biting. Not only you. Everyone.'],
+    ['The sea is keeping a fast, and so are we. The lines come up empty; you wait {w}.', 'We are being taught patience. Little has bitten here in days.'],
+    ['Nobody is selling me fish, so nobody is catching any. Lean, for days: you wait {w}.', 'Bad for business. The water has been near empty all week and my scales are dusty.'],
+    ['The gulls have gone elsewhere, and they know before we do. Empty water: you wait {w}.', 'No birds working, no bait showing. The fish have gone off the feed for days.'],
+    ['They have stopped biting. They do that. They are listening to something. You wait {w}.', 'The water is holding its breath. Little has come out of it in days.']],
+  run: [['They are running. It has been like it for days: bites come {w}.', 'The water is alive, lately. Everybody is filling buckets, and bites come {w}.'],
+    ['You have come at the right time, dear. They are fairly jumping into the boats: bites come {w}.', 'Such fishing this week, love! Even the children are bringing home supper.'],
+    ['A run is on. Bites are coming {w}; I have never weighed so much.', 'The fish are running: every wait on these waters is shorter, and landings are well up.'],
+    ['They are running. Bites come {w}. Go.', 'Fast water. Days of it. Fish now.'],
+    ['The sea is giving with both hands this week. Bites come {w}. Take, and give thanks.', 'A blessing on the water: they are running, and every line comes up heavy.'],
+    ['I cannot weigh them fast enough: they are running, and bites come {w}. Fish now, sell to me after.', 'Good for business. The fish are running and every boat comes in low in the water.'],
+    ['Birds working from dawn to dark: the fish are running under them. Bites come {w}.', 'The bait is up and everything is on it. It has been a run for days.'],
+    ['They are all coming up at once. Nobody knows what calls them. Bites come {w}.', 'The water cannot keep still. They are running, and they seem to want to be caught.']],
+  dear: [['There is money in the water lately. The rare ones have moved in and the small stuff keeps out of their way.', 'The dear fish are in. The same bucket is worth a good deal more this week.'],
+    ['The good ones are in, dear: the kind you sell, not the kind you fry.', 'Something has brought the fine fish in close, love. People are coming back smiling.'],
+    ['The rarer fish are in: they are a much larger share of what is landed than in an ordinary week.', 'The catch is the same size and worth a good deal more. The dear fish are in.'],
+    ['Dear fish in. Bring good bait.', 'The rare ones are biting. Not for long.'],
+    ['The sea has opened its purse. The rare fish are in close, for a season.', 'We are sent the fine fish this week. Do not waste them on a bare hook.'],
+    ['A thriving run of dear fish, lately: I am paying out more than I like. Bring me more.', 'The expensive fish are in. Every bucket I weigh this week costs me more than the last.'],
+    ['Colour in the water: the rare ones are up and feeding, and the common fish have gone to ground.', 'The fish worth money are in close. You can see it in what the birds leave alone.'],
+    ['The ones that are worth something have come in to look. They do not stay long.', 'There is colour under the surface lately. The rare ones are in, and they are curious.']],
+  big: [['Big fish, lately. Whatever you hook here this week runs heavy.', 'The old ones are up. Mind your line: people are getting broken off who never were before.'],
+    ['Such big ones this week, dear! Mind your line.', 'They are running large, love. Bring a bigger bucket and a stronger arm.'],
+    ['Sizes are well up. Whatever bites this week runs toward the top of its range.', 'The fish are running large. I have had to zero the scales again.'],
+    ['Big ones in. Mind your line.', 'They run large this week.'],
+    ['The old fish have come up from the deep. We are shown them for a few days.', 'Great fish this week. Whatever you land runs larger than it would another week.'],
+    ['They are running big, and big sells. Mind your line: a broken one sells nothing.', 'Heavy fish this week. I pay by the size, so I notice.'],
+    ['The small fry are hiding in the weed: big ones are about.', 'Heavy shapes moving. What bites this week is old and large.'],
+    ['The old ones are up. They come to see what has changed. Nothing has.', 'Everything is larger this week. The fish, at least.']],
+};
+const TALK_FAR = { lean: 'nobody has caught much lately', run: 'the fish are running', dear: 'the dear fish are in', big: 'the fish are running large' };
+const TALK_GRADE = ['the water is barren, and nobody goes there for the fishing', 'the water is thin, and the waits are long', '', 'the water is rich, and the bites come quickly', 'the water teems, and a bucket fills there faster than anywhere'];
+const TALK_TEMPER = { 'quick to take offence': 'Ask a little, once, or pay what is asked: push, and it is shut to you for good.', proud: 'A small ask or two, and no more.', 'even-tempered': 'Bargain, but do not insult them.', patient: 'Bargain hard: they will stand a good deal of it.' };
+// ----- how things are put
+const B = s => `<b>${s}</b>`;
+const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const numW = n => n >= 0 && n < NUMW.length && n === Math.floor(n) ? NUMW[n] : String(n);
+const kindsOf = n => numW(n) + (n === 1 ? ' kind' : ' kinds');
+const PH_AT = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' };
+const PH_ORD = ['dawn', 'day', 'dusk', 'night'];
+const phSay = a => !a || a.length >= 4 ? 'at any hour' : a.slice().sort((x, y) => PH_ORD.indexOf(x) - PH_ORD.indexOf(y)).map(p => PH_AT[p]).join(a.length > 2 ? ', ' : ' and ');
+const waitSlow = k => k >= 1.9 ? 'twice as long' : k >= 1.65 ? 'nearly twice as long' : k >= 1.45 ? 'half as long again' : k >= 1.2 ? 'a third longer' : 'a little longer';
+const waitQuick = k => k <= 0.55 ? 'in half the time' : k <= 0.7 ? 'in little more than half the time' : k <= 0.85 ? 'a fifth sooner' : 'a little sooner';
+const waitSay = k => k >= 1 ? waitSlow(k) : waitQuick(k);
+const timesSay = k => k < 1.38 ? 'about a quarter more than' : k < 1.75 ? 'about half as much again as' : k < 2.25 ? 'about twice' : k < 2.75 ? 'about two and a half times' : k < 3.5 ? 'about three times' : k < 4.5 ? 'about four times' : k < 5.5 ? 'about five times' : k < 7 ? 'about six times' : k < 9 ? 'about eight times' : k < 13 ? 'about ten times' : 'more than ten times';
+const leftSay = ms => { const d = ms / (24 * T.hourMs); return d < 0.4 ? 'It will be over before the day is out.' : d < 1.3 ? 'A day more of it.' : d < 2.3 ? 'Two days more of it.' : 'Three days of it yet.'; };
+const readilySay = x => x < 1.4 ? 'a little more readily' : x < 1.8 ? 'half as readily again' : x < 2.3 ? 'twice as readily' : x < 2.8 ? 'two and a half times as readily' : x < 3.5 ? 'three times as readily' : 'many times as readily';
+const hoursSay = h => h < 1 ? 'within the hour' : h < 1.5 ? 'in about an hour' : `in about ${numW(Math.round(h))} hours`;
+const ownS = o => o.name + (/s$/.test(o.name) ? '’' : '’s'); // Doctor Bexley's, the Roskilly sisters'
+const dearest = (kind, a) => { const b = a.slice().sort((x, y) => worthOf(kind, y) - worthOf(kind, x)), s = b.find(x => !talkNamed[x.id]) || b[0]; talkNamed[s.id] = 1; return s; }; // the dearest of them not yet named this visit, so that one fish is not the answer to everything
+const spotFor = (l, s) => { let best = null, bm = 0; for (const sp of l.spots) { const m = sp.fish[s.id] || 0; if (m > bm && !sp.boat) { bm = m; best = sp; } } return best || l.spots.find(sp => sp.fish[s.id]) || null; }; // where on the island a fish is most at home
+const phaseT = (ph, t) => t + ((({ dawn: 6, day: 12, dusk: 19, night: 23 })[ph] - hourAt(t)) % 24 + 24) % 24 * T.hourMs; // the next time it is that hour of the day
+const baitWord = id => id === 'scraps' ? 'scraps' : BAITS[id].name.toLowerCase();
+function talkWorth(l, sp, baitId, t) { // what an average rod catch is worth at a water, on a bait, at a time (no legend, no driftwood)
+  const p = pool(l.id, 'hand', baitId, t, sp.id), dw = waterPerk(l.id, sp); let W = 0, V = 0;
+  for (const x of p) { const s = x[0]; if (s.kind || s.legend) continue; W += x[1]; V += x[1] * worthOf('fish', s); }
+  return W > 0 ? V / W * (dw ? dw.worth : 1) : 0;
+}
+const talkDay = (l, sp, baitId, t) => { const L = { dawn: 2, day: 11, dusk: 2, night: 9 }; let v = 0; for (const ph in L) v += L[ph] / 24 * talkWorth(l, sp, baitId, phaseT(ph, t)); return v; }; // over a whole day
+function skyAhead(l, sky, t) { // when that sky next stands over the island: hours from now (0: it is so now), or -1 if not within what a keeper can read
+  const s0 = Math.floor(t / T.weatherMs); for (let k = 0; k <= T_TALK.ahead; k++) if (weatherAt((s0 + k) * T.weatherMs + 1, l.id) === sky) return k ? ((s0 + k) * T.weatherMs - t) / T.hourMs : 0; return -1;
+}
+function talkCtx(l) {
+  const C = { l, t: now(), said: talkSaid, v: voiceOf(l) }, fishy = !!l.spots && !l.noFish;
+  C.fish = fishy ? SPECIES.filter(s => !s.kind && !s.legend && s.loc[l.id]) : []; C.legend = fishy ? SPECIES.find(s => s.legend && s.loc[l.id]) : null;
+  let best = 'scraps'; for (const id in S.bait) if (S.bait[id] > 0 && BAITS[id] && (BAITS[id].tier > BAITS[best].tier || (BAITS[id].tier === BAITS[best].tier && (id === 'shrimp' || id === 'squid')))) best = id;
+  C.bait = best; C.bt = BAITS[best].tier; C.B = baitWord(best); C.waters = fishy ? l.spots.filter(sp => !sp.boat) : []; C.free = C.waters[0];
+  return C;
+}
+const led = (C, core) => { const L = TALK_LEAD[C.v], h = strHash(C.l.id + '|lead|' + talkN) % 100; return L.length && h < T_TALK.lead * 100 ? L[h % L.length] + ' ' + core : core; };
+const voiced = (C, a) => { const x = a[C.v]; return Array.isArray(x) ? x[talkN % x.length] : x; };
+// ----- what there is to say. get(C) answers what it would say now (or nothing); say(d, C) puts it in the keeper's voice.
+const KNOWS = [
+  { id: 'lately', face: d => ({ lean: 'frown', run: 'laugh', dear: 'smile', big: 'surprise' })[d.sp] || 'neutral',
+    get: C => C.fish.length ? { sp: spellAt(C.t, C.l.id), g: abundOf(C.l) } : null,
+    say: (d, C) => { const A = T_ABUND; if (d.sp) return voiced(C, TALK_SPELL[d.sp]).replace('{w}', waitSay(A.spell.wait[d.sp] || 1)) + ' ' + leftSay(spellEnds(C.t, C.l.id) - C.t);
+      C.said.water = 1; return TALK_SAME[C.v] + ' ' + TALK_WATER[d.g][C.v].replace('{w}', waitSay(C.l.plenty ? T_PLENTY.wait : A.wait[d.g])); } },
+  { id: 'shut', face: () => 'frown',
+    get: C => { const l = C.l, a = [[mineClosed(l), 'The mine'], [huntClosed(l), 'The hunting ground']], sc = l.spots && !l.noFish ? spotClosed(l) : null; if (sc) a.push([sc, sc.spot.name]);
+      const x = a.find(y => y[0] && !C.said['shut:' + y[1]]); return x ? { c: x[0], what: x[1], key: 'shut:' + x[1] } : null; },
+    say: (d, C) => led(C, `${d.what} is shut. ${d.c.why}. ${d.c.more} About ${numW(d.c.mins)} ${d.c.mins === 1 ? 'minute' : 'minutes'}.`) },
+  { id: 'line', face: () => 'frown',
+    get: C => { if (!C.fish.length || lineOf().all) return null; const hv = C.fish.filter(s => kgOf(s, s.size[0], 0) > lineKg() * 1.05); if (!hv.length) return null;
+      const need = Math.ceil(Math.max(...hv.map(s => kgOf(s, s.size[0], 0))) / 1.05 / 0.4536), shelf = C.l.shop && !C.l.spaceport ? madeHere(C.l, 'line') : null;
+      return { n: hv.length, lb: Math.round(lineOf().lb), F: B(dearest('fish', hv).name), need, shelf: shelf && shelf.lb > lineOf().lb ? Math.round(shelf.lb) : 0 }; },
+    say: (d, C) => { const kn = kindsOf(d.n), Kn = cap1(kn), nd = `a line of ${d.need} lb or more`, th = d.n === 1 ? 'it' : 'them all', tail = d.shelf ? ` The line on my shelf holds ${d.shelf.toLocaleString('en-US')} lb.` : '';
+      if (d.n === 1) return led(C, `Your ${d.lb} lb line would never hold the ${d.F} here, even at its smallest. ${cap1(nd)} would.`) + tail;
+      return [`Your ${d.lb} lb line is too light for this water: ${kn} of fish here would break it at their smallest. The ${d.F}, for one. ${cap1(nd)} would hold ${th}.`,
+        `That line will not do here, dear. It is ${d.lb} lb, and ${kn} of fish in this water would break it without trying: the ${d.F}, to name one. Get ${nd}.`,
+        `Your line tests at ${d.lb} lb. ${Kn} of fish recorded here could never be landed on it, the ${d.F} included. ${cap1(nd)} would be sufficient.`,
+        `${d.lb} lb line. Too light. ${Kn} of fish here would break it. The ${d.F}, first. ${cap1(nd)}.`,
+        `Your line is ${d.lb} lb, and ${kn} of fish here would part it like thread: the ${d.F} is one. With ${nd} you could try ${th}.`,
+        `Free advice: ${d.lb} lb will not hold ${kn} of fish here, the ${d.F} among them, and those are the ones I pay for. ${cap1(nd)}.`,
+        `Too light a line for this water. ${Kn} of fish here would snap ${d.lb} lb without noticing: the ${d.F}, for one. Carry ${nd}.`,
+        `Your line is ${d.lb} lb. ${Kn} of fish here could never be held by so little. The ${d.F} is one. ${cap1(nd)} would do.`][C.v] + tail; } },
+  { id: 'bait', face: () => 'sly',
+    get: C => { if (!C.fish.length || C.bt >= 2) return null; let need = C.bt + 1, a = C.fish.filter(s => (s.minBait || 0) === need); if (!a.length && need === 1) { need = 2; a = C.fish.filter(s => (s.minBait || 0) === 2); }
+      if (!a.length) return C.bt === 0 && !C.fish.some(s => s.minBait) ? { none: 1 } : null;
+      const all = C.fish.filter(s => (s.minBait || 0) > C.bt); return { n: all.length, need, F: B(dearest('fish', a).name), sells: !!C.l.shop && !C.l.spaceport }; },
+    say: (d, C) => { if (d.none) return led(C, 'Nothing that swims here needs better than scraps. Bought bait only makes what you catch larger and dearer.');
+      const Y = C.bt ? 'shrimp' : 'scraps', Cs = d.need === 1 ? 'shrimp' : 'squid', Cc = d.need === 1 ? 'shrimp or better' : 'squid or bait of its kind', kn = kindsOf(d.n), Kn = cap1(kn), tail = d.sells ? ' I sell it.' : '';
+      if (d.n === 1) return led(C, `The ${d.F} here will not look at ${Y}: it takes ${Cc}.`) + tail;
+      return [`${Kn} of fish here will not look at ${Y}: it takes ${Cc}. The ${d.F} is the one worth the money.`,
+        `You will want ${Cs}, dear. ${Kn} of fish here turn up their noses at ${Y}, and the ${d.F} is the best of them.`,
+        `${Kn} of fish here require ${Cc} and could never be taken on ${Y}. The most valuable of them is the ${d.F}.`,
+        `${cap1(Cs)}. ${Kn} of fish here need it. The ${d.F}, first.`,
+        `${Kn} of fish in these waters are not to be had on ${Y}. Offer ${Cc}, and the ${d.F} may come.`,
+        `You are fishing ${Y} over ${kn} of fish that only take ${Cc}. The ${d.F} is where the money is.`,
+        `${cap1(Y)} only raises the small stuff here. ${Kn} of fish want ${Cc}: watch for the ${d.F}.`,
+        `${Kn} of fish here have never tasted ${Y} and do not intend to. It takes ${Cc}. The ${d.F} is waiting for it.`][C.v] + tail; } },
+  { id: 'spot', face: () => 'sly',
+    get: C => { if (C.waters.length < 2) return null; const l = C.l, vals = C.waters.map(sp => [sp, talkDay(l, sp, C.bait, C.t) / ((waterPerk(l.id, sp) || {}).wait || 1)]), f = vals[0][1]; if (!(f > 0)) return null;
+      const open = vals.filter(x => { const dd = waterDeed(l.id, x[0]); return !dd || deedState(l, dd.id) !== 'lock'; }), best = open.reduce((m, x) => x[1] > m[1] ? x : m, open[0]), dd = waterDeed(l.id, best[0]);
+      if (best[0] === C.free) return vals.some(x => x[0] !== C.free && x[1] / f >= 1 / T_TALK.better) ? { flat: 1 } : { own: 1, N: C.free.name }; // the free water is the best: much like the others, or plainly better
+      if (best[1] / f < T_TALK.better) return { flat: 1 }; return { N: best[0].name, k: best[1] / f, d: dd, st: dd ? deedState(l, dd.id) : 'free' }; },
+    say: (d, C) => { const Bt = C.B; if (d.flat) return ['There is little between the waters of this island on ' + Bt + '. Do not pay an owner for the difference.', 'One water is much like another here on ' + Bt + ', dear. Keep your money.',
+        `On ${Bt} the waters here differ by less than ${Math.round((T_TALK.better - 1) * 100)}%. A purchase would be slow to repay itself.`, `All the waters here fish the same on ${Bt}. Save your money.`, `On ${Bt} no water here is much better than the free one. Be content with it.`,
+        `I would not buy water here to fish it on ${Bt}: there is nothing in it between one and the next.`, `On ${Bt} the fish lie the same in every water here. The free one will do.`, `On ${Bt} every water here is the same water. Only the signs differ.`][C.v];
+      if (d.own) return led(C, `The water anybody may fish, ${d.N}, is the best on this island on ${Bt}. Do not pay for another on its account.`);
+      const X = timesSay(d.k); if (d.st !== 'sale') return led(C, `${d.N} is the best water here on ${Bt}: a catch there is worth ${X} what ${C.free.name} gives${d.st === 'own' ? ', and it is yours' : ''}.`);
+      const O = ownS(d.d.owner), P = money(deedPrice(C.l, d.d));
+      return [`Best water on the island is ${O}: ${d.N}. On ${Bt} a catch there is worth ${X} what the free water gives. The asking is ${P}.`,
+        `If you can spare ${P}, dear: ${d.N}. It is ${O} water, and on ${Bt} a catch there is worth ${X} what the free water gives.`,
+        `The most productive water here is ${d.N}, ${O}. On ${Bt} a catch there averages ${X} what the free water gives. The asking is ${P}.`,
+        `${d.N}. ${cap1(O)}. On ${Bt}, ${X} what the free water gives. ${P}.`,
+        `${d.N} is the best water we have, and it is ${O}. On ${Bt} it gives ${X} what the free water gives. ${P}, to the Factor.`,
+        `Worth knowing: ${d.N}, ${O} water, pays ${X} what the free water gives on ${Bt}. ${P} buys it for good. Do the sums.`,
+        `The fish worth having lie at ${d.N}. It is ${O} water: on ${Bt}, ${X} what the free water gives. ${P}.`,
+        `${d.N} is where the good ones are: on ${Bt}, ${X} what the free water gives. It is ${O}. The asking is ${P}.`][C.v]; } },
+  { id: 'far', face: d => d.sp === 'lean' ? 'frown' : 'surprise',
+    get: C => { const l = C.l, SPL = T_ABUND.spell, a = LOCS.filter(o => o !== l && o.spots && !o.noFish && o.id !== 'sea' && (S.visited[o.id] || S.known[o.id]) && chartDist(l, o) <= T_TALK.hear && spellAt(C.t, o.id) && spellEnds(C.t, o.id) - C.t > SPL.fresh && !spellKnown(o, C.t) && !C.said['far:' + o.id]);
+      if (!a.length) return null; const good = a.filter(o => spellAt(C.t, o.id) !== 'lean'), o = (good.length ? good : a).reduce((m, x) => chartDist(l, x) < chartDist(l, m) ? x : m);
+      return { o, sp: spellAt(C.t, o.id), key: 'far:' + o.id, note: 1 }; },
+    say: (d, C) => { const I = B(d.o.name), core = TALK_FAR[d.sp], D = sailDays(d.o), off = `${numW(D)} ${D === 1 ? 'day' : 'days'} off`, left = leftSay(spellEnds(C.t, d.o.id) - C.t); newsTell(d.o, d.sp); save();
+      return [`A boat in from ${I} says ${core}. ${left}`, `They tell me that at ${I}, dear, ${core}. ${left}`, `Report from ${I}, ${off}: ${core}. ${left}`, `${I}: ${core}. ${left}`,
+        `Those who come from ${I} say that ${core}. ${left}`, `I buy from the ${I} boats, and they say ${core}. ${left}`, `Word off the water from ${I}: ${core}. ${left}`, `It is said of ${I}, ${off}, that ${core}. ${left}`][C.v]; } },
+  { id: 'hours', face: () => 'neutral',
+    get: C => { if (!C.free) return null; const P = ['dawn', 'day', 'dusk', 'night'], v = P.map(ph => talkWorth(C.l, C.free, C.bait, phaseT(ph, C.t))), hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v));
+      if (v[lo] > 0 && v[hi] / v[lo] >= T_TALK.better * 1.2) return { P: PH_AT[P[hi]], W: PH_AT[P[lo]], k: v[hi] / v[lo] };
+      const timed = C.fish.filter(s => s.time && s.time.length < 3 && RARITY_RANK[rarityOf(s)] >= 2); if (!timed.length) return null; const s = dearest('fish', timed), sp = spotFor(C.l, s); return { F: B(s.name), P: phSay(s.time), N: sp ? sp.name : 'the open water' }; },
+    say: (d, C) => d.F ? [`The ${d.F} only comes ${d.P}, at ${d.N}. Not an hour either side.`, `If it is the ${d.F} you want, dear, it only bites ${d.P}, at ${d.N}.`, `The ${d.F} is taken only ${d.P}, and at ${d.N}.`, `${d.F}: ${d.P}. ${d.N}.`,
+        `The ${d.F} keeps its own hours: ${d.P}, at ${d.N}.`, `The ${d.F} is worth having, and it only bites ${d.P}, at ${d.N}.`, `The ${d.F} feeds ${d.P} and at no other time. Look for it at ${d.N}.`, `The ${d.F} exists only ${d.P}, as far as anyone can tell. At ${d.N}.`][C.v]
+      : [`On ${C.B}, fish this island ${d.P}. A catch then is worth ${timesSay(d.k)} what one is worth ${d.W}.`, `Come ${d.P}, dear, if you are fishing ${C.B}: a catch then is worth ${timesSay(d.k)} what one is worth ${d.W}.`,
+        `On ${C.B} the average catch here ${d.P} is worth ${timesSay(d.k)} what one is worth ${d.W}.`, `${cap1(d.P)}. On ${C.B}, ${timesSay(d.k)} what a catch is worth ${d.W}.`,
+        `The good fish here keep their hours. On ${C.B}, a catch ${d.P} is worth ${timesSay(d.k)} what one is worth ${d.W}.`, `If it is money you want from ${C.B}: ${d.P}. A catch then is worth ${timesSay(d.k)} what one is worth ${d.W}.`,
+        `What is worth having here feeds ${d.P}. On ${C.B} a catch then is worth ${timesSay(d.k)} what one is worth ${d.W}.`, `The fish here keep hours, like a shop. On ${C.B} a catch ${d.P} is worth ${timesSay(d.k)} what one is worth ${d.W}.`][C.v] },
+  { id: 'legend', face: () => 'sly',
+    get: C => { const g = C.legend; if (!g || onceGone(g.id)) return null; const sp = C.l.spots.find(x => x.fish[g.id]); if (!sp) return null; const dd = waterDeed(C.l.id, sp), need = Math.ceil(kgOf(g, g.size[0], 0) / 1.05 / 0.4536);
+      return { L: B(g.name), P: phSay(g.time), N: sp.name, C: ['scraps', 'shrimp or better', 'squid or bait of its kind'][g.minBait || 0], need: !lineOf().all && kgOf(g, g.size[0], 0) > lineKg() * 1.05 ? need : 0, O: dd && deedState(C.l, dd.id) !== 'own' ? ownS(dd.owner) : '' }; },
+    say: (d, C) => [`${d.L}. There is one, and it keeps ${d.N}, ${d.P}. It takes ${d.C}, on a rod and nothing else.`, `Everyone here knows of ${d.L}, dear. ${cap1(d.P)}, at ${d.N}, and only for ${d.C} on a rod.`,
+        `${d.L}: a single fish. Recorded only at ${d.N}, ${d.P}, on ${d.C}, and only ever on a rod.`, `${d.L}. ${d.N}. ${cap1(d.P)}. ${cap1(d.C)}. A rod.`,
+        `There is one fish here we name: ${d.L}. It comes to ${d.N} ${d.P}, for ${d.C}, to a rod in the hand.`, `${d.L} would pay for your next boat. ${d.N}, ${d.P}, on ${d.C} and a rod. There is only the one.`,
+        `${d.L} is real. It lies at ${d.N} ${d.P}, and it takes ${d.C} from a rod.`, `${d.L} is at ${d.N} ${d.P}. It has always been there. It takes ${d.C} from a rod and nothing from anyone else.`][C.v]
+      + (d.need ? ` It would break your line: it wants ${d.need} lb at the least.` : '') + (d.O ? ` That water is ${d.O}.` : '') },
+  { id: 'hunt', face: () => 'neutral',
+    get: C => { const l = C.l; if (!l.hunt) return null; const W = WEAPON(), game = GAME.filter(c => c.loc[l.id] && !c.legend), hv = game.filter(c => c.kg[0] > W.power), wn = gearShort(W).toLowerCase();
+      if (hv.length) return { W: wn, P: fmtKg(W.power), n: hv.length, m: game.length, A: B(dearest('game', hv).name) };
+      { const g = groundThin(l.id); if (g.lvl >= 2) return { thin: 1, k: g.waitX, mins: g.mins }; }
+      const fb = GAME.find(c => c.legend && c.loc[l.id]); if (fb && !onceGone(fb.id)) return { fb: B(fb.name), P: phSay(fb.time), need: fb.kg[0] > W.power ? fmtKg(fb.kg[0]) : '', W: wn, Pw: fmtKg(W.power) }; return null; },
+    say: (d, C) => { if (d.thin) return led(C, `You have thinned the ground yourself: a sign now takes ${timesSay(d.k)} the wait it did. Rest it ${numW(d.mins)} ${d.mins === 1 ? 'minute' : 'minutes'} and it is fresh.`);
+      if (d.fb) return led(C, `${d.fb} shows itself ${d.P} and at no other hour, one animal among everything on the ground.${d.need ? ` It wants a weapon that brings down ${d.need}; your ${d.W} stops at ${d.Pw}.` : ''}`);
+      const kn = kindsOf(d.n), Kn = cap1(kn), is = d.n === 1 ? 'is' : 'are';
+      return [`Your ${d.W} brings down ${d.P}. ${Kn} of game on this island ${is} heavier than that and will never show to you. The ${d.A}, for one.`,
+        `You will not see the ${d.A} with that ${d.W}, dear: it only stops ${d.P}, and ${kn} of game here ${is} heavier.`,
+        `Your ${d.W} is rated to ${d.P}. Of the ${numW(d.m)} kinds of game here, ${numW(d.n)} would exceed that at the smallest and stay hidden from it, the ${d.A} included.`,
+        `${cap1(d.W)}: ${d.P}. ${Kn} of game here ${is} heavier. Hidden from you.`,
+        `The larger beasts of this island do not show themselves to a ${d.W}. ${Kn} ${is} beyond its ${d.P}: the ${d.A}, for one.`,
+        `The hides worth money here walk on heavy animals. Your ${d.W} stops at ${d.P}: ${kn} of game ${is} past it, the ${d.A} first.`,
+        `The ground here holds ${numW(d.m)} kinds of game, and ${numW(d.n)} of them will not come out for a ${d.W} that brings down ${d.P}. Carry more, and you will see the ${d.A}.`,
+        `The ${d.A} is out there now, watching you carry a ${d.W}. It knows the ${d.W} stops at ${d.P}. ${Kn} of game here ${d.n === 1 ? 'knows' : 'know'} it.`][C.v]; } },
+  { id: 'mine', face: () => 'neutral',
+    get: C => { const l = C.l; if (!l.mine) return null; const K = PICK(), st = MINERALS.filter(m => m.loc[l.id] && !m.relic), hd = st.filter(m => m.hard > K.hard), kn = gearShort(K).toLowerCase(); if (!st.length) return null;
+      if (hd.length) { const M = dearest('ore', hd); return { K: kn, h: K.hard, n: hd.length, m: st.length, M: B(M.name), H: M.hard }; } const M = dearest('ore', st); return { deep: 1, M: B(M.name), d0: M.depth[0], d1: M.depth[1] }; },
+    say: (d, C) => { if (d.deep) return led(C, `The dearest stone under this island is the ${d.M}. It lies ${d.d0 === d.d1 ? 'at level ' + d.d0 : d.d1 >= T_MINE.maxLevel ? 'from level ' + d.d0 + ' down' : 'from level ' + d.d0 + ' to ' + d.d1}, and your pick will pry it.`);
+      const kn = (d.n === 1 ? 'one stone' : numW(d.n) + ' stones'), Kn = cap1(kn), is = d.n === 1 ? 'is' : 'are';
+      return [`Your ${d.K} pries hardness ${d.h}. ${Kn} under this island ${is} harder: you will see ${d.n === 1 ? 'it' : 'them'} in the wall and leave ${d.n === 1 ? 'it' : 'them'} there. The ${d.M}, at ${d.H}.`,
+        `That ${d.K} is too soft for some of what is down there, dear. It pries ${d.h}, and ${kn} here ${is} harder: the ${d.M} wants ${d.H}.`,
+        `Your ${d.K} is rated to hardness ${d.h}. Of the ${numW(d.m)} minerals recorded here, ${numW(d.n)} ${is} harder and cannot be pried with it. The ${d.M} is ${d.H}.`,
+        `${cap1(d.K)}: hardness ${d.h}. ${Kn} here ${is} harder. ${d.M}: ${d.H}.`,
+        `The stone under us does not all give itself to a ${d.K}. ${Kn} ${is} harder than its ${d.h}; the ${d.M} asks ${d.H}.`,
+        `The stone that sells is the hard stone. Your ${d.K} stops at ${d.h}: ${kn} here ${is} past it, the ${d.M} at ${d.H}.`,
+        `A ${d.K} takes hardness ${d.h} and no more. ${Kn} in this ground ${is} harder. The ${d.M} wants ${d.H}.`,
+        `${Kn} under this island ${d.n === 1 ? 'has' : 'have'} never been pried by anything as soft as a ${d.K}. It does ${d.h}. The ${d.M} is ${d.H}.`][C.v]; } },
+  { id: 'shop', face: () => 'smile',
+    get: C => { const l = C.l; if (!l.shop || l.spaceport) return null; const n = shopUpgrades(l); if (!n) return null; let G = ''; for (const k of shopKinds(l)) { const it = madeHere(l, k); if (gearVerdict(k, it).v === 'up') { G = gearShort(it).toLowerCase(); break; } }
+      if (!G) { const b = yardBoats(l).find(x => boatVerdict(x).v === 'up'); G = b ? b.name.toLowerCase() + ' in the yard' : ''; } return G ? { n, G } : null; },
+    say: (d, C) => { const T1 = d.n === 1 ? 'One thing' : cap1(numW(d.n)) + ' things', t1 = d.n === 1 ? 'one thing' : numW(d.n) + ' things', is = d.n === 1 ? 'is' : 'are';
+      return [`${T1} on my shelf ${is} better than what you carry. Start with the ${d.G}.`, `I have ${t1} here that would do you more good than what you have, dear. The ${d.G} first.`,
+        `By my comparison ${t1} in stock ${d.n === 1 ? 'outperforms' : 'outperform'} your own in every respect. The ${d.G}, to begin with.`, `${T1} better than yours on the shelf. The ${d.G} first.`,
+        `We make ${t1} here that ${is} better than what you carry. The ${d.G} is the one I would take.`, `${T1} on this shelf ${d.n === 1 ? 'beats' : 'beat'} what you are carrying, and I say so as the one selling. The ${d.G}, for a start.`,
+        `Your kit is behind this island's: ${t1} here ${is} better. The ${d.G} matters most.`, `${T1} in this shop ${is} better than yours, and ${d.n === 1 ? 'knows' : 'know'} it. The ${d.G} is the loudest about it.`][C.v]; } },
+  { id: 'sky', face: () => 'neutral',
+    get: C => { const l = C.l, odds = CLIMATE[climateOf(l)] || {}, lives = s => (odds[s] || 0) > 0 && odds[s] < 100, only = C.fish.filter(s => s.weather && lives(s.weather[0])), like = C.fish.filter(s => s.likes && Object.keys(s.likes).some(lives));
+      if (only.length) { const s = dearest('fish', only), sp = spotFor(l, s); return { F: B(s.name), sky: s.weather[0], h: skyAhead(l, s.weather[0], C.t), N: sp ? sp.name : 'the open water' }; }
+      if (like.length) { const s = dearest('fish', like), sky = Object.keys(s.likes).filter(lives).reduce((m, k) => s.likes[k] > s.likes[m] ? k : m); return { F: B(s.name), sky, h: skyAhead(l, sky, C.t), x: s.likes[sky] }; } return null; },
+    say: (d, C) => { const Y = WX_WORD[d.sky], when = d.h === 0 ? `It is ${d.sky === 'storm' ? 'storming' : d.sky === 'overcast' ? 'grey' : d.sky === 'clear' ? 'clear' : d.sky === 'fog' ? 'foggy' : d.sky + 'ing'} now` : d.h > 0 ? `${cap1(Y)} ${hoursSay(d.h)}, by the look of it` : `No ${Y.replace(/^a /, '')} for two days`;
+      return led(C, d.x ? `${when}. The ${d.F} bites ${readilySay(d.x)} under ${Y}.` : `The ${d.F} bites only under ${Y}, at ${d.N}. ${when}${d.h < 0 ? ': do not wait on it' : ''}.`); } },
+  { id: 'board', face: () => 'smile',
+    get: C => { const l = C.l, b = l.shop && S.bounties && S.bounties[l.id]; if (!b || now() - b.at >= T_BOUNTY.refreshMs) return null; const x = b.list.find(y => !y.done && SP[y.id] && !C.said['board:' + y.id]); if (!x) return null;
+      const s = SP[x.id], sp = spotFor(l, s); return { F: (/^[aeiou]/i.test(s.name) ? 'an ' : 'a ') + B(s.name), x: x.mult, N: sp ? sp.name : '', P: s.time ? phSay(s.time) : '', C: (s.minBait || 0) > 0 ? (s.minBait === 1 ? 'shrimp or better' : 'squid or bait of its kind') : '', key: 'board:' + x.id }; },
+    say: (d, C) => led(C, `The board pays ×${d.x} for ${d.F}.${d.N ? ` It lives at ${d.N}` + (d.P ? ', ' + d.P : '') + (d.C ? ', and takes ' + d.C : '') + '.' : ''}`) },
+  { id: 'owner', face: () => 'sly',
+    get: C => { const dd = deedsOf(C.l).find(x => deedState(C.l, x.id) === 'sale' && !C.said['owner:' + x.id]); return dd ? { O: dd.owner.name, many: dd.owner.many, T: temperWord(dd.owner), N: dd.name, key: 'owner:' + dd.id } : null; },
+    say: (d, C) => { const adv = TALK_TEMPER[d.T], O = cap1(d.O), m = d.many;
+      return [`${O} ${m ? 'own' : 'owns'} ${d.N} and ${m ? 'are' : 'is'} ${d.T}. ${adv}`, `About ${d.O}, dear, who ${m ? 'own' : 'owns'} ${d.N}: ${d.T}. ${adv}`, `${O}, ${m ? 'proprietors' : 'proprietor'} of ${d.N}: ${d.T}. ${adv}`, `${O}. ${cap1(d.T)}. ${adv}`,
+        `${O}, who ${m ? 'hold' : 'holds'} ${d.N}, ${m ? 'are' : 'is'} ${d.T}. ${adv}`, `I have dealt with ${d.O} over ${d.N}: ${d.T}. ${adv}`, `${O} ${m ? 'hold' : 'holds'} ${d.N}: ${d.T}. ${adv}`, `${O} ${m ? 'have' : 'has'} owned ${d.N} for longer than is likely. ${cap1(d.T)}. ${adv}`][C.v]; } },
+  { id: 'trophy', face: () => 'surprise',
+    get: C => { const m = C.fish.length ? trophyMark(C.l.id) : Infinity; return isFinite(m) ? { m } : null; },
+    say: (d, C) => led(C, `Here a fish worth ${money(d.m)} or more is a trophy: about one in a hundred. They come on good bait, ${deeded(C.l) ? 'in the owners’ waters ' : ''}and off the island, and they must be let run.`) },
+  { id: 'rich', face: d => d.g >= 3 ? 'smile' : 'frown',
+    get: C => { const l = C.l, a = LOCS.filter(o => o !== l && o.spots && !o.noFish && o.id !== 'sea' && S.known[o.id] && !knowsWater(o) && abundOf(o) !== 2 && chartDist(l, o) <= T_TALK.hear && !C.said['rich:' + o.id]); if (!a.length) return null;
+      const o = a.reduce((m, x) => abundOf(x) > abundOf(m) || (abundOf(x) === abundOf(m) && chartDist(l, x) < chartDist(l, m)) ? x : m); return { o, g: abundOf(o), key: 'rich:' + o.id, note: 1 }; },
+    say: (d, C) => { const I = B(d.o.name), core = TALK_GRADE[d.g]; newsTell(d.o, 'a'); save();
+      return [`${I}? ${cap1(core)}. Always has been.`, `If you are going to ${I}, dear: ${core}.`, `${I}, for your chart: ${core}.`, `${I}. ${cap1(core)}.`, `Of ${I} it has always been said that ${core}.`,
+        `I know the ${I} trade: ${core}.`, `I have fished ${I}: ${core}.`, `${I} does not change: ${core}.`][C.v]; } },
+  { id: 'off', face: () => 'neutral',
+    get: C => C.fish.length && offSpot(C.l) && S.boat !== 'none' ? { k: T.offshore.wait } : null,
+    say: (d, C) => led(C, C.bt === 0 ? `Off the island on scraps you wait ${waitSlow(d.k)} for much the same fish. Take bait out there, or stay in.` : `Off the island the rarer fish of every water here come up together. You wait ${waitSlow(d.k)} out there, and on ${C.B} it pays.`) },
+  { id: 'back', face: () => 'sly',
+    get: C => { const H = !C.l.noFish && islePlaces(C.l); if (!H || H.all.length <= hidN(C.l)) return null; const F = foundAt(C.l), up = H.up.some(p => !F[p.id]), dn = H.down.some(p => !F[p.id]); return up || dn ? { up, dn } : null; },
+    say: (d, C) => led(C, `There is more of this island than the shore shows. Walk on past the ${C.l.mine ? 'shaft head' : 'gate'} to the back of it: ${d.up && d.dn ? 'one ladder goes up and another down' : d.up ? 'a ladder goes up' : 'a ladder goes down'}, and what lies there nobody fishes, hunts or digs.`) },
+  { id: 'yard', face: () => 'smile',
+    get: C => { const l = C.l; if (!l.shop || l.spaceport) return null; const b = yardBoats(l).find(x => x.range > boatNow().range); if (!b) return null; return { b, n: LOCS.filter(o => o.range === b.range && (S.visited[o.id] || S.known[o.id])).length }; },
+    say: (d, C) => led(C, `The yard here has ${anA(d.b.name.toLowerCase())} on the slip for ${money(d.b.price)}. She sails to islands of tier ${d.b.range}${d.n ? `, and ${numW(d.n)} on your chart ${d.n === 1 ? 'wants' : 'want'} her` : ''}.`) },
+  { id: 'ownbait', face: () => 'smile',
+    get: C => { const l = C.l; if (!l.shop || l.spaceport || !C.fish.length) return null; const a = shopBaits(l).filter(id => id !== 'shrimp' && id !== 'squid' && BAITS[id] && !C.said['ownbait:' + id]); return a.length ? { id: a[0], key: 'ownbait:' + a[0] } : null; },
+    say: (d, C) => led(C, `I keep ${baitWord(d.id)} here, which not every port does. ${BAITS[d.id].say}`) },
+  { id: 'index', face: () => 'neutral',
+    get: C => { if (!C.fish.length) return null; const miss = C.fish.filter(s => !(S.index && S.index[s.id])); if (!miss.length) return null; return { got: C.fish.length - miss.length, n: C.fish.length, b: miss.filter(s => s.minBait).length, t: miss.filter(s => s.time && !s.time.includes('day')).length, y: miss.filter(s => s.weather).length }; },
+    say: (d, C) => { const bits = []; if (d.b) bits.push(`${numW(d.b)} want better bait than scraps`); if (d.t) bits.push(`${numW(d.t)} never bite by day`); if (d.y) bits.push(`${numW(d.y)} bite under one sky only`);
+      return led(C, `You have had ${d.got ? numW(d.got) : 'none'} of the ${numW(d.n)} kinds of fish these waters hold.${bits.length ? ' Of the rest, ' + bits.join(bits.length > 2 ? ', ' : ' and ') + '.' : ''}`); } },
+  { id: 'water', face: () => 'neutral',
+    get: C => C.fish.length ? { g: abundOf(C.l) } : null,
+    say: (d, C) => TALK_WATER[d.g][C.v].replace('{w}', waitSay(C.l.plenty ? T_PLENTY.wait : T_ABUND.wait[d.g])) },
+];
+// ----- the ones who speak like nobody else: whatever they say, they say it their way
+const sentences = s => s.replace(/([.!?])\s+/g, '$1\n').split('\n').map(x => x.trim()).filter(Boolean); // (no lookbehind: an older phone's browser will not parse one)
+const BEATS = ['ONE', 'TWO', 'THREE', 'FOUR'];
+const TICS = {
+  clockwork: s => `"Statement: ${s} Query: would you like to buy a hook?"`,
+  frogs: s => `"We are informed, and We inform you. ${s} The tax for knowing is one fly."`,
+  sleeper: s => `"Quietly. ${s} Quietly."`,
+  wordisle: s => `"Oe. Oe, oe." (She means: ${s})`,
+  greatdrum: s => '"' + sentences(s).map((x, i) => BEATS[i % 4] + '. ' + x).join(' ') + '"',
+  ninthwave: s => `"Six. Seven. Eight: ${s} Nine." (The sea goes under the house.) "One."`,
+  cliffcells: s => `"(The slate reads: ${s})"`,
+  silence: s => `"(He turns the slate over. It reads: ${s})"`,
+  sleepwalkers: s => `"(Her eyes are closed.) ${s}"`,
+  drownedking: s => `"His Majesty is informed of it, thirty fathoms down, and permits me to say: ${s}"`,
+  backwards: s => `"Goodbye. ${sentences(s).reverse().join(' ')} Hello."`,
+  counting: (s, n) => `"${(412006 + n * 7).toLocaleString('en-US')}. ${s} That is the number of this conversation."`,
+  echoes: s => { const w = s.replace(/<[^>]+>/g, '').replace(/[.!?]+$/, '').split(' '); return `"${s}" (${w.slice(-2).join(' ')}… ${w.slice(-1)}…)`; },
+  folio: (s, n) => n % 2 ? `"Quiet, please. ${s}"` : `"${s}"`,
+  lookingglass: (s, n) => n % 2 ? `"${s} The other one will tell you the opposite. We do not get on."` : `"${s}"`,
+  tomorrowisle: (s, n) => n % 2 ? `"You asked me this tomorrow, and I told you then: ${s}"` : `"${s}"`,
+  returning: (s, n) => n % 2 ? `"As I told you last time, which has not happened yet: ${s}"` : `"${s}"`,
+  puppets: (s, n) => n % 2 ? `"Forgive the delay; the strings are long. ${s}"` : `"${s}"`,
+  nameless: s => `"The one selling tells the one asking: ${s}"`,
+  birthdays: (s, n) => n % 2 ? `"Happy birthday. ${s}"` : `"${s}"`,
+  chessboard: (s, n) => n % 2 ? `"${s} White to play."` : `"${s}"`,
+  thebalance: (s, n) => n % 2 ? `"Stand still. ${s}"` : `"${s}"`,
+  smallgods: (s, n) => n % 2 ? `"${s} Forgive me for speaking of it, all of you."` : `"${s}"`,
+  pirate: (s, n) => n % 3 === 1 ? `"${s} I do not say things twice."` : `"${s}"`,
+  ferry: (s, n) => n % 3 === 1 ? `"${s} That is one coin's worth. You still owe the coin."` : `"${s}"`,
+  market: (s, n) => n % 3 === 1 ? `"Tea first. ${s}"` : `"${s}"`,
+  deadletters: (s, n) => n % 3 === 1 ? `"${s} It is all in a letter here, somewhere. Most things are."` : `"${s}"`,
+  heldbreath: (s, n) => n % 3 === 1 ? `"${s} That much still moves."` : `"${s}"`,
+  maperror: (s, n) => n % 3 === 1 ? `"${s} I would mark it on the chart for you, but the ink runs."` : `"${s}"`,
+  crabcity: (s, n) => n % 2 ? `"${s} And walk softly."` : `"${s}"`,
+  hourglass: (s, n) => n % 3 === 1 ? `"${s} I knew it as a boy and I will know it when I am old."` : `"${s}"`,
+};
+let talkAt = '', talkSaid = {}, talkNamed = {};
+function talkFact(l) { // the next true thing this keeper has not yet said this visit: its words and its face
+  for (let pass = 0; pass < 3; pass++) { const C = talkCtx(l);
+    for (const K of KNOWS) { if (talkSaid[K.id] || talkSaid[K.id + '*']) continue; const d = K.get(C); if (!d) continue; const s = K.say(d, C); talkSaid[d.key || K.id] = 1; if (d.key) talkSaid[K.id + '*'] = 1; return { s, face: K.face(d), note: d.note }; }
+    if (pass === 0) { for (const k in talkSaid) if (k.slice(-1) === '*') delete talkSaid[k]; } // a round done: what is left of the facts with several things to say
+    else if (!Object.keys(talkSaid).length) break; else talkSaid = {}; } // everything said: from the top again
+  return null;
+}
 function talk() {
-  const kp = loc().keeper; if (!kp) return;
-  if (tutAt('talk')) tutSet(haulCount() ? 'sell' : loc().shop ? 'buy' : 'gate');
-  if (kp.exotic && loc().range >= 5 && !loc().spaceport && Math.random() < T_WORLD.starRumor) { // very low odds, every time, beyond tier 5
+  const l = loc(), kp = l.keeper; if (!kp) return;
+  if (tutAt('talk')) tutSet(haulCount() ? 'sell' : l.shop ? 'buy' : 'gate');
+  if (talkAt !== l.id) { talkAt = l.id; talkSaid = {}; talkNamed = {}; }
+  if (kp.exotic && l.range >= 5 && !l.spaceport && Math.random() < T_WORLD.starRumor) { // very low odds, every time, beyond tier 5
     const lines = ['"There is a ship that sails up. Not north. Up. The dock for it is at the far edge of everything, and no chart I sell shows it."', '"A sailor paid me in a coin I did not know. Said it came from a port where the boats leave the water. Said the chart to it costs more than the boat."', '"Keep your money. Past the last island there is a gantry and a ship that does not float. People who find it do not come back to fish."'];
     talkN++; S.heardStars = true; save(); talkLine = `${kp.name} lowers their voice. ${lines[Math.floor(Math.random() * lines.length)]}`; talkExpr = 'sly'; renderSheet(); animateTalk(talkExpr); return;
   }
-  if (loc().range >= T_WONDER.whisperTier && Math.random() < T_WONDER.whisper) { const w = wonderNext(); // now and then, from the third tier out: a wonder
+  if (l.range >= T_WONDER.whisperTier && Math.random() < T_WONDER.whisper) { const w = wonderNext(); // now and then, from the third tier out: a wonder
     if (w) { talkN++; S.known[w.id] = true; save(); talkLine = `${kp.name} lowers their voice. "${w.rumor}" <b>${w.name}</b> is on your chart now. It is on very few.`; talkExpr = 'sly'; renderSheet(); animateTalk(talkExpr); return; } }
-  const unknown = LOCS.filter(l => !S.visited[l.id] && !S.known[l.id] && l.id !== 'sea' && !l.spaceport && !l.wonder && !l.secret && !l.islet);
-  const exoticFirst = kp.exotic ? unknown.filter(l => l.range >= 5) : [];
-  const cands = (exoticFirst.length ? exoticFirst : unknown).sort((a, b) => a.range - b.range).slice(0, 3);
   talkN++;
-  if (cands.length && (talkN % 2 === 0 || kp.exotic)) {
-    const l = cands[Math.floor(Math.random() * cands.length)]; S.known[l.id] = true; save();
-    talkLine = `${kp.name} leans in. "${l.rumor}" <b>${l.name}</b> is on your chart now.`; talkExpr = 'surprise';
-  } else { talkLine = kp.lines[(talkN - 1) % kp.lines.length]; talkExpr = ['smile', 'laugh', 'sly', 'frown'][(talkN - 1) % 4]; } // the keeper's face follows the line: a smile, a laugh, a sly look, a scowl
+  const unknown = LOCS.filter(o => !S.visited[o.id] && !S.known[o.id] && o.id !== 'sea' && !o.spaceport && !o.wonder && !o.secret && !o.islet);
+  const exoticFirst = kp.exotic ? unknown.filter(o => o.range >= 5) : [], cands = (exoticFirst.length ? exoticFirst : unknown).sort((a, b) => a.range - b.range).slice(0, 3);
+  if (cands.length && talkN % T_TALK.rumorEvery === 0) { // an island that is not on your chart
+    const o = cands[Math.floor(Math.random() * cands.length)]; S.known[o.id] = true; save();
+    const D = sailDays(o), R = boatNow().range >= o.range; // ...and how far it is, and whether your boat is built for it
+    talkLine = `${kp.name} leans in. "${o.rumor}" <b>${o.name}</b> is on your chart now: ${numW(D)} ${D === 1 ? 'day' : 'days'} off${R ? '' : ', and past what your boat is built for'}.`; talkExpr = 'surprise';
+  } else { const f = talkN % T_TALK.ownEvery === 0 ? null : talkFact(l), tic = TICS[l.id];
+    if (f) { talkLine = (tic ? tic(f.s, talkN) : `"${f.s}"`) + (f.note ? ' <i>Noted on your chart.</i>' : ''); talkExpr = f.face; }
+    else { talkLine = kp.lines[(talkN - 1) % kp.lines.length]; talkExpr = ['smile', 'laugh', 'sly', 'frown'][(talkN - 1) % 4]; } // a line of the keeper's own, and the face that goes with it
+  }
   renderSheet(); animateTalk(talkExpr);
 }
 function closeSheet() { const was = sheetKind; sheetKind = null; $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; ixList = []; if ((was === 'shop' || was === 'inv') && tutAt('talk', 'sell', 'buy')) tutSet('gate'); if (MODE === 'island') renderIsle(); }
@@ -12881,7 +13319,7 @@ const GUIDE = [
   { t: 'The buttons up top', met: () => !S.prologue, say: () => `The chart, the index of everything you have found, the waters of this island, and the menu. Each carries its name until you have used it; the green <b>EXIT</b> goes ashore.` },
   { t: 'A card', met: () => Object.keys(S.index || {}).length > 0, say: () => `What you land, take or find comes up on a card: its name, its rarity, its size and what it is worth. Tap its picture or its price for how it was had.` },
   { t: 'Ashore', met: () => S.order.length > 1, say: () => `The green <b>EXIT</b> leaves the water. An island is a short walk: the shore, the village, the gate to the wild, the way down. Stand by a thing and press its button; stand a moment and it says what it is.` },
-  { t: 'The village', met: () => S.order.length > 1, say: () => `A keeper buys your haul and sells gear made on that island and nowhere else. <b>TALK</b> to them: keepers name islands you have not seen.` },
+  { t: 'The village', met: () => S.order.length > 1, say: () => `A keeper buys your haul and sells gear made on that island and nowhere else. <b>TALK</b> to them, and more than once: a keeper knows how the fishing has been lately, what your line and your bait would miss here, whose water is best and when to fish it, and names islands you have not seen.` },
   { t: 'The hunt', met: () => S.tut === 'done' || Object.keys(S.gindex || {}).length > 0, say: () => `Wait for a sign. When something shows, <b>hold DRAW</b> and let go with the mark inside the band. Creeping closer widens the band and may alarm it. Never move while its head is up.` },
   { t: 'The mine', met: () => S.tut === 'done' || told('mine') || Object.keys(S.mindex || {}).length > 0, say: () => `Strike a tile (it costs oil), read the glints, pry what you open. The lamp is the whole budget, and a clock runs: the longer a descent, the likelier the mine comes down, and that takes what you carry. <b>Sell before you go down.</b>` },
   { t: 'Rarity', met: () => Object.keys(S.index || {}).length > 2, say: () => `Silver is common, green uncommon, blue rare, purple epic, gold a legend. Rarity is the price, almost exactly. Tap a badge and it says what it is worth.` },
@@ -12909,7 +13347,7 @@ function renderSheet0() {
         : st === 'known' ? (l.range > R ? 'Rumored. Needs ' + anA(need ? need.name.toLowerCase() : 'bigger boat') + '.' : far ? `Rumored, ${dayTxt}. Too far for your ${boat.name.toLowerCase()}.` : 'Rumored: ' + l.rumor) : (far ? `${dayTxt}: too far for your ${boat.name.toLowerCase()}. ` : '') + l.blurb;
       const ups = st === 'visited' ? shopUpgrades(l) : 0; // what its shop holds that would better what you carry now
       const out = l.range > R || far; // not to be sailed to from here with this boat: an island you have landed on keeps its name and its flag at full strength all the same
-      return { range: l.range, html: `<button class="row st-${st} ${l.id === mapSel ? 'sel' : ''} ${st !== 'visited' && (st === 'fog' || out) ? 'dim' : ''} ${st === 'visited' && out ? 'far' : ''}" data-act="node" data-k="${l.id}"><span class="mk ${st}"></span><div class="name"><span class="nm">${name}</span> <span class="ttag">tier ${l.range}</span>${l.islet ? '<span class="ttag sz">islet</span>' : l.id !== 'stars' && !l.noFish && isleSize(l) ? `<span class="ttag sz">${SIZE_NAME[isleSize(l)]} island</span>` : ''}${l.wonder && st !== 'fog' ? '<span class="mtag wonder">✦ wonder</span>' : ''}${l.plenty && st !== 'fog' ? '<span class="mtag sole">◈ alone in its tier</span>' : ''}${st === 'visited' ? '<span class="vtag visited">visited</span>' : st === 'known' ? '<span class="vtag not">not visited</span>' : ''}${st === 'visited' ? (l.shop ? '<span class="mtag shop">shop</span>' : l.sell ? '<span class="mtag sell">traders only · no shop</span>' : '<span class="mtag none">no market</span>') : ''}${st === 'visited' && ups ? `<span class="mtag up">▲ ${ups} upgrade${ups > 1 ? 's' : ''} for you</span>` : ''}${st === 'visited' && hidN(l) ? `<span class="mtag hid">◆ ${hidN(l)} hidden place${hidN(l) > 1 ? 's' : ''} found</span>` : ''}${st === 'visited' && deedsMine(l) ? `<span class="mtag deed">▣ ${deedsMine(l)} holding${deedsMine(l) > 1 ? 's' : ''} yours</span>` : ''}<small>${sub}</small></div>${l.id === S.loc ? '<div class="here">you are here</div>' : ''}</button>` };
+      return { range: l.range, html: `<button class="row st-${st} ${l.id === mapSel ? 'sel' : ''} ${st !== 'visited' && (st === 'fog' || out) ? 'dim' : ''} ${st === 'visited' && out ? 'far' : ''}" data-act="node" data-k="${l.id}"><span class="mk ${st}"></span><div class="name"><span class="nm">${name}</span> <span class="ttag">tier ${l.range}</span>${l.islet ? '<span class="ttag sz">islet</span>' : l.id !== 'stars' && !l.noFish && isleSize(l) ? `<span class="ttag sz">${SIZE_NAME[isleSize(l)]} island</span>` : ''}${l.wonder && st !== 'fog' ? '<span class="mtag wonder">✦ wonder</span>' : ''}${l.plenty && st !== 'fog' ? '<span class="mtag sole">◈ alone in its tier</span>' : ''}${st !== 'fog' && l.id !== 'stars' && !l.noFish && l.spots && knowsWater(l) && abundOf(l) !== 2 ? `<span class="mtag ab a${abundOf(l)}">${T_ABUND.name[abundOf(l)]} water</span>` : ''}${st !== 'fog' && l.id !== 'stars' && spellKnown(l, now()) ? `<span class="mtag sp ${spellKnown(l, now())}">${T_ABUND.spell.tag[spellKnown(l, now())]}</span>` : ''}${st === 'visited' ? '<span class="vtag visited">visited</span>' : st === 'known' ? '<span class="vtag not">not visited</span>' : ''}${st === 'visited' ? (l.shop ? '<span class="mtag shop">shop</span>' : l.sell ? '<span class="mtag sell">traders only · no shop</span>' : '<span class="mtag none">no market</span>') : ''}${st === 'visited' && ups ? `<span class="mtag up">▲ ${ups} upgrade${ups > 1 ? 's' : ''} for you</span>` : ''}${st === 'visited' && hidN(l) ? `<span class="mtag hid">◆ ${hidN(l)} hidden place${hidN(l) > 1 ? 's' : ''} found</span>` : ''}${st === 'visited' && deedsMine(l) ? `<span class="mtag deed">▣ ${deedsMine(l)} holding${deedsMine(l) > 1 ? 's' : ''} yours</span>` : ''}<small>${sub}</small></div>${l.id === S.loc ? '<div class="here">you are here</div>' : ''}</button>` };
     }).reduce((acc, row) => { // the legend is grouped by tier, each group headed by the boat that reaches it
       if (row.range !== acc.last) { const b = BOATS.find(x => x.range === row.range); acc.out.push(`<div class="tierhead">Tier ${row.range}${row.range === 0 ? ' · where you washed up' : b ? ' · ' + (row.range <= R ? 'your boat reaches it' : 'needs ' + anA(b.name.toLowerCase())) : ''}${row.range > 0 && tierAll[row.range] ? `<span class="more">${tierAll[row.range] === 1 ? 'the only island of its tier' : (tierOn[row.range] || 0) < tierAll[row.range] ? `${tierOn[row.range]} on your chart · more beyond` : 'every island of it is on your chart'}</span>` : ''}</div>`); acc.last = row.range; }
       acc.out.push(row.html); return acc; }, { out: [], last: -1 }).out.join('');
@@ -17213,7 +17651,7 @@ function animateTalk(expr) {
 }
 // the keeper's box on a sheet: portrait, name, TALK, and what they said in a speech box
 function keeperBox(l, said) { const kp = l.keeper; if (!kp) return '';
-  return `<div class="box keeper"><div class="krow"><canvas class="face" data-face="${l.id}" data-expr="${talkExpr}" width="144" height="144"></canvas><div class="kside"><div class="name">${kp.name}<small class="how">${kp.exotic ? 'Hears every rumor on the sea.' : l.shop ? 'Keeps the shop.' : 'Buys the haul.'}</small></div><button class="buy" data-act="talk">TALK</button></div></div>${said ? `<div class="speech">${said}</div>` : ''}</div>`; }
+  return `<div class="box keeper"><div class="krow"><canvas class="face" data-face="${l.id}" data-expr="${talkExpr}" width="144" height="144"></canvas><div class="kside"><div class="name">${kp.name}<small class="how">${kp.exotic ? 'Hears every rumor on the sea, and knows these waters.' : l.shop ? 'Keeps the shop, and knows these waters.' : 'Buys the haul, and knows these waters.'}</small></div><button class="buy" data-act="talk">TALK</button></div></div>${said ? `<div class="speech">${said}</div>` : ''}</div>`; }
 
 // ---------- creature sprites ----------
 // Hand-drawn silhouettes (facing left), shaded in code like the fish: # body, l legs, a accent (ears, antlers, beak,
@@ -17754,7 +18192,8 @@ let swim = [];
 function reseedFish() {
   swim = [];
   const p = pool(S.loc, 'hand', 'squid', now()).filter(x => !x[0].kind);
-  for (let k = 0; k < 7 && p.length; k++) {
+  const seen = Math.max(1, Math.round(T_ABUND.swim[abundOf(loc())] * (T_ABUND.spell.swim[spellAt(now(), S.loc)] || 1) * clamp((W - shoreW) / 130, 1, 2.2))); // as many as the water holds, and as the screen is wide
+  for (let k = 0; k < seen && p.length; k++) {
     const s = p[Math.floor(Math.random() * p.length)][0];
     let deep = S.loc === 'trench' || S.loc === 'fjord' ? 110 : 54; try { const sq = spot(); if (sq && sq.kind !== 'open' && S.loc !== 'sea') deep = Math.max(deep === 110 ? 60 : 12, spotSprite(loc(), sq).fish); } catch (e) {} // no deeper than the bed at this spot, and deeper where there is none
     swim.push({ x: rnd(shoreW + 10, W - 10), y: rnd(SURF + 12, SURF + deep), dir: Math.random() < 0.5 ? -1 : 1, sp: rnd(3, 9) * (s.shape === 'fry' ? 1.6 : 1), shape: s.shape, sc: s.big ? 2 : 1, ph: rnd(0, 6) });
@@ -18115,7 +18554,7 @@ function tutStripText() {
 }
 function tutShopText() {
   const l = loc();
-  if (S.tut === 'talk') return `<b>Tap TALK.</b> ${l.keeper ? l.keeper.name.split(' ')[0] : 'The keeper'} knows these waters, and keepers sometimes name islands you have not seen.`;
+  if (S.tut === 'talk') return `<b>Tap TALK.</b> ${l.keeper ? l.keeper.name.split(' ')[0] : 'The keeper'} knows these waters: how the fishing has been lately, and what you would need here. Keepers also name islands you have not seen.`;
   if (S.tut === 'sell') return S.bucket.length + S.pack.length ? '<b>Sell the haul.</b> Money starts here.' : '<b>Nothing to sell yet.</b> Fish go for coin here.';
   if (S.tut === 'buy') { const can = shopItems().some(it => !it.locked && it.price <= S.money); return can ? '<b>Buy something:</b> a second line, better bait, a bigger bucket.' : '<b>Nothing you can afford yet.</b> Close the shop and fish a while.'; }
   return '';
@@ -29138,6 +29577,8 @@ const RAR_SAY = {
   relic: () => `The one relic in its mine, found once ever. Dropped or left in the wall it is still down there; sold, it is gone for good.`,
 };
 const TIPS = {
+  abund: g => [`Barren water: nearly empty. Every wait on this island is ${tipX(T_ABUND.wait[0])}, and what little is left in it runs large.`, `Thin water: not much in it. Every wait on this island is ${tipX(T_ABUND.wait[1])}, and what there is runs a little larger.`, '', `Rich water: plenty in it. Every wait on this island is ${tipX(T_ABUND.wait[3])}.`, `Teeming water: thick with fish. Every wait on this island is ${tipX(T_ABUND.wait[4])}.`][g] + ' An island keeps its water: this does not change.',
+  spell: k => ({ lean: `A lean spell: nobody has caught much here lately. Every wait is ${tipX(T_ABUND.spell.wait.lean)} while it lasts.`, run: `The fish are running here: every wait is ${tipX(T_ABUND.spell.wait.run)} while it lasts.`, dear: `The dear fish are in: for a while the rare fish of this island are in every water of it, and bite far more often against the common ones. They still want their bait.`, big: `The big fish are in: for a while whatever bites here runs larger, and on the rod the odds of a Large or a Gigantic are ${tipX(T_ABUND.spell.grown)}. Mind your line.` })[k] + ` A spell lasts about an hour and a half and passes by itself. Keepers hear of them, here and on the islands near.`,
   specimen: () => `A specimen: one of the largest of its kind, in the top of its size range. Sells for ${tipX(T_VALUE.trophy)}.`,
   trophy: () => `A trophy: among the dearest one fish in a hundred that ${S.loc && LOC[S.loc] && !loc().noFish ? 'this island gives. Here that is anything worth ' + money(trophyMark(S.loc)) + ' or more' : 'an island gives'}. It is too strong to hold at first: let it run when it thrashes and it tires.`,
   ups: () => `Pieces on these shelves that better what you carry in some way and are worse in none. Each row says how it measures against yours: tap it.`,
@@ -29205,6 +29646,8 @@ const TIP_RULES = [
   [/^TIER (\d+)$/, m => { const n = +m[1], b = BOATS.find(x => x.range === n); return n === 0 ? `Where you washed up.` : `How far out it lies. An island of tier ${n} wants ${b ? anA(b.name.toLowerCase()) : 'a boat of that tier'} or better, and has to be within her reach of where you are.`; }],
   [/^(MIDDLING|LARGE|GREAT) ISLAND$/, m => `A ${m[1].toLowerCase()} island: there is more of it than the shore shows. Walk to its far end for the ladder up to the heights or down to the hollows, where places are hidden.`],
   [/^ISLET$/, () => `A speck of land nobody lives on: no market, and nothing on it has been thinned. A raft never raises one; a mast does, from close to.`],
+  [/^(BARREN|THIN|RICH|TEEMING) WATER$/, m => TIPS.abund(T_ABUND.name.indexOf(m[1].toLowerCase()))],
+  [/^(LEAN LATELY|FISH RUNNING|DEAR FISH IN|BIG FISH IN)$/, m => TIPS.spell({ 'LEAN LATELY': 'lean', 'FISH RUNNING': 'run', 'DEAR FISH IN': 'dear', 'BIG FISH IN': 'big' }[m[1]])],
   [/^CLOSED$/, () => `Shut for a while. The line beside it says why and when it opens; it opens by itself.`],
   [/./, (m, el) => { // what is left: a shot's name on a taken card, a kind of water in the Spots sheet
     const up = el.textContent.trim().toUpperCase(), sh = Object.values(SHOT).find(x => x.name.toUpperCase() === up);
