@@ -314,8 +314,12 @@ canvas.icon{width:40px;height:40px;image-rendering:pixelated;flex:none}
 @keyframes troHead{from{text-shadow:3px 3px 0 #2b1d05}to{text-shadow:3px 3px 0 #2b1d05,0 0 14px rgba(255,215,106,.8)}}
 .trot{color:#ffd76a;font-weight:normal}.nb{white-space:nowrap}
 #tip{position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#0e1730;border:2px solid var(--brass);box-shadow:0 4px 0 rgba(0,0,0,.5);padding:7px 9px 8px;font-size:17px;line-height:1.15;color:var(--text);pointer-events:none;text-align:left}
-#tip b{display:block;font-family:var(--display);font-size:8px;line-height:1.4;letter-spacing:.5px;color:var(--brass);margin-bottom:4px;font-weight:normal;text-transform:uppercase}
-@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend .kind,[data-tip]{cursor:help}}
+#tip>b{display:block;font-family:var(--display);font-size:8px;line-height:1.4;letter-spacing:.5px;color:var(--brass);margin-bottom:4px;font-weight:normal;text-transform:uppercase}
+#tip.wide{max-width:min(340px,calc(100vw - 16px))}
+#tip .tipd,#tip .gsay,#tip .cmp,#tip .gmade{display:block}
+#tip .gsay.up{color:var(--good)}#tip .gsay.trade{color:var(--brass)}#tip .gsay.nobetter,#tip .gmade{color:var(--muted)}
+#tip .kind{color:var(--brass-2);font-family:var(--display);font-size:8px;letter-spacing:.5px;font-weight:normal}
+@media (hover:hover){.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend .kind,[data-tip],#sheet:not(.help) div.row.fold:not(.open)>canvas.icon{cursor:help}#sheet:not(.help) div.row.fold:not(.open)>canvas.icon:hover{border-color:var(--brass)}}
 .toasts{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:30;padding:0 16px}
 .toast{background:var(--panel-2);border:2px solid var(--brass);padding:7px 12px;font-size:19px;max-width:420px;text-align:center}
 #newbuild{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:29;display:flex;gap:8px;align-items:center;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);background:var(--panel-solid);border:2px solid var(--good);padding:6px 8px 6px 12px;font-size:19px;line-height:1.1;box-shadow:0 4px 16px rgba(0,0,0,.6)}
@@ -14031,6 +14035,30 @@ const stockDay = () => Math.floor(now() / (24 * T.hourMs));
 function shopSold(l) { const day = stockDay(); S.stock = S.stock || {}; let st = S.stock[l.id]; if (!st || st.day !== day) st = S.stock[l.id] = { day, sold: {} }; return st.sold; }
 function shopLeft(l, k) { const r = T_WORLD.stock[k.split(':')[0]]; if (!r) return null; let seed = 13; const key = l.id + '|' + k; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) | 0;
   return Math.max(0, r[0] + hash32(seed + stockDay() * 7919) % (r[1] - r[0] + 1) - (shopSold(l)[k] || 0)); }
+// What a thing does, in a line, wherever it is said: on the shop's shelf, in the note under a picker, and in the box a picture
+// opens when a mouse points at it (itemSay). The free ones (stones, no call, a bare pick, nothing) have a line too.
+const shotSay = sh => sh.qty ? `${sh.shun ? 'The common game keeps back and the rarer game shows far more often. ' : sh.luck ? 'Rarer game shows more often. ' : ''}${sh.worth ? `A clean kill pays ×${sh.worth}. ` : ''}${sh.calm ? 'The animal takes alarm slower and the mark swings slower. ' : ''}Spent per shot.` : 'Free, and they never run out. Nothing but what the weapon does.';
+const callSay = ca => ca.qty ? `${ca.wait ? 'Something shows in half the time. ' : ''}${ca.luck ? 'The common game stays away and the rarer game answers it. ' : ''}${ca.near ? 'It comes to you: the stalk starts a step nearer. ' : ''}Spent per stalk.` : 'Nothing is called. The ground shows what it shows.';
+const chargeSay = ch => ch.qty ? `Opens a block ${ch.radius * 2 + 1} tiles across in one strike. Spent per blast.` : 'No charge set. A strike opens one tile.';
+const aidSay = ad => ad.qty ? `${ad.gas ? 'Shows every pocket of gas in the face. ' : ''}${ad.tells ? 'Every glint plain and two tiles out. ' : ''}${ad.roof ? 'The roof takes half the strain. ' : ''}Spent per descent.` : 'Nothing is taken down with you.';
+const RIG_SAY = { // the three ways a line can be rigged: its name, and what it is
+  hand: ['Rod', 'Tap Reel on the hit, then keep the fish in the net. Rarer fish take a better rod.'],
+  set: ['Set line', 'Soaks until something takes it, a chance every second, even while you are away. A quick hook is a small fish; a long soak grows it. No fight.'],
+  trophy: ['Trophy line', 'Soaks for minutes, a chance every second. Hooks big fish, bigger the longer it waits. Needs shrimp, squid or their like. You still land it.'],
+};
+const SPENT_SAY = { shot: [SHOT, 'shot', shotSay], call: [CALLS, 'calls', callSay], charge: [CHARGES, 'charges', chargeSay], aid: [AIDS, 'aids', aidSay] }; // the table, where the save counts it, what it does
+// a piece of gear in a line: what it is measured by, what its maker gave it, where it was made
+const gearSay = (kind, x) => GEAR[kind].stats.map(([key]) => [key, statOf(x, key)]).filter(([key, v]) => !((key === 'quiet' || key === 'loud') && v === 1) && !(key === 'luck' && !v)).map(([key, v]) => GEAR_SAY[key](v, kind)).join('. ') + '.' + (x.note ? ' ' + x.note : '') + (x.made ? ` Made at ${LOC[x.loc].name}.` : '');
+// What a thing is, by its picture's key (kind:id): its name and a line. For the pictures that stand outside a sheet's row (a
+// picker's choice, the kit in hand on a play screen); in a row the row's own words are used.
+function itemSay(key) {
+  const i = key.indexOf(':'), kind = i < 0 ? key : key.slice(0, i), id = key.slice(i + 1);
+  if (kind === 'rig') { const r = RIG_SAY[id]; return r ? { name: r[0], text: r[1] } : null; }
+  if (kind === 'bait') { const b = BAITS[id]; return b ? { name: b.name, text: id === 'scraps' ? b.say : `Have ${S.bait[id] || 0}. ${b.say}${baitClass(b)}` } : null; }
+  if (SPENT_SAY[kind]) { const [tab, own, say] = SPENT_SAY[kind], x = tab[id]; return x ? { name: x.name, text: (x.qty ? `Have ${(S[own] || {})[id] || 0}. ` : '') + say(x) } : null; }
+  if (GEAR[kind]) { const x = gearGet(kind, id); return x ? { name: x.name, text: gearSay(kind, x) } : null; }
+  return null;
+}
 function shopItems() { const l = loc(), items = shopItemsRaw();
   for (const it of items) { const left = shopLeft(l, it.k); if (left == null) { continue; } // a piece of gear is the one piece: nothing to count
     it.left = left; it.stock = left > 0 ? `${left} left` : 'sold out'; if (left <= 0) it.soldOut = true;
@@ -14053,10 +14081,10 @@ function shopItemsRaw() {
   const tier = l.range; gear('weapon');
   if (!S.tally && tier >= TALLY.tier) items.push({ k: 'tally', name: TALLY.name, sub: 'A notched stick on a knotted cord. On a hunting ground it shows a bar of the game that is left: how thin the ground is, what has grown scarce, and when it will be fresh again. Bought once.', price: TALLY.price });
   gear('cloak'); gear('boots'); gear('gamepack'); gear('pick'); gear('lamp'); gear('sack');
-  if (stock.has('charges')) for (const [id, ch] of Object.entries(CHARGES)) if (ch.qty && ch.tier <= tier) items.push({ k: 'charge:' + id, name: `${ch.name} ×${ch.qty}`, sub: `Have ${S.charges[id] || 0}. Opens a block ${ch.radius * 2 + 1} tiles across in one strike. Spent per blast.`, price: ch.price });
-  if (stock.has('aids')) for (const [id, ad] of Object.entries(AIDS)) if (ad.qty && ad.tier <= tier) items.push({ k: 'aid:' + id, name: `${ad.name} ×${ad.qty}`, sub: `Have ${S.aids[id] || 0}. ${ad.gas ? 'Shows every pocket of gas in the face. ' : ''}${ad.tells ? 'Every glint plain and two tiles out. ' : ''}${ad.roof ? 'The roof takes half the strain. ' : ''}Spent per descent.`, price: ad.price });
-  for (const [id, sh] of Object.entries(SHOT)) if (sh.qty && sh.tier <= tier) items.push({ k: 'shot:' + id, name: `${sh.name} ×${sh.qty}`, sub: `Have ${S.shot[id] || 0}. ${sh.shun ? 'The common game keeps back and the rarer game shows far more often. ' : sh.luck ? 'Rarer game shows more often. ' : ''}${sh.worth ? `A clean kill pays ×${sh.worth}. ` : ''}${sh.calm ? 'The animal takes alarm slower and the mark swings slower. ' : ''}Spent per shot.`, price: sh.price });
-  if (stock.has('calls')) for (const [id, ca] of Object.entries(CALLS)) if (ca.qty && ca.tier <= tier) items.push({ k: 'call:' + id, name: `${ca.name} ×${ca.qty}`, sub: `Have ${S.calls[id] || 0}. ${ca.wait ? 'Something shows in half the time. ' : ''}${ca.luck ? 'The common game stays away and the rarer game answers it. ' : ''}${ca.near ? 'It comes to you: the stalk starts a step nearer. ' : ''}Spent per stalk.`, price: ca.price });
+  if (stock.has('charges')) for (const [id, ch] of Object.entries(CHARGES)) if (ch.qty && ch.tier <= tier) items.push({ k: 'charge:' + id, name: `${ch.name} ×${ch.qty}`, sub: `Have ${S.charges[id] || 0}. ${chargeSay(ch)}`, price: ch.price });
+  if (stock.has('aids')) for (const [id, ad] of Object.entries(AIDS)) if (ad.qty && ad.tier <= tier) items.push({ k: 'aid:' + id, name: `${ad.name} ×${ad.qty}`, sub: `Have ${S.aids[id] || 0}. ${aidSay(ad)}`, price: ad.price });
+  for (const [id, sh] of Object.entries(SHOT)) if (sh.qty && sh.tier <= tier) items.push({ k: 'shot:' + id, name: `${sh.name} ×${sh.qty}`, sub: `Have ${S.shot[id] || 0}. ${shotSay(sh)}`, price: sh.price });
+  if (stock.has('calls')) for (const [id, ca] of Object.entries(CALLS)) if (ca.qty && ca.tier <= tier) items.push({ k: 'call:' + id, name: `${ca.name} ×${ca.qty}`, sub: `Have ${S.calls[id] || 0}. ${callSay(ca)}`, price: ca.price });
   for (const id of shopBaits(l)) { const b = BAITS[id]; items.push({ k: 'bait:' + id, name: `${b.name} ×${b.qty}`, sub: `Have ${S.bait[id] || 0}. ${b.say}${baitClass(b)}`, price: b.price }); }
   // the yard: this port's own class of boat, of the tier above yours and of your own; what a boat does is weighed against the one you sail
   for (const b of yardBoats(l)) { const V = boatVerdict(b); items.push({ k: 'boat:' + b.id, name: b.name, boat: b, verdict: V, html: boatSub(b, V), sub: '', price: b.price, owned: V.v === 'owned' || V.v === 'inuse' }); }
@@ -14816,13 +14844,13 @@ function renderSheet0() {
     drawMap(); mapMarkCSS();
     $('#mapcv').addEventListener('click', mapClick);
   } else if (sheetKind === 'rig') { // everything you fish with: this line's rig and bait, and every rod, line and bucket you own
-    const L = S.lines[S.sel], busy = !L || L.phase !== 'idle', rigs = [['hand', 'Rod'], ['set', 'Set line'], ['trophy', 'Trophy line']];
+    const L = S.lines[S.sel], busy = !L || L.phase !== 'idle', rigs = Object.entries(RIG_SAY).map(([k, r]) => [k, r[0]]);
     const known = key => S.seen[key] || ['rig:hand', 'rig:set', 'bait:scraps'].includes(key);
     const seg = (items, cur, act, dis) => { const have = items.filter(([k]) => known(act + ':' + k)); return `<div class="seg icons">${have.map(([k, n]) => `<button data-act="${act}" data-k="${k}" class="${cur === k ? 'sel' : ''}" ${busy || dis(k) ? 'disabled' : ''}>${icon(act + ':' + k)}<span>${n}</span></button>`).join('')}${have.length < items.length ? '<button class="empty" disabled aria-label="Nothing here yet"><div class="slot"></div><span>&nbsp;</span></button>' : ''}</div>`; }; // only what you have ever had; one empty slot stands for whatever you equip later
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, false);
     el.innerHTML = `<div class="head"><h2>Rig · Line ${S.sel + 1}</h2><button class="x" data-act="close">✕</button></div>
       ${busy ? '<div class="note keep">Pull this line in to change it.</div>' : ''}
-      <div class="box"><h3>RIG</h3>${seg(rigs, L && L.rig, 'rig', k => k === 'trophy' && !S.trophyRig)}<div class="note">${L && L.rig === 'hand' ? 'Tap Reel on the hit, then keep the fish in the net. Rarer fish take a better rod.' : L && L.rig === 'set' ? 'Soaks until something takes it, a chance every second, even while you are away. A quick hook is a small fish; a long soak grows it. No fight.' : 'Soaks for minutes, a chance every second. Hooks big fish, bigger the longer it waits. Needs shrimp, squid or their like. You still land it.'}${S.trophyRig ? '' : ' The trophy rig is sold in the shops.'}</div></div>
+      <div class="box"><h3>RIG</h3>${seg(rigs, L && L.rig, 'rig', k => k === 'trophy' && !S.trophyRig)}<div class="note">${(RIG_SAY[L && L.rig] || RIG_SAY.trophy)[1]}${S.trophyRig ? '' : ' The trophy rig is sold in the shops.'}</div></div>
       <div class="box"><h3>BAIT</h3>${seg(Object.entries(BAITS).map(([k, b]) => [k, k === 'scraps' ? 'Scraps' : b.name + ' ×' + (S.bait[k] || 0)]), L && L.bait, 'bait', k => (k !== 'scraps' && !(S.bait[k] > 0)) || (L && L.rig === 'trophy' && BAITS[k].tier < 1))}<div class="note">${L && L.bait !== 'scraps' ? `<b>${BAITS[L.bait].name}.</b> ${BAITS[L.bait].say}${baitClass(BAITS[L.bait])} ` : ''}Scraps are free. Better bait is sold in the shops, and every port keeps a few of its own: it gates the bigger and rarer fish, tilts every cast toward them, and the bigger the bait the bigger the fish that takes it and the more it sells for.</div></div>
       <div class="box"><h3>RODS</h3><div class="list">${gearRows(RODS, S.rodsOwned, S.rod, 'rod', r => `Net ${Math.round(r.bar * 100)}% of the track${r.luck ? ` · luck ${r.luck}` : ''}.`)}</div></div>
       <div class="box"><h3>LINE</h3><div class="list">${gearRows(LINE_TEST, S.linesOwned, S.line, 'line', x => `Holds fish to ${fmtKg(lbKg(x.lb))}. Heavier ones will not bite.`)}</div></div>
@@ -14837,8 +14865,8 @@ function renderSheet0() {
     const gearRows = (list, owned, cur, kind, sub) => gearRowsOf(kind, sub, busy);
     el.innerHTML = `<div class="head"><h2>Hunting kit</h2><button class="x" data-act="close">✕</button></div>
       ${busy ? '<div class="note keep">Mid-stalk: nothing changes until it is over.</div>' : ''}
-      <div class="box"><h3>SHOT</h3>${seg(Object.entries(SHOT).map(([k, b]) => [k, k === 'stones' ? 'Stones' : b.short + ' ×' + (S.shot[k] || 0)]), shotOf(), 'shot', k => k !== 'stones' && !(S.shot[k] > 0))}<div class="note">Stones are free. The shops sell better shot: some brings rarer game out, some pays better, some keeps the animal calm. One is spent per shot.</div></div>
-      <div class="box"><h3>CALL</h3>${seg(Object.entries(CALLS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.calls[k] || 0)]), callOf(), 'call', k => k !== 'none' && !(S.calls[k] > 0))}<div class="note">Calls are sold in the shops: one brings a sign sooner, one brings rarer game, one brings it closer. One is spent per stalk.</div></div>
+      <div class="box"><h3>SHOT</h3>${seg(Object.entries(SHOT).map(([k, b]) => [k, k === 'stones' ? 'Stones' : b.short + ' ×' + (S.shot[k] || 0)]), shotOf(), 'shot', k => k !== 'stones' && !(S.shot[k] > 0))}<div class="note">${shotOf() !== 'stones' ? `<b>${SHOT[shotOf()].name}.</b> ${shotSay(SHOT[shotOf()])} ` : ''}Stones are free. The shops sell better shot: some brings rarer game out, some pays better, some keeps the animal calm. One is spent per shot.</div></div>
+      <div class="box"><h3>CALL</h3>${seg(Object.entries(CALLS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.calls[k] || 0)]), callOf(), 'call', k => k !== 'none' && !(S.calls[k] > 0))}<div class="note">${callOf() !== 'none' ? `<b>${CALLS[callOf()].name}.</b> ${callSay(CALLS[callOf()])} ` : ''}Calls are sold in the shops: one brings a sign sooner, one brings rarer game, one brings it closer. One is spent per stalk.</div></div>
       <div class="box"><h3>WEAPONS</h3><div class="list">${gearRows(WEAPONS, S.weaponsOwned, S.weapon, 'weapon', w => `Band ${Math.round(w.acc * 200)}% of the bar · takes game to ${fmtKg(w.power)}${w.quiet ? ' · quiet' : w.loud ? ' · loud' : ''}.`)}</div><div class="note">Heavier game than your weapon can bring down never shows itself. Every port makes a weapon of its own; the further ports make the heavier ones.</div></div>
       <div class="box ${S.tally ? '' : 'how'}"><h3>TOOLS</h3>${S.tally ? `<div class="list"><div class="row sel">${icon('tool:tally')}<div class="name" style="flex:1">${TALLY.name}<small>Shows how thin the game is on a ground: the GAME bar while you wait for a sign.</small></div><div class="here">yours</div></div></div>` : `<div class="note">A tracker's tally, sold in the shops, shows how thin the game is on a ground.</div>`}</div>
       <div class="box"><h3>CLOAK</h3><div class="list">${gearRows(CLOAKS, S.cloaksOwned, S.cloak, 'cloak', x => x.calm < 1 ? `Game takes alarm ${Math.round((1 - x.calm) * 100)}% slower.` : 'Nothing between you and the wind.')}</div></div>
@@ -14853,8 +14881,8 @@ function renderSheet0() {
     el.innerHTML = `<div class="head"><h2>Mining kit</h2><button class="x" data-act="close">✕</button></div>
       ${busy ? '<div class="note keep">Mid-pry: nothing changes until it is over.</div>' : MODE === 'mine' ? '<div class="note">A new lamp lights the next descent; an aid is picked up on the way down.</div>' : ''}
       <button class="buy more" data-act="brief">How a mine works</button>
-      <div class="box"><h3>CHARGE</h3>${seg(Object.entries(CHARGES).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.charges[k] || 0)]), chargeOf(), 'charge', k => k !== 'none' && !(S.charges[k] > 0))}<div class="note">Set a blast and the next strike opens a block of tiles around the one you hit. Powder a small block, dynamite a wide one. Spent per blast; the roof feels every tile.</div></div>
-      <div class="box"><h3>AID</h3>${seg(Object.entries(AIDS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.aids[k] || 0)]), aidOf(), 'aid', k => k !== 'none' && !(S.aids[k] > 0))}<div class="note">Taken down with you, one per descent: a canary shows the gas, a dowsing twig makes every glint plain and far-reaching, pit props halve what each strike does to the roof.</div></div>
+      <div class="box"><h3>CHARGE</h3>${seg(Object.entries(CHARGES).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.charges[k] || 0)]), chargeOf(), 'charge', k => k !== 'none' && !(S.charges[k] > 0))}<div class="note">${chargeOf() !== 'none' ? `<b>${CHARGES[chargeOf()].name}.</b> ${chargeSay(CHARGES[chargeOf()])} ` : ''}Set a blast and the next strike opens a block of tiles around the one you hit. Powder a small block, dynamite a wide one. Spent per blast; the roof feels every tile.</div></div>
+      <div class="box"><h3>AID</h3>${seg(Object.entries(AIDS).map(([k, b]) => [k, k === 'none' ? 'None' : b.short + ' ×' + (S.aids[k] || 0)]), aidOf(), 'aid', k => k !== 'none' && !(S.aids[k] > 0))}<div class="note">${aidOf() !== 'none' ? `<b>${AIDS[aidOf()].name}.</b> ${aidSay(AIDS[aidOf()])} ` : ''}Taken down with you, one per descent: a canary shows the gas, a dowsing twig makes every glint plain and far-reaching, pit props halve what each strike does to the roof.</div></div>
       <div class="box"><h3>PICKS</h3><div class="list">${gearRows(PICKS, S.picksOwned, S.pick, 'pick', x => `Pries stone to hardness ${x.hard} of 10${x.hard >= 10 ? ': everything' : ''}.`)}</div><div class="note">A stone harder than your pick shows itself and stays in the wall. The shops sell the next rung.</div></div>
       <div class="box"><h3>LAMPS</h3><div class="list">${gearRows(LAMPS, S.lampsOwned, S.lamp, 'lamp', x => `${x.oil} oil a descent: strikes, pries, the ladder down and the climb back.`)}</div></div>
       <div class="box"><h3>SACK</h3><div class="list">${gearRows(SACKS, S.sacksOwned, S.sack_, 'sack', x => `Room for ${x.cap} finds. ${GEAR_SAY.drop(x.drop)}.`)}</div><div class="note">If the lamp dies before you are up the ladder, the heaviest find of the descent may slip in the dark. A better sack holds on to it.</div></div>`;
@@ -14949,7 +14977,7 @@ function renderSheet0() {
       return `<div class="poster ${b.done ? 'done' : ''}"><div class="nail"></div><div class="wanted">WANTED</div><canvas class="mini" width="64" height="36" data-fish="${b.id}" data-known="1"></canvas><div class="pname">${sp.name}</div><div class="pays">Pays ×${b.mult}</div>${b.done ? '<div class="stamp">PAID</div>' : have ? `<button class="buy" data-act="bounty" data-k="${b.id}">TURN IN · ${money(Math.round(S.bucket[j].value * b.mult))}</button>` : '<div class="pays dim">Bring one in</div>'}</div>`; }).join('');
     const tt = tutHere() ? tutShopText() : '';
     const stock = shopStock(loc()), shelves = Object.keys(SHOP_SHELVES), here = shelves.filter(k => stock.has(k)).map(k => SHOP_SHELVES[k]), away = shelves.filter(k => !stock.has(k)).map(k => SHOP_SHELVES[k]), ups = shopUpgrades(loc());
-    el.innerHTML = `<div class="head"><h2>Shop</h2><button class="x" data-act="close">✕</button></div><div class="note keep purse"><b>${money(S.money)}</b>${loc().spaceport || !ups ? '' : ` <b class="upsay" data-tip="ups" data-tipname="Upgrades">▲ ${ups} upgrade${ups > 1 ? 's' : ''}</b>`}</div>${loc().spaceport ? '' : `<div class="note">Every rod, line, weapon and tool here is made here and sold nowhere else, and each says how it measures against yours: tap a row. On the shelves beside the rods, lines, weapons, picks, bait and shot: ${here.join(', ')}. For ${away.join(', ')}, another port.</div>`}
+    el.innerHTML = `<div class="head"><h2>Shop</h2><button class="x" data-act="close">✕</button></div><div class="note keep purse"><b>${money(S.money)}</b>${loc().spaceport || !ups ? '' : ` <b class="upsay" data-tip="ups" data-tipname="Upgrades">▲ ${ups} upgrade${ups > 1 ? 's' : ''}</b>`}</div>${loc().spaceport ? '' : `<div class="note">Every rod, line, weapon and tool here is made here and sold nowhere else, and each says how it measures against yours: tap a row${FINE ? ', or point at its picture' : ''}. On the shelves beside the rods, lines, weapons, picks, bait and shot: ${here.join(', ')}. For ${away.join(', ')}, another port.</div>`}
       ${tt ? `<div class="tide tut">${tt}</div>` : ''}
       ${keeperBox(loc(), said)}
       ${loc().sell && !loc().spaceport ? `<button class="cta ${haulCount() ? '' : 'alt'}" data-act="sell" ${haulCount() ? '' : 'disabled'}>Sell the haul · ${money(haulTotal())}</button>` : ''}
@@ -32677,7 +32705,7 @@ function endFight(win) {
 // shop's verdicts, the chart's row tags, the Spots sheet's, the gauges of the mine and the hunt. One box (#tip). A thing says its
 // own meaning with data-tip (a key of TIPS, or the words themselves); anything else is read by what is written on it (TIP_RULES,
 // tried in order against its text in capitals). The numbers in the words come from the tables, never from here.
-const T_TIP = { touchMs: 6000, gap: 8 }; // how long a tapped tag's box stays up; how far the box stands off its tag
+const T_TIP = { touchMs: 6000, gap: 8, edge: 8 }; // how long a tapped tag's box stays up; how far the box stands off its tag; how near the window's edge a box beside a picture may come
 const tipX = v => '×' + (+(+v).toFixed(2));
 const RAR_SAY = {
   common: () => `The everyday catch of its place. Rarity is most of a price, and a common thing is worth the least of its island's tier.`,
@@ -32773,21 +32801,42 @@ function tipOf(el) {
   return '';
 }
 const TIP_SEL = '[data-tip],.pill,.badge,.gtag,.mtag,.vtag,.ttag,.shuttag,.hidtag,.dtag,.legend .kind';
+// A picture says what the thing is when a mouse points at it (asked for: "if u hover over the picture of the item, it should show
+// description"): the picture in a sheet's row (the shop's shelf, the rig and kit sheets, the inventory, the Factor's list), a
+// picker's choice, and the kit in hand on a play screen. The same box, headed by the thing's name. In a row the words are the
+// row's own, the ones a tap on the row opens, written as the row writes them; anywhere else they are worked out from the
+// picture's key (itemSay). A mouse only: a finger's tap on a picture is the row's, or the button's, as it was.
+const PIC_SEL = '#sheet .row>canvas.icon,#sheet .seg.icons button[data-k],.kit canvas.icon,.slot canvas.icon';
+function picSay(el) {
+  if (el.tagName === 'CANVAS' && el.parentElement.classList.contains('row')) {
+    const nm = el.parentElement.querySelector('.name'), sm = nm && nm.querySelector('small:not(.d)'); if (!sm || sm.getClientRects().length) return null; // nothing to say, or the row is open and its words are in sight
+    return { name: [...nm.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim(), from: sm };
+  }
+  return itemSay(el.dataset.icon || (el.dataset.act + ':' + el.dataset.k));
+}
 let tipEl = null, tipT = 0, tipW = 0, lastPT = 'mouse';
 function tipShow(el) {
-  const txt = tipOf(el); if (!txt) return false; const box = $('#tip'), head = el.dataset.tipname || (el.dataset.tip ? '' : el.textContent.trim());
-  box.textContent = ''; if (head) { const b = document.createElement('b'); b.textContent = head; box.appendChild(b); } box.appendChild(document.createTextNode(txt));
-  box.hidden = false; tipEl = el;
+  const isPic = el.matches(PIC_SEL), pic = isPic ? picSay(el) : null, txt = isPic ? '' : tipOf(el); if (!pic && !txt) return false;
+  const box = $('#tip'), head = pic ? pic.name : el.dataset.tipname || (el.dataset.tip ? '' : el.textContent.trim());
+  box.textContent = ''; if (head) { const b = document.createElement('b'); b.textContent = head; box.appendChild(b); }
+  if (pic && pic.from) { const d = document.createElement('span'); d.className = 'tipd'; for (const n of pic.from.childNodes) d.appendChild(n.cloneNode(true)); box.appendChild(d); } // a row's own words, lines and colours and all
+  else box.appendChild(document.createTextNode(pic ? pic.text : txt));
+  box.classList.toggle('wide', !!(pic && pic.from)); box.hidden = false; tipEl = el;
   const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, vw = window.innerWidth, vh = window.innerHeight; // over the tag where there is room, under it where there is not; always inside the window
-  let y = r.top - bh - T_TIP.gap; if (y < 6) y = Math.min(vh - bh - 6, r.bottom + T_TIP.gap);
-  box.style.left = Math.round(clamp(r.left + r.width / 2 - bw / 2, 8, Math.max(8, vw - bw - 8))) + 'px'; box.style.top = Math.round(Math.max(6, y)) + 'px';
+  // A picture at the edge of a list or of the panel: its box stands beside it, clear of the rows and the line cards, where the
+  // window has the room (left of a row's picture and of the kit in hand, right of the bucket); otherwise over it like any tag's.
+  const kit = isPic ? el.closest('.kit') : null, side = !isPic ? 0 : pic.from ? -1 : kit ? (kit.classList.contains('inv') ? 1 : -1) : 0, a = kit ? kit.getBoundingClientRect() : r, sx = side < 0 ? a.left - T_TIP.gap - bw : a.right + T_TIP.gap;
+  if (side && sx >= T_TIP.edge && sx + bw <= vw - T_TIP.edge) { box.style.left = Math.round(sx) + 'px'; box.style.top = Math.round(clamp(r.top + r.height / 2 - bh / 2, 6, Math.max(6, vh - bh - 6))) + 'px'; }
+  else { let y = r.top - bh - T_TIP.gap; if (y < 6) y = Math.min(vh - bh - 6, r.bottom + T_TIP.gap);
+    box.style.left = Math.round(clamp(r.left + r.width / 2 - bw / 2, 8, Math.max(8, vw - bw - 8))) + 'px'; box.style.top = Math.round(Math.max(6, y)) + 'px'; }
   clearInterval(tipW); tipW = setInterval(() => { if (!tipEl || !document.contains(tipEl) || !tipEl.getClientRects().length) tipHide(); }, 250); // its tag went away (a sheet shut, a card put away)
   return true;
 }
 function tipHide() { tipEl = null; clearTimeout(tipT); clearInterval(tipW); $('#tip').hidden = true; }
 const tipAt = e => (e.target && e.target.closest ? e.target.closest(TIP_SEL) : null);
+const picAt = e => (e.target && e.target.closest ? e.target.closest(PIC_SEL) : null);
 document.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; if (tipEl && tipAt(e) !== tipEl) tipHide(); }, true);
-document.addEventListener('pointerover', e => { if ((e.pointerType || 'mouse') !== 'mouse') return; const el = tipAt(e); if (el) { if (el !== tipEl) tipShow(el); } else if (tipEl) tipHide(); });
+document.addEventListener('pointerover', e => { if ((e.pointerType || 'mouse') !== 'mouse') return; const el = tipAt(e) || picAt(e); if (el && el === tipEl) return; if ((!el || !tipShow(el)) && tipEl) tipHide(); }); // a tag, or a picture; a thing with nothing to say puts the last box away
 document.addEventListener('click', e => { // a finger has no hover: a tap on a tag opens its box (and is not passed on to the row or the card under it); a second tap puts it away
   if (lastPT === 'mouse') return; const el = tipAt(e); if (!el) return;
   if (tipEl === el) tipHide(); else if (tipShow(el)) { clearTimeout(tipT); tipT = setTimeout(tipHide, T_TIP.touchMs); } else return;
