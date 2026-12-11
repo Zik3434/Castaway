@@ -512,13 +512,19 @@ html.land .toasts{right:360px}
 #mface.quake{animation:shake .09s linear infinite alternate;opacity:.4}
 @keyframes shake{from{transform:translate(-3px,1px)}to{transform:translate(3px,-1px)}}
 #mNote .hz,.note .hz{color:#e26b5a}
-@media (prefers-reduced-motion:reduce){.mclock.ring{animation:none}.cta.hit{animation:none}.cta:active{transform:none}.tabs button.pulse{animation:none;box-shadow:0 0 10px 3px rgba(240,192,80,.7)}.whisper,.whisper.on{transition:none}}
+@media (prefers-reduced-motion:reduce){.hsteps i.new{animation:none}.mclock.ring{animation:none}.cta.hit{animation:none}.cta:active{transform:none}.tabs button.pulse{animation:none;box-shadow:0 0 10px 3px rgba(240,192,80,.7)}.whisper,.whisper.on{transition:none}}
 /* ---- the quiet screen: the scene first, words when they are wanted ----
    What the world says is a caption under the HUD that fades (.whisper). What is taught is a brass box in the same place, there
    until the thing is done or the box is tapped (.lesson). Toasts sit above the panel, not on it. The panels hold controls. */
-.hsteps{display:inline-flex;gap:3px;vertical-align:middle;margin:0 2px;cursor:help}
-.hsteps i{width:7px;height:7px;border:1px solid var(--brass-2);background:transparent;display:block;box-sizing:border-box}
+.cta.creep{display:flex;align-items:center;justify-content:center;gap:4px 8px;flex-wrap:wrap;padding-left:6px;padding-right:6px}
+.hsteps{display:block;position:relative;height:18px;flex:none}
+.hsteps i{position:absolute;top:0;width:16px;height:8px;background:rgba(214,222,240,.3);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 1h2v2h-2zM3 1h5v2h-5zM4 0h3v4h-3z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 1h2v2h-2zM3 1h5v2h-5zM4 0h3v4h-3z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.hsteps i:nth-child(even){top:10px}
 .hsteps i.on{background:var(--brass)}
+.hsteps i.new{animation:stepIn .5s}
+@keyframes stepIn{from{background:#fff}to{background:var(--brass)}}
+.cta[disabled] .hsteps i{background:rgba(125,134,151,.4)}
+.cta[disabled] .hsteps i.on{background:#a8904e}
 #hNote .l2{display:block;min-height:20px}
 #hNote{text-wrap:wrap}
 .fair{color:#7fe59a}
@@ -755,7 +761,10 @@ const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)}
 const T = {
   hourMs: 60000,                 // 1 real minute = 1 game hour, a 24-minute day
   walkSpeed: 72,                 // island strip: logical px per second (about eight seconds to cross the strip)
-  walkFps: 9,                    // island strip: walk-cycle frames per second (contact, pass, contact, pass)
+  walkFps: 15,                   // island strip: frames of the stride a second; eight to a stride (contact, down, passing, up, and the other leg's four), so 3.75 steps a second
+  walkFrom: 6,                   // the frame a stride starts from when he sets off from a stand: the near knee coming forward
+  rungBeat: 4,                   // on a ladder a hand stays on its rung for this many frames of the stride
+  breathMs: [3200, 0.35],        // at a stand: how long a breath is, and the share of it for which his shoulders are down a pixel
   handWait: [6000, 16000],       // rod: ms to a bite (6 to 16 s; the float sits a while)
   snapShare: 1, snapMax: 0.3,    // a cast breaks off with odds snapShare × the share of the water held by fish too heavy for the line at their smallest, at most snapMax
   snapHeld: [0.35, 0.2, 0.8],    // a fish rolled heavier than the line breaks off with odds 0.35, + 0.2 for every line-weight it is over, at most 0.8; otherwise it is held to the line (LINE HELD)
@@ -764,7 +773,7 @@ const T = {
   indexPage: 40,                 // the index builds this many rows (and their sprites) at a time, more as it is scrolled
   trophyMinKg: 0.3,              // the trophy line never hooks a species whose largest adult is under this
   weatherFadeMs: 60000,          // a new sky fades in over the first game hour of its slot, the old one fading out under it
-  cartRide: { hop: 340, wait: 120, roll: 700, sink: 520, lift: 11, drop: 28 }, // the way into a mine: ms of the hop into the cart, the beat before it moves, the roll to the adit and the sink down the incline; how many px his feet stand above the ground in the cart, and how far the cart sinks
+  cartRide: { hop: 340, wait: 120, roll: 700, sink: 520, lift: 14, drop: 28 }, // the way into a mine: ms of the hop into the cart, the beat before it moves, the roll to the adit and the sink down the incline; how many px his feet stand above the ground in the cart, and how far the cart sinks
   entryMs: 900,                  // the walk into a door, a gate or an adit before the cut: ms
   climbSpeed: 70,                // how fast he goes up a ladder at a gate: px/s
   prologueWait: [3000, 7000],    // rod in the tutorial: quicker, so the first two fish teach without a long wait
@@ -930,7 +939,7 @@ const T_QUIET = {
   placeTimes: 2,                   // a place says its line the first times a voyage comes to it; after that only its name
   nameMs: 2600,                    // ...which stays this long
   pryHints: 3,                     // the Pry button says how it is worked for the first pries of a voyage
-  lessonGen: 4,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
+  lessonGen: 5,                    // the batch of lessons a new voyage starts with (see lessonsHad; freshState writes it into told.q)
   hot: 0.5,                        // a fight at this heat or over (see T_FIGHT.heatFrom) is one the 'heat' lesson may speak of...
   hotMs: 90000,                    // ...for this long after it began
   moreHints: 4,                    // a card says "tap for more" under its price on the first cards, until it has been tapped once
@@ -10990,7 +10999,9 @@ const gameValue = (c, kg, jit) => Math.round(Math.max(T_VALUE.floor, worthOf('ga
 // The stalk. A sighting starts far off: the band is narrow. You can creep closer up to three times; every step widens the band
 // (×(1 + nearBand × steps)) and raises the animal's alertness by creepCost × skittishness × the wind (in your face, across, at your
 // back) × 2 if it has its head up. Alertness also climbs on its own; at 1 it bolts. A closer shot is worth more (×(1 + nearWorth × steps)).
-const T_HUNT = { wait: [2500, 6000], breath: 3200, alertMs: [11000, 5000], creepCost: [0.13, 0.22], wind: { face: 0.6, cross: 1, back: 1.7 }, lookEvery: [2500, 5000], lookFor: 900, nearBand: 0.45, nearWorth: 0.1, maxSteps: 3, bandBase: 1.3, swing: [1.8, 1.0], holdSlow: 0.45,
+const T_HUNT = {
+  prints: { w: 16, pitch: 14, room: 71, flash: 600 },  // the footprints on the Creep button: a print's width, the stride between two and the room a phone's button has for the trail (px: the stride shortens to fit), and how long the one just taken flashes (ms)
+  wait: [2500, 6000], breath: 3200, alertMs: [11000, 5000], creepCost: [0.13, 0.22], wind: { face: 0.6, cross: 1, back: 1.7 }, lookEvery: [2500, 5000], lookFor: 900, nearBand: 0.45, nearWorth: 0.1, maxSteps: 3, bandBase: 1.3, swing: [1.8, 1.0], holdSlow: 0.45,
   sizeBand: [0.65, 0.7], sizeSlow: [0.8, 0.5], valueQuick: [1.15, 0.45], flockOdds: 0.05, flockN: [3, 6], flockBand: 1.4, flockMaxKg: 60, flockAlert: 0.15,
   flightMs: 380, recoverMs: 900000, pressDrop: 0.74, waitPress: 0.15, waitPressMax: 2.5, thin: [2.5, 6.5, 11.5], scarce: 1.5, thinShow: 2 }; // thin: the pressure at which a ground has had something taken lately, is thinning, and is hunted out (three, seven and twelve animals taken at a stroke: half a point under, since a point starts fading the moment it is made; hunting steadily it is about three, eight and fifteen to twenty, since the first points fade while the last are made). They were 0.5, 2.5 and 5.5 (one, three and six) with a drop of 0.55 and a wait of 0.3 a point: the first line came with the first animal. scarce: the pressure on one animal from which the tally names it; thinShow: how many it names
 // The tracker's tally: a tool, bought once, that puts a bar on the hunting ground showing how thin the game is. tier: the island tier whose shops sell it.
@@ -11009,7 +11020,7 @@ const DIST_NAME = ['far off', 'nearer', 'closer', 'close', 'very close', 'almost
 const distName = steps => steps >= maxSteps() ? 'point blank' : DIST_NAME[Math.min(steps, DIST_NAME.length - 2)];
 // The fight. Easy fish are slow, lazy, and give a wider net and a fast fill; hard fish are quick and drain the bar fast.
 // netBonus: how much wider the net gets below difficulty 0.45 (a sardine at 0.1 gets ×1.35). Prologue adds a little more.
-const T_FIGHT = { netBonus: 1.6, speedBase: { dart: 0.5, other: 0.2 }, speedPerDiff: 1.5, gainBase: 0.22, gainEasy: 0.3, drainBase: 0.05, drainPerDiff: 0.32, netAccelUp: 2.6, netAccelDown: 2.4, netMaxV: 1.3, prologueNet: 1.25, startEasy: 0.3, prologueGain: 0.3, prologueStart: 0.1, prologueDrain: 0.5, prologueFloor: 0.04, heatFrom: 60, heatSpan: 40, heatNet: 0.2, heatTwitch: 0.45, heatBounce: 0.25, heatSpeed: 0.3, heatRestless: 0.3 };
+const T_FIGHT = { netBonus: 1.6, speedBase: { dart: 0.5, other: 0.2 }, speedPerDiff: 1.5, gainBase: 0.22, gainEasy: 0.3, drainBase: 0.05, drainPerDiff: 0.32, netAccelUp: 2.6, netAccelDown: 2.4, netMaxV: 1.3, keyDive: 1.6, prologueNet: 1.25, startEasy: 0.3, prologueGain: 0.3, prologueStart: 0.1, prologueDrain: 0.5, prologueFloor: 0.04, heatFrom: 60, heatSpan: 40, heatNet: 0.2, heatTwitch: 0.45, heatBounce: 0.25, heatSpeed: 0.3, heatRestless: 0.3 };
 // Trophies: the dearest one fish in a hundred that an island's waters give (trophyMark). A trophy is too strong to hold at first, and its
 // fight has a second thing to press. LET IT RUN pauses the duel under a pane of glass, gives the fish line (the bar falls) and tires it (its
 // strength falls, and with it how hard it fights). It thrashes now and then, and a run given then takes less line, tires it more and risks
@@ -13186,7 +13197,7 @@ const T_DEED = {
   reckon: [500, 1050, 1650],                              // the Factor at work, ms: the offer reckoned, sent, answered
   inland: ['river', 'lake', 'pond', 'marsh', 'hotspring', 'crater', 'cave', 'lava', 'ice', 'saltflat'], // waters that lie behind the village (their signs stand inland); the rest lie along the shore
   rich: [1, 3, 9, 24], legend: 60,                        // how a water's roster is weighed to grade it: a fish by its rarity, and the legend
-  trek: { pace: 1.6, max: 2600, lead: 650, tail: 800 },   // crossing the island to a holding: how brisk against a walk, the longest walk shown whole (ms), and for a longer one how much of each end is shown
+  trek: { pace: 1.6, stride: 1.25, max: 2600, lead: 650, tail: 800 },   // crossing the island to a holding: how brisk against a walk (and how much quicker his legs go: he also steps longer), the longest walk shown whole (ms), and for a longer one how much of each end is shown
   sign: 38,                                               // the brass mark over a holding's sign, px above the ground
   beside: 19,                                             // how far to the engine's right he stands to use it
   signBeside: 11,                                         // and how far to the right of a holding's sign he stands to read it
@@ -13441,7 +13452,7 @@ function trekTo(x, fn, say, face) {
 function stepTrek(dt) {
   const A = ISL.auto, K = T_DEED.trek, sp = T.walkSpeed * K.pace, n = now(); let dx = A.x - ISL.px;
   if (A.skip && !A.cutting) { ISL.px = A.x; dx = 0; }
-  if (Math.abs(dx) > 1) { ISL.px += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt); ISL.dir = Math.sign(dx); ISL.anim += dt * T.walkFps * K.pace; A.moving = true;
+  if (Math.abs(dx) > 1) { ISL.px += Math.sign(dx) * Math.min(Math.abs(dx), sp * dt); ISL.dir = Math.sign(dx); ISL.anim += dt * T.walkFps * K.stride; A.moving = true;
     const tail = K.tail * sp / 1000; // a long way: he sets off, the picture goes dark, and he is nearly there
     if (A.far && !A.cut && n - A.t0 > K.lead && Math.abs(dx) > tail + sp * 0.75) { A.cut = true; A.cutting = true; const dir = Math.sign(dx); fadeTo(() => { if (ISL && ISL.auto === A) { ISL.px = A.skip ? A.x : A.x - dir * tail; A.cutting = false; } }); }
     return; }
@@ -14206,8 +14217,8 @@ const LESSON = {
             say: () => `<b>Its head is up.</b> It is looking your way. Do not move until it feeds again.` },
   flock:  { in: 'hunt', t: 'A flock', when: () => !!HU && HU.phase === 'seen' && HU.flockN > 1, had: hunted3,
             say: () => `<b>A flock.</b> Take one and the next stands where it fell, until you miss or they scatter.` },
-  near:   { in: 'hunt', gen: 2, t: 'Creeping nearer', when: () => !!HU && HU.phase === 'seen' && HU.steps > 0, had: hunted3,
-            say: () => `<b>Nearer.</b> The marks are your steps. Each one widens the band and sweetens the shot, and costs the animal its nerve.` },
+  creep:  { in: 'hunt', gen: 5, t: 'Creeping nearer', when: () => !!HU && HU.phase === 'seen' && !HU.proj,
+            say: () => `<b>Creep</b> is a step nearer. The footprints on it are the steps your boots allow: each one widens the band and sweetens the shot, and costs the animal its nerve.` },
   thin:   { in: 'hunt', t: 'A thinning ground', when: () => !!HU && HU.phase === 'idle' && !!pressWord(huntKey()), had: hunted3,
             say: () => `<b>The ground thins</b> as you take from it: signs come slower and what you keep taking comes less. Leave it alone and it rests.${S.tally ? '' : ' A tracker\'s tally, sold in the shops, shows how thin.'}` },
 };
@@ -14278,7 +14289,7 @@ function renderHUD() {
 function tutorialText() {
   const L = S.lines[0];
   if (S.proCaught >= 2) return '<b>The light is going.</b>';
-  if (F && !F.over) return '<b>Hold</b> to lift the net, let go to drop it. Keep the shadow inside.';
+  if (F && !F.over) return '<b>Hold</b> to lift the net, let go to drop it. Keep the shadow inside.' + (keysLikely() ? ' On a keyboard: ↑ and ↓.' : '');
   if (S.pending) return '<b>Landed.</b> Keep it or let it go: either way it is in your index.';
   if (!L || L.phase === 'idle') return S.casts === 0 ? '<b>Tap CAST.</b>' : S.proCaught === 0 ? '<b>Cast again.</b>' : '<b>One more.</b> Bigger fish fight harder.';
   if (L.phase === 'waiting') return '<b>Watch the float.</b> When it dips, reel.';
@@ -14756,13 +14767,13 @@ function renderSheet() { renderSheet0(); quietSheet($('#sheet')); }
 // The Guide: what has been taught so far, to read again. A thing not yet met is not in it. The first entries are what the
 // tutorials teach by doing; after them, every lesson that has been told (LESSON).
 const GUIDE = [
-  { t: 'The rod', met: () => true, say: () => `Cast, and watch the float. When it dips, reel in; then <b>hold</b> to lift the net and let go to drop it. Keep the fish inside until the bar fills.` },
+  { t: 'The rod', met: () => true, say: () => `Cast, and watch the float. When it dips, reel in; then <b>hold</b> to lift the net and let go to drop it. Keep the fish inside until the bar fills. On a keyboard Space or ↑ lifts it and ↓ pushes it down.` },
   { t: 'Keep, sell, let go', met: () => !S.prologue, say: () => `A landed fish goes in the bucket, is sold on the spot where there is a market, or is let go. Either way it is in your index.` },
   { t: 'The buttons up top', met: () => !S.prologue, say: () => `The chart, the index of everything you have found, the waters of this island, and the menu. Each carries its name until you have used it; the green <b>EXIT</b> goes ashore.` },
   { t: 'A card', met: () => Object.keys(S.index || {}).length > 0, say: () => `What you land, take or find comes up on a card: its name, its rarity, its size and what it is worth. Tap its picture or its price for how it was had.` },
   { t: 'Ashore', met: () => S.order.length > 1, say: () => `The green <b>EXIT</b> leaves the water. An island is a short walk: the shore, the village, the gate to the wild, the way down. Stand by a thing and press its button; stand a moment and it says what it is.` },
   { t: 'The village', met: () => S.order.length > 1, say: () => `A keeper buys your haul and sells gear made on that island and nowhere else. <b>TALK</b> to them, and more than once: a keeper knows how the fishing has been lately, what your line and your bait would miss here, whose water is best and when to fish it, and names islands you have not seen.` },
-  { t: 'The hunt', met: () => S.tut === 'done' || Object.keys(S.gindex || {}).length > 0, say: () => `Wait for a sign. When something shows, <b>hold DRAW</b> and let go with the mark inside the band. Creeping closer widens the band and may alarm it. Never move while its head is up.` },
+  { t: 'The hunt', met: () => S.tut === 'done' || Object.keys(S.gindex || {}).length > 0, say: () => `Wait for a sign. When something shows, <b>hold DRAW</b> and let go with the mark inside the band. <b>Creep</b> takes a step nearer: the footprints on it are the steps your boots allow, and each widens the band and may alarm it. Never move while its head is up.` },
   { t: 'The mine', met: () => S.tut === 'done' || told('mine') || Object.keys(S.mindex || {}).length > 0, say: () => `Strike a tile (it costs oil), read the glints, pry what you open. The lamp is the whole budget, and a clock runs: the longer a descent, the likelier the mine comes down, and that takes what you carry. <b>Sell before you go down.</b>` },
   { t: 'Rarity', met: () => Object.keys(S.index || {}).length > 2, say: () => `Silver is common, green uncommon, blue rare, purple epic, gold a legend. Rarity is the price, almost exactly. Tap a badge and it says what it is worth.` },
   { t: 'Once ever', met: () => Object.keys(S.once || {}).length > 0, say: () => `A legend, a fabled creature and a relic are each one of a kind. Sold, it is gone for good; let go, dropped or left, it can be had again.` },
@@ -20801,19 +20812,10 @@ function fishC(id, sc, mode) {
 }
 function blitFishCentered(ctx, id, cx, cy, sc, mode) { const c = fishC(id, sc, mode); ctx.drawImage(c, (cx - c.width / 2) | 0, (cy - c.height / 2) | 0); }
 
-const PAL = { h: '#c9a86a', H: '#8f7442', s: '#e0b088', S: '#b8835e', e: '#1a1410', b: '#3a2a1e', t: '#4e8f8a', T: '#356862', p: '#5b4a3a', P: '#3f3228' };
+const PAL = { h: '#c9a86a', H: '#8f7442', s: '#e0b088', S: '#b8835e', e: '#1a1410', b: '#3a2a1e', t: '#4e8f8a', T: '#356862', p: '#5b4a3a', P: '#3f3228',
+  k: '#4b3c30', q: '#3d3027', Q: '#281f19', z: '#8a5f45', u: '#2c5852' }; // k his near cuff; and his far side, a tone down: q the leg, Q its cuff, z its sole, u its sleeve
 const SPRITES = {
-  // standing and walking, facing left; the scene flips him to face right
-  stand: [
-    '......hhhhhhhh......', '.....hhhhhhhhhh.....', '.....hhHHHHHHhh.....', '..hhhhhhhhhhhhhhhh..', '..HHHHHHHHHHHHHHHH..',
-    '......ssssssss......', '......sesssssss.....', '......ssssssss......', '......bbbbbbbb......', '.......bbbbbb.......', '........bbbb........',
-    '.....tttttttttt.....', '....tttttttttttt....', '...ttttttttttttttt..', '..sstttTTTtttttttss.', '..ssttttttttttttttss', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....TTTTTTTTTTTT....',
-    '.....pppppppppp.....', '.....pppp..pppp.....', '.....pppp..pppp.....', '.....PPPP..PPPP.....', '....sssss..sssss....', '....SSSSS..SSSSS....'],
-  walk: [
-    '......hhhhhhhh......', '.....hhhhhhhhhh.....', '.....hhHHHHHHhh.....', '..hhhhhhhhhhhhhhhh..', '..HHHHHHHHHHHHHHHH..',
-    '......ssssssss......', '......sesssssss.....', '......ssssssss......', '......bbbbbbbb......', '.......bbbbbb.......', '........bbbb........',
-    '.....tttttttttt.....', '....tttttttttttt....', '...ttttttttttttttt..', '.ss.tttTTTttttttt.ss', '.ss.tttttttttttttt..', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....TTTTTTTTTTTT....',
-    '....ppppp..ppppp....', '...pppp......pppp...', '..pppp........pppp..', '..PPPP........PPPP..', '.sssss........sssss.', '.SSSSS........SSSSS.'],
+  // (standing, striding and on a ladder he is built from a rig: WALK, after this table)
   sit: [
     '.......hhhhhhhh.........',
     '......hhhhhhhhhh........',
@@ -20876,11 +20878,105 @@ function spriteVariant(base, fn) { const m = base.map(r => r.split('')); fn(m); 
 const clearHands = m => { for (let y = 15; y <= 17; y++) for (let x = 19; x <= 22; x++) if (m[y][x] === 's' || m[y][x] === 'S') m[y][x] = '.'; };
 const leanBack = (m, dx) => { for (let y = 0; y <= 20; y++) { const row = m[y].slice(); for (let x = 0; x < row.length; x++) m[y][x] = row[x + dx] !== undefined ? row[x + dx] : '.'; } };
 const hands = (m, y0, x0) => { for (let y = y0; y <= y0 + 1; y++) for (let x = x0; x <= x0 + 1; x++) m[y][x] = 's'; m[y0 + 1][x0 + 1] = 'S'; };
-// The walk cycle: a contact frame (front leg planted, back heel lifted, arms swung), the stand pose raised a pixel as the legs pass, the mirrored contact, the pass again.
-SPRITES.walkA = SPRITES.walk.slice(0, 14).concat([
-  '.ss.tttTTTttttttt...', '.ss.tttttttttttttsss', '....tttttttttttt.ss.', '....tttttttttttt....', '....tttttttttttt....', '....TTTTTTTTTTTT....',
-  '....ppppp..ppppp....', '...pppp......pppp...', '..pppp.........ppp..', '..PPPP.........sss..', '.sssss.........SSS..', '.SSSSS..............']);
-SPRITES.walkC = spriteVariant(SPRITES.walkA, m => { for (const r of [14, 15, 16, 20, 21, 22, 23, 24, 25]) m[r].reverse(); });
+// The walker is a rig, not a set of drawings: one head and torso, one leg drawn through the eight phases of a stride, an arm through
+// its swing. A frame is the far arm, the far leg (the same stride four phases on, in darker cloth), the near leg, the body at that
+// phase's height, the near arm. He faces left and the scene flips him; 20 wide and 29 tall, his feet on the last row and the top row
+// left for the body to rise into, so a frame carries its own bob. (He was a man seen from the front who threw his legs out to either
+// side: asked for, "why is the walking animation him spreading his legs out, spend time to make it good".)
+const WALK = {
+  // the head under its hat (11 rows) and the torso to its hem (9 rows), seen from his left side; the body is drawn `rise` rows down
+  head: ['......hhhhhhhh......', '.....hhhhhhhhhh.....', '.....hhHHHHHHhh.....', '..hhhhhhhhhhhhhhhh..', '..HHHHHHHHHHHHHHHH..',
+    '......ssssssss......', '......sesssssss.....', '......ssssssss......', '......bbbbbbbb......', '.......bbbbbb.......', '........bbbb........'],
+  droop: ['....hhhhhhhhhhhh....', '..hhHHHHHHHHHHHHhh..', '..HH..ssssssss..HH..'], // rows 3..5 as his weight comes down on a foot: the brim's ends dip
+  torso: ['......ttttttttt.....', '.....tttttttttt.....', '....ttttttttttt.....', '....tttTTtttttt.....', '....ttttttttttt.....', '....ttttttttttt.....', '....ttttttttttt.....', '.....tttttttttt.....', '.....TTTTTTTTTT.....'],
+  // one leg through a stride, rows 20..28 of the frame (the hip is under the hem): 0 the heel strikes ahead, 1 the foot flat and the knee
+  // giving, 2 upright under him, 3 behind with the heel coming up, 4 toe-off, 5 lifted behind, 6 passing with the knee forward, 7 reaching
+  leg: [
+    ['....................', '.......ppppp........', '......ppppp.........', '.....ppppp..........', '.....pppp...........', '....pppp............', '....kkkk............', '..ssssss............', '.....SSS............'],
+    ['....................', '....................', '.......ppppp........', '......ppppp.........', '.....ppppp..........', '......pppp..........', '......kkkk..........', '....ssssss..........', '....SSSSSS..........'],
+    ['....................', '.......ppppp........', '.......ppppp........', '........pppp........', '........pppp........', '........pppp........', '........kkkk........', '......ssssss........', '......SSSSSS........'],
+    ['.......ppppp........', '........ppppp.......', '........ppppp.......', '.........pppp.......', '..........pppp......', '..........pppp......', '...........kkkk.....', '.........ssssss.....', '.........SSSS.......'],
+    ['....................', '........ppppp.......', '.........ppppp......', '..........pppp......', '...........pppp.....', '............kkkk....', '.............sss....', '............ssss....', '...........SSS......'],
+    ['....................', '....................', '........ppppp.......', '........ppppp.......', '.........ppppp......', '...........ppkk.....', '.............sss....', '..............ss....', '....................'],
+    ['....................', '.......ppppp........', '......ppppp.........', '.....pppppp.........', '.......pkkkk........', '........sssss.......', '........SSSS........', '....................', '....................'],
+    ['.......ppppp........', '......ppppp.........', '.....ppppp..........', '....ppppp...........', '....pppp............', '...kkkk.............', '.ssssss.............', '...SSSS.............', '....................'],
+  ],
+  // the near arm over the torso, by its swing: 0 back, 1 half back, 2 down, 3 half forward, 4 forward. [row, column, pixels], rows of the body
+  armN: [
+    [[12, 13, 'Ttt'], [13, 13, 'Ttt'], [14, 14, 'Ttt'], [15, 14, 'Ttt'], [16, 15, 'Ttt'], [17, 16, 'ss'], [18, 16, 'sS']],
+    [[12, 13, 'Ttt'], [13, 13, 'Ttt'], [14, 13, 'Ttt'], [15, 14, 'Ttt'], [16, 14, 'Ttt'], [17, 15, 'ss'], [18, 15, 'sS']],
+    [[12, 13, 'Ttt'], [13, 13, 'Ttt'], [14, 13, 'Ttt'], [15, 13, 'Ttt'], [16, 13, 'Ttt'], [17, 14, 'ss'], [18, 14, 'sS']],
+    [[12, 13, 'Ttt'], [13, 13, 'Ttt'], [14, 12, 'Ttt'], [15, 12, 'Ttt'], [16, 11, 'Ttt'], [17, 11, 'ss'], [18, 11, 'Ss']],
+    [[12, 13, 'Ttt'], [13, 12, 'Ttt'], [14, 11, 'Ttt'], [15, 10, 'Ttt'], [16, 9, 'TtT'], [16, 7, 'ss'], [17, 7, 'Ss']],
+  ],
+  // the far arm, behind the torso: what shows of it ahead of the chest or behind the back. 0 forward, 1 half forward, 2 hidden, 3 half back, 4 back
+  armF: [
+    [[13, 3, 'u'], [14, 2, 'uu'], [15, 1, 'uu'], [16, 0, 'SS'], [17, 0, 'Sz']],
+    [[14, 3, 'u'], [15, 3, 'u'], [16, 2, 'uu'], [17, 2, 'SS'], [18, 2, 'Sz']],
+    [],
+    [[14, 15, 'u'], [15, 15, 'u'], [16, 15, 'uu'], [17, 16, 'S'], [18, 16, 'z']],
+    [[13, 15, 'u'], [14, 15, 'uu'], [15, 16, 'uu'], [16, 17, 'uS'], [17, 18, 'z']],
+  ],
+  // the eight frames of the stride: how far down the body sits (contact, down, passing, up, and again), how far the head leads the chest,
+  // where the brim dips, how far ahead of the near hip the far one stands, and each arm's swing (the near arm is back while the near leg is ahead)
+  cycle: { rise: [1, 2, 1, 0, 1, 2, 1, 0], lead: -1, droop: [0, 1, 0, 0, 0, 1, 0, 0], farDx: -1, armN: [0, 1, 2, 3, 4, 3, 2, 1], armF: [0, 1, 2, 3, 4, 3, 2, 1] },
+  // and what he does standing: at rest (and breathing out), over the side of the ore cart with his knees up, and at the face of a mine
+  // with the pick up or struck ahead of him and the lantern held out behind
+  pose: {
+    stand: { rise: 1, leg: 2, far: 2, farDx: -2, armN: 2, armF: [[14, 3, 'u'], [15, 3, 'u'], [16, 3, 'u'], [17, 3, 'S'], [18, 3, 'z']] },
+    standB: { rise: 2, leg: 2, far: 2, farDx: -2, armN: 2, armF: [[14, 3, 'u'], [15, 3, 'u'], [16, 3, 'u'], [17, 3, 'S']] },
+    hop: { rise: 0, lead: -1, leg: 6, far: 6, farDx: -3, armN: 3, armF: 0 },
+    mineA: { rise: 1, leg: 2, far: 2, farDx: -3, armN: [[12, 13, 'Ttt'], [13, 13, 'Ttt'], [14, 14, 'Ttt'], [15, 15, 'Ttt'], [16, 17, 'ss']], armF: [[13, 3, 'uu'], [12, 2, 'uuu'], [11, 1, 'uuu'], [10, 0, 'uuu'], [9, 0, 'uu'], [8, 0, 'SS'], [7, 0, 'Sz']] },
+    mineB: { rise: 1, lead: -1, leg: 2, far: 2, farDx: -3, armN: [[12, 13, 'Ttt'], [13, 13, 'Ttt'], [14, 14, 'Ttt'], [15, 15, 'Ttt'], [16, 17, 'ss']], armF: [[13, 3, 'uu'], [14, 2, 'uuu'], [15, 1, 'uuu'], [16, 0, 'uuu'], [17, 0, 'SS'], [18, 0, 'Sz']] },
+  },
+  // on a ladder he is seen from behind: the back of his head, a hand above the hat on a rung, the other arm bent, one knee up
+  back: ['......hhhhhhhh......', '.....hhhhhhhhhh.....', '.....hhHHHHHHhh.....', '..hhhhhhhhhhhhhhhh..', '..HHHHHHHHHHHHHHHH..',
+    '......bbbbbbbb......', '......bbbbbbbb......', '.......bbbbbb.......', '........ssss........', '......tttttttt......', '.....tttttttttt.....',
+    '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....tttttttttttt....', '....TTTTTTTTTTTT....'],
+  // his left side's limbs on the ladder (the right side's are these mirrored): an arm up on a rung, bent at his side, hanging, or held out
+  // with a lantern; a leg straight, or with the knee up. Arms in rows of the body, legs in rows 20..28
+  climbArm: {
+    hi: [[0, 3, 'ss'], [1, 3, 'tt'], [2, 3, 'tt'], [3, 3, 'tt'], [4, 3, 'tt'], [5, 3, 'ttT'], [6, 3, 'ttT'], [7, 3, 'tttT'], [8, 4, 'tttT'], [9, 4, 'tt']],
+    lo: [[10, 3, 'tt'], [11, 2, 'ttt'], [12, 2, 'tt'], [13, 2, 'tt'], [14, 2, 'TT']],
+    down: [[11, 2, 'tt'], [12, 2, 'tt'], [13, 2, 'tt'], [14, 2, 'tt'], [15, 2, 'tt'], [16, 2, 'tt'], [17, 2, 'ss'], [18, 2, 'sS']],
+    lamp: [[10, 3, 'tt'], [11, 2, 'ttt'], [12, 1, 'ttt'], [13, 0, 'ttT'], [14, 0, 'ss']],
+  },
+  climbLeg: {
+    down: ['....................', '.....pppp...........', '.....pppp...........', '.....pppp...........', '.....pppp...........', '.....pppp...........', '.....kkkk...........', '.....ssss...........', '.....SSSS...........'],
+    up: ['....................', '.....pppp...........', '....ppppp...........', '....pppp............', '....kkkk............', '.....ssss...........', '.....SSSS...........', '....................', '....................'],
+  },
+};
+const WALK_FAR = { p: 'q', k: 'Q', s: 'S', S: 'z' }; // the far leg is the near one in darker cloth
+function walkFrame(k) { // k: 0..7, a frame of the stride, or the name of a pose
+  const W = WALK, C = W.cycle, P = typeof k === 'number' ? { rise: C.rise[k], lead: C.lead, droop: C.droop[k], leg: k, far: (k + 4) % 8, farDx: C.farDx, armN: C.armN[k], armF: C.armF[k] } : W.pose[k];
+  const m = Array.from({ length: 29 }, () => Array(20).fill('.')), put = (r, c, ch) => { if (ch && ch !== '.' && r >= 0 && r < 29 && c >= 0 && c < 20) m[r][c] = ch; };
+  const arm = (set, a) => { for (const [r, c, s] of typeof a === 'number' ? set[a] : a) for (let i = 0; i < s.length; i++) put(r + P.rise, c + i, s[i]); };
+  const leg = (pose, dx, far) => W.leg[pose].forEach((row, r) => { for (let c = 0; c < 20; c++) put(20 + r, c + dx, far ? WALK_FAR[row[c]] || row[c] : row[c]); });
+  arm(W.armF, P.armF); leg(P.far, P.farDx, true); leg(P.leg, 0, false);
+  W.torso.forEach((row, r) => { for (let c = 0; c < 20; c++) put(11 + r + P.rise, c, row[c]); });
+  const head = W.head.slice(); if (P.droop) head.splice(3, 3, ...W.droop);
+  head.forEach((row, r) => { for (let c = 0; c < 20; c++) put(r + P.rise, c + (P.lead || 0), row[c]); });
+  arm(W.armN, P.armN);
+  return m.map(r => r.join(''));
+}
+function climbFrame(left, right, legUp) { // each arm (hi, lo, down, lamp), and which leg is on the higher rung (0 his right, 1 his left)
+  const W = WALK, rise = 1, m = Array.from({ length: 29 }, () => Array(20).fill('.')), put = (r, c, ch) => { if (ch !== '.' && r >= 0 && r < 29 && c >= 0 && c < 20) m[r][c] = ch; };
+  const arm = (list, mir) => { for (const [r, c, s] of list) for (let i = 0; i < s.length; i++) put(r + rise, mir ? 19 - (c + i) : c + i, s[i]); };
+  const leg = (rows, mir) => rows.forEach((row, r) => { for (let c = 0; c < 20; c++) put(20 + r, mir ? 19 - c : c, row[c]); });
+  const under = a => a === 'hi' || a === 'lo'; // an arm on the ladder is beyond his shoulders; one that hangs or holds a lantern is on this side of him
+  leg(W.climbLeg[legUp ? 'up' : 'down'], false); leg(W.climbLeg[legUp ? 'down' : 'up'], true);
+  if (under(left)) arm(W.climbArm[left], false);
+  if (under(right)) arm(W.climbArm[right], true);
+  W.back.forEach((row, r) => { for (let c = 0; c < 20; c++) put(r + rise, c, row[c]); });
+  if (!under(left)) arm(W.climbArm[left], false);
+  if (!under(right)) arm(W.climbArm[right], true);
+  return m.map(r => r.join(''));
+}
+SPRITES.stand = walkFrame('stand'); SPRITES.standB = walkFrame('standB'); SPRITES.hop = walkFrame('hop');
+for (let k = 0; k < 8; k++) SPRITES['walk' + k] = walkFrame(k);
+SPRITES.climb0 = climbFrame('hi', 'lo', 0); SPRITES.climb1 = climbFrame('lo', 'hi', 1); // hand over hand
+SPRITES.mineA = walkFrame('mineA'); SPRITES.mineB = walkFrame('mineB'); // the miner at the face: the pick up, the pick struck
+SPRITES.mineC0 = climbFrame('hi', 'lamp', 0); SPRITES.mineC1 = climbFrame('lo', 'lamp', 1); // and on his ladder, the lantern in his other hand
 SPRITES.reelA = spriteVariant(SPRITES.sit, m => { clearHands(m); hands(m, 13, 19); });
 SPRITES.reelB = spriteVariant(SPRITES.sit, m => { clearHands(m); hands(m, 17, 20); });
 SPRITES.strainA = spriteVariant(SPRITES.sit, m => { clearHands(m); leanBack(m, 2); hands(m, 12, 18); });
@@ -21536,6 +21632,7 @@ function stepIsle(dt) {
     const over = A.en ? (A.arr && now() - A.arr >= A.after) || now() - A.t0 > 7000 : now() - A.t0 >= A.dur;
     if (!A.done && over) { A.done = true; const fn = A.fn; fadeTo(() => { if (ISL) ISL.auto = null; fn(); if (MODE === 'island') renderIsle(); }); } return; }
   if (ISL.walk) { ISL.px = clamp(ISL.px + ISL.walk * T.walkSpeed * dt, minX, maxX); ISL.dir = ISL.walk; ISL.anim += dt * T.walkFps; if (LG) lvSee(l); renderIsle(); }
+  else ISL.anim = T.walkFrom; // at a stand: the next stride begins with a knee coming forward
 }
 // A closed place: two posts and crossed boards across the way in, a red rag on them, and a red cross where the brass mark would be.
 function drawClosed(x, gy, yy) {
@@ -21545,19 +21642,26 @@ function drawClosed(x, gy, yy) {
   px(x - 2, gy - 14, 5, 6, '#c8362a'); px(x - 2, gy - 14, 5, 1, '#f06a5a'); px(x - 1, gy - 8, 2, 2, '#a02a20'); // the rag
   for (let k = 0; k < 7; k++) { px(x - 3 + k, yy - 1 + k, 1, 2, '#e26b5a'); px(x + 3 - k, yy - 1 + k, 1, 2, '#e26b5a'); } // the cross
 }
-function isleFrame() { const k = Math.floor(ISL.anim) & 3; if (ISL.lying) return { spr: sprite('lie'), bob: 0 }; return ISL.walk || (ISL.auto && ISL.auto.moving) ? { spr: sprite(['walkA', 'stand', 'walkC', 'stand'][k]), bob: k & 1 ? -1 : 0 } : { spr: sprite('stand'), bob: 0 };
+// The walker's picture now: lying where the mine left him; on a ladder, seen from behind, hand over hand; in his stride (a frame of it
+// carries its own rise and fall); or at a stand, breathing. A flight of steps down is walked (its entry says `walk`), a ladder is climbed.
+const onLadder = A => !!(A && A.en && A.arr && (A.en.kind === 'climb' || (A.en.kind === 'down' && !A.en.walk)));
+function isleFrame() { const A = ISL.auto, k = Math.floor(ISL.anim), B = T.breathMs;
+  if (ISL.lying) return sprite('lie');
+  if (onLadder(A)) return sprite('climb' + (Math.floor(k / T.rungBeat) & 1));
+  if (ISL.walk || (A && A.moving)) return sprite('walk' + (k & 7));
+  return sprite(now() % B[0] < B[0] * B[1] ? 'standB' : 'stand');
 }
 // the walker on the strip or on a level, his feet on row baseY: walking, or on his way in by a gate, a ladder, a door
 function drawWalker(l, gy, t, baseY) {
-  const { spr, bob } = isleFrame();
-  let fy = baseY - spr.height + 1 + bob, alpha = 1, sunk = 0;
+  const spr = isleFrame();
+  let fy = baseY - spr.height + 1, alpha = 1, sunk = 0;
   if (ISL.auto) { const A = ISL.auto, p = clamp((t - A.t0) / A.dur, 0, 1), near = Math.abs(A.x - ISL.px) < 3 ? 1 : 0; // the walk in: through the gate or up its steps, into the cart and down the adit, in at the door
     if (A.en) { const E = A.en, q = A.arr ? clamp((t - A.arr) / A.after, 0, 1) : 0; // the gate's own way in
       if (E.kind === 'stair') { fy -= Math.round(clamp((ISL.px - A.x0) / E.run, 0, 1) * E.rise); alpha = 1 - clamp((q - 0.3) / 0.7, 0, 1); } // one step up for every step along
       else if (E.kind === 'climb') { fy -= Math.round(q * E.rise); alpha = 1 - clamp((q - 0.8) / 0.2, 0, 1); }
       else if (E.kind === 'down') { sunk = Math.round(q * (E.sink || 30)); fy += sunk; }
       else alpha = 1 - q; }
-    else if (A.kind === 'mine') { drawCartEntry(A, l, gy, t, spr, bob); alpha = 0; } // into the cart and down: drawn there, cart and all
+    else if (A.kind === 'mine') { drawCartEntry(A, l, gy, t, spr); alpha = 0; } // into the cart and down: drawn there, cart and all
     else if (near) alpha = 1 - clamp((p - 0.4) / 0.6, 0, 1);
   }
   if (alpha > 0) { g.save(); g.globalAlpha = alpha; if (sunk) { g.beginPath(); g.rect(ISL.px - 40, 0, 80, gy); g.clip(); } blit(g, spr, (ISL.px - spr.width / 2) | 0, fy | 0, ISL.dir > 0); g.restore(); }
@@ -21596,8 +21700,8 @@ function drawIsland(t) {
     drawVillage(l, isleSpots(l)[0].x, gy, t, nt);
     for (let k = 0; k < 9; k++) { g.fillStyle = (Math.floor(t / 400) + k) % 9 === 0 ? '#ffffff' : '#c03030'; g.fillRect(W - 60 + k * 26, gy - 3, 3, 3); } // runway lights
     for (const sp of isleSpots(l)) { const yy = (gy - villageSprite(l).doorH - 30 + Math.sin(t / 300 + sp.x) * 1.5) | 0; g.fillStyle = '#f0c050'; g.fillRect(sp.x - 3 | 0, yy, 7, 2); g.fillRect(sp.x - 2 | 0, yy + 2, 5, 1); g.fillRect(sp.x - 1 | 0, yy + 3, 3, 1); g.fillRect(sp.x | 0, yy + 4, 1, 1); }
-    const { spr, bob } = isleFrame();
-    blit(g, spr, (ISL.px - spr.width / 2) | 0, (gy - spr.height + 1 + bob) | 0, ISL.dir > 0);
+    const spr = isleFrame();
+    blit(g, spr, (ISL.px - spr.width / 2) | 0, (gy - spr.height + 1) | 0, ISL.dir > 0);
     g.restore(); g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 0, W, 1); return;
   }
   // fishing shore (right screen)
@@ -24464,7 +24568,7 @@ const GATE = {
   steps(P, x, gy, u, o) { const M = v => Math.round(v * u), dir = o.dir || 1, tread = o.tread || 7, riser = o.riser || 6;
     if (o.down) { const R = kRamp(o.c || '#8a8a86'), n = o.n || 5, hc = kHex('#0e0c12'), x0 = x - (n * tread >> 1); for (let k = 0; k < n; k++) { const sx = dir > 0 ? x0 + k * tread : x0 + (n - 1 - k) * tread, d = (k + 1) * 3; P.rect(sx, gy + d - 3, tread, 3, R[2]); P.rect(sx, gy + d - 3, tread, 1, R[4]); P.rect(sx, gy + d, tread, Math.max(0, n * 3 + 4 - d), hc); } for (let k = 0; k < n * tread; k++) P.px(x0 + k, gy + n * 3 + 4, hc); wbox(P, x0 - 3, gy - 3, 3, 3, R); wbox(P, x0 + n * tread, gy - 3, 3, 3, R);
       if (o.rail) { const RW = kRamp('#6a5236'); wbox(P, x0 - 2, gy - M(0.9), 2, M(0.9), RW); wbox(P, x0 + n * tread, gy - M(0.9), 2, M(0.9), RW); P.line(x0, gy - M(0.85), x0 + n * tread, gy - M(0.85), RW[3]); }
-      gateDeco(P, x, gy - M(1.2) - 10, o.deco, x); return { gw: (n * tread >> 1) + 3, h: M(o.rail ? 1.0 : 0.5), entry: { kind: 'down', sink: 30 } }; }
+      gateDeco(P, x, gy - M(1.2) - 10, o.deco, x); return { gw: (n * tread >> 1) + 3, h: M(o.rail ? 1.0 : 0.5), entry: { kind: 'down', sink: 30, walk: true } }; }
     const rise = Math.min(M(o.up || 2.4), gy - 30), n = Math.max(2, Math.round(rise / riser)), run = n * tread, land = o.land == null ? 18 : o.land, xs = Math.round(x - run / 2), K = stuffOf(o.mat ? { mat: o.mat, tex: o.tex, cap: false } : { mat: o.c || '#8a8a86', tex: o.tex || 'stone', q: { cw: 13, ch: 9 } }, 'stone');
     const top = massAt(P, xs, xs + run + land, gy, xx => { const i = dir > 0 ? xx - xs : xs + run + land - xx; return i < run ? Math.min(n, Math.floor(i / tread) + 1) * riser : n * riser; }, K, x);
     if (o.white) { const wc = kHex('#f4f2ea'); for (let xx = xs; xx <= xs + run + land; xx++) { const h = top[xx]; if (h > 0) { P.px(xx, gy - bankUp(h), wc); P.px(xx, gy - bankUp(h) + 1, kHex('#e0dccf')); } } }
@@ -31258,16 +31362,18 @@ function stepHunt(dt, t) {
 const sizeF = c => clamp((Math.log10((c.kg[0] + c.kg[1]) / 2) + 2) / 5, 0, 1); // 10 g → 0, a tonne → 1
 const valueF = v => clamp(Math.log10(Math.max(1, v) / 20) / 2.4, 0, 1); // $20 → 0, $5,000 → 1
 const swingPeriod = () => { const c = HU.roll.c; return (T_HUNT.swing[0] - T_HUNT.swing[1] * c.diff) * (T_HUNT.sizeSlow[0] + T_HUNT.sizeSlow[1] * sizeF(c)) * (T_HUNT.valueQuick[0] - T_HUNT.valueQuick[1] * valueF(HU.roll.value)) * (SHOT[HU.shot].slow || 1); };
-// How near he has crept, as marks (one a step he may take, filled when taken), and the wind in words only when it matters.
-const stepPips = () => `<span class="hsteps" data-tip="steps" data-tipname="How near">${Array.from({ length: maxSteps() }, (_, i) => `<i class="${i < HU.steps ? 'on' : ''}"></i>`).join('')}</span>`;
-const windBit = () => HU.wind === 'back' ? ' · <span class="look">wind at your back</span>' : HU.wind === 'face' ? ' · <span class="fair">wind in your face</span>' : '';
+// How near he has crept: a trail of footprints on the Creep button, one a step his boots allow, lit as he takes it (the one just taken
+// flashes). They were four squares beside the wind, and the designer asked what they meant. The wind is said in words only when it matters.
+const stepPips = () => { const n = maxSteps(), P = T_HUNT.prints, pitch = Math.min(P.pitch, Math.floor((P.room - P.w) / Math.max(1, n - 1))); return `<span class="hsteps" style="width:${(n - 1) * pitch + P.w}px" aria-label="${HU.steps} of ${n} steps taken">${Array.from({ length: n }, (_, i) => `<i class="${i < HU.steps ? 'on' : ''}${i === HU.steps - 1 && HU.stepAt && now() - HU.stepAt < P.flash ? ' new' : ''}" style="left:${i * pitch}px"></i>`).join('')}</span>`; };
+const windWord = () => HU.wind === 'back' ? '<span class="look">wind at your back</span>' : HU.wind === 'face' ? '<span class="fair">wind in your face</span>' : '';
+const windBit = () => windWord() ? ' · ' + windWord() : '';
 const tempoWord = () => { const c = HU.roll.c, v = valueF(HU.roll.value), z = sizeF(c); return v > 0.6 ? 'quick' : z > 0.7 ? 'slow' : z < 0.3 ? 'nimble' : 'steady'; };
 const bandNow = () => WEAPON().acc * (T_HUNT.bandBase - HU.roll.c.diff) * (T_HUNT.sizeBand[0] + T_HUNT.sizeBand[1] * sizeF(HU.roll.c)) * (1 + T_HUNT.nearBand * HU.steps) * (HU.flock ? T_HUNT.flockBand : 1);
 // creep a step closer: the band widens, the animal's alertness jumps by its skittishness, the wind, and whether it is looking
 function creep() {
   if (!HU || HU.phase !== 'seen' || HU.steps >= maxSteps() || HU.hold) return;
   const c = HU.roll.c, cost = (T_HUNT.creepCost[0] + T_HUNT.creepCost[1] * c.diff) * T_HUNT.wind[HU.wind] * (HU.look ? 2 : 1) * HU.calm * (WEAPON().quiet || 1); // a cloak and a quiet weapon make every step cheaper
-  HU.steps++; HU.alert += cost;
+  HU.steps++; HU.stepAt = now(); HU.alert += cost;
   if (HU.alert >= 1) { bolt_(HU.look ? 'It saw you move.' : 'It caught your scent.'); return; }
   renderHunt();
 }
@@ -31329,9 +31435,9 @@ function renderHunt() {
     box.innerHTML = `${thinBar(huntKey())}<div class="mainrow"><button class="kit rig" data-act="open" data-k="kit" aria-label="Hunting kit">${icon('weapon:' + S.weapon)}${icon('shot:' + sh)}${sh !== 'stones' ? `<i>${S.shot[sh] || 0}</i>` : ''}</button><button class="cta" data-act="stalk">Wait</button></div>`; drawIcons(box); $('#hband').style.width = '0'; }
   else if (ph === 'wait') { note.innerHTML = `<b>Still.</b>${windBit()}`; box.innerHTML = `${thinBar(huntKey())}<button class="cta alt wide" data-act="leavehunt">Give up</button>`; }
   else if (ph === 'seen') { const c = HU.roll.c, far = HU.steps < maxSteps();
-    note.innerHTML = (HU.flock ? `<b class="gold">A FLOCK · ${HU.flock} left</b> · ` : '') + `<b>${c.name}</b> · ${fmtKg(HU.roll.kg)}${tempoWord() !== 'steady' ? ' · ' + tempoWord() : ''}<span class="l2">${stepPips()}${HU.look ? ' · <span class="look">head up!</span>' : windBit()}</span>`; /* the wind and the tempo in words only when they are out of the ordinary */
+    note.innerHTML = (HU.flock ? `<b class="gold">A FLOCK · ${HU.flock} left</b> · ` : '') + `<b>${c.name}</b> · ${fmtKg(HU.roll.kg)}${tempoWord() !== 'steady' ? ' · ' + tempoWord() : ''}<span class="l2">${HU.look ? '<span class="look">head up!</span>' : windWord()}</span>`; /* the wind and the tempo in words only when they are out of the ordinary */
     box.innerHTML = `<div class="meters"><div class="meter"><span class="lbl">ALERT</span><div class="hbar thin"><div class="hband fill alert" id="halert" style="width:${(Math.min(1, HU.alert) * 100).toFixed(0)}%"></div></div></div><div class="meter"><span class="lbl">BREATH</span><div class="hbar thin"><div class="hband fill breath" id="hbreath" style="width:${(HU.breath * 100).toFixed(0)}%"></div></div></div></div>
-      <div class="acts2"><button class="cta alt" data-act="creep" ${far && !HU.hold ? '' : 'disabled'}>Creep</button><button class="cta hit" id="hLoose">Draw</button></div>`; }
+      <div class="acts2"><button class="cta alt creep" data-act="creep" ${far && !HU.hold ? '' : 'disabled'}>Creep${stepPips()}</button><button class="cta hit" id="hLoose">Draw</button></div>`; }
   else if (ph === 'miss') { note.innerHTML = '<b>Gone.</b>'; box.innerHTML = ''; }
   else if (ph === 'taken') { note.innerHTML = '<b>Taken.</b>'; box.innerHTML = ''; }
   renderSay();
@@ -31713,13 +31819,13 @@ function drawMineFace(t) {
 const MINER_C = new Map();
 function minerC(struck) {
   const key = struck ? 1 : 0; let c = MINER_C.get(key); if (c) return c;
-  c = document.createElement('canvas'); c.width = 46; c.height = 32; const x = c.getContext('2d'), px = (X, Y, col, w, h) => { x.fillStyle = col; x.fillRect(X, Y, w || 1, h || 1); };
+  c = document.createElement('canvas'); c.width = 46; c.height = 36; const x = c.getContext('2d'), px = (X, Y, col, w, h) => { x.fillStyle = col; x.fillRect(X, Y, w || 1, h || 1); };
   const line = (x0, y0, x1, y1, col) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) px(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), col); };
-  x.drawImage(sprite('stand'), 14, 4);
-  const hx = 16, hy = 19; // the forward hand (the sprite faces left; the scene flips him)
-  if (struck) { line(hx, hy, 5, 27, '#8a6a44'); line(2, 23, 8, 29, '#9fabc4'); px(1, 22, '#c8d0dc'); px(2, 24, '#5a6270', 2, 2); }
-  else { line(hx, hy, 6, 6, '#8a6a44'); line(1, 9, 11, 3, '#9fabc4'); px(0, 10, '#c8d0dc'); px(4, 7, '#5a6270', 2, 2); }
-  const lx = 32, ly = 20; px(lx, ly - 2, '#3a2816', 1, 3); px(lx - 2, ly + 1, '#3a2816', 5, 1); px(lx - 1, ly + 2, '#ffd27a', 3, 4); px(lx - 2, ly + 2, '#3a2816', 1, 4); px(lx + 2, ly + 2, '#3a2816', 1, 4); px(lx - 2, ly + 6, '#3a2816', 5, 1); // the lantern
+  // the pick first, so that his fist closes over its handle (the sprite faces left; the scene flips him): up before his face, or struck home
+  if (struck) { line(16, 22, 5, 30, '#8a6a44'); line(2, 26, 8, 32, '#9fabc4'); px(1, 25, '#c8d0dc'); px(4, 29, '#5a6270', 2, 2); }
+  else { line(16, 15, 6, 5, '#8a6a44'); line(2, 9, 10, 1, '#9fabc4'); px(1, 10, '#c8d0dc'); px(5, 4, '#5a6270', 2, 2); }
+  x.drawImage(sprite(struck ? 'mineB' : 'mineA'), 14, 5); // his feet on row 33
+  const lx = 32, ly = 25; px(lx, ly - 2, '#3a2816', 1, 3); px(lx - 2, ly + 1, '#3a2816', 5, 1); px(lx - 1, ly + 2, '#ffd27a', 3, 4); px(lx - 2, ly + 2, '#3a2816', 1, 4); px(lx + 2, ly + 2, '#3a2816', 1, 4); px(lx - 2, ly + 6, '#3a2816', 5, 1); // the lantern
   MINER_C.set(key, c); return c;
 }
 function drawMiner(X, gy, t) {
@@ -31733,7 +31839,7 @@ const MINER_CLIMB = [];
 function minerClimbC(k) {
   if (MINER_CLIMB[k]) return MINER_CLIMB[k];
   const c = document.createElement('canvas'); c.width = 34; c.height = 32; const x = c.getContext('2d'), px = (X, Y, col, w, h) => { x.fillStyle = col; x.fillRect(X, Y, w || 1, h || 1); };
-  x.drawImage(sprite(k ? 'walkC' : 'walkA'), 2, 4); const lx = 24, ly = 18 + k; // a hand on the rung above, the lantern hung from the other
+  x.drawImage(sprite(k ? 'mineC1' : 'mineC0'), 4, 1); const lx = 23, ly = 18 + k; // seen from behind: a hand on the rung above, the lantern held out in the other
   px(lx, ly - 2, '#3a2816', 1, 3); px(lx - 2, ly + 1, '#3a2816', 5, 1); px(lx - 1, ly + 2, '#ffd27a', 3, 4); px(lx - 2, ly + 2, '#3a2816', 1, 4); px(lx + 2, ly + 2, '#3a2816', 1, 4); px(lx - 2, ly + 6, '#3a2816', 5, 1);
   return (MINER_CLIMB[k] = c);
 }
@@ -31741,9 +31847,9 @@ function drawMineGoing(l, t, G, top, gy, lx, ly) {
   const p0 = clamp((now() - G.t0) / T_MINE.descendMs, 0, 1), p = p0 * p0 * (3 - 2 * p0), off = Math.round(p * H), a = Math.min(1, p0 * 6, (1 - p0) * 6);
   for (const [lv, dy] of [[G.from, -off], [MI.level, H - off]]) { g.save(); g.translate(0, dy); drawMineArt(l, lv, t, minePlace()); g.drawImage(cartSprite(l)[0][0], 4, gy - T_PIT.cartTop); g.restore(); }
   const sx = lx - 14, y0 = gy - off, y1 = top + H - off; // the shaft: from the floor he leaves to the roof he comes down through
-  if (y1 > y0) { g.fillStyle = `rgba(7,7,11,${(0.9 * a).toFixed(2)})`; g.fillRect(sx - 11, y0, 22, y1 - y0); g.fillStyle = `rgba(40,34,28,${a.toFixed(2)})`; g.fillRect(sx - 12, y0, 1, y1 - y0); g.fillRect(sx + 11, y0, 1, y1 - y0); }
-  g.globalAlpha = a; g.fillStyle = '#6a5236'; g.fillRect(sx - 7, y0 - 46, 2, y1 - y0 + 92); g.fillRect(sx + 5, y0 - 46, 2, y1 - y0 + 92); // the ladder: its rails stand a man's height into each gallery
-  g.fillStyle = '#8a6a44'; for (let y = y0 - 44; y < y1 + 46; y += 7) g.fillRect(sx - 6, y, 12, 2); g.globalAlpha = 1;
+  if (y1 > y0) { g.fillStyle = `rgba(7,7,11,${(0.9 * a).toFixed(2)})`; g.fillRect(sx - 22, y0, 44, y1 - y0); g.fillStyle = `rgba(40,34,28,${a.toFixed(2)})`; g.fillRect(sx - 23, y0, 1, y1 - y0); g.fillRect(sx + 22, y0, 1, y1 - y0); }
+  g.globalAlpha = a; g.fillStyle = '#6a5236'; g.fillRect(sx - 13, y0 - 46, 2, y1 - y0 + 92); g.fillRect(sx + 10, y0 - 46, 2, y1 - y0 + 92); // the ladder, as wide as his shoulders (he is drawn at twice size): its rails stand a man's height into each gallery
+  g.fillStyle = '#8a6a44'; for (let y = y0 - 44; y < y1 + 46; y += 8) g.fillRect(sx - 11, y, 21, 2); g.globalAlpha = 1;
   const c = minerClimbC(Math.floor(now() / 140) & 1), sc = 2, bob = p0 > 0.04 && p0 < 0.96 ? Math.floor(now() / 140) & 1 : 0;
   g.save(); g.translate(sx - c.width * sc / 2 + 6, gy - c.height * sc + 2 + bob); g.scale(sc, sc); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0); g.restore();
   const glow = clamp(MI.oil / MI.oilMax, 0.15, 1); for (let k = 4; k >= 1; k--) { g.fillStyle = `rgba(255,200,110,${(0.05 * glow).toFixed(3)})`; const rr = 13 * k; for (let y = -rr; y <= rr; y += 2) { const hw = Math.sqrt(rr * rr - y * y) | 0; g.fillRect(sx + 20 - hw, gy - 22 + y, hw * 2, 2); } }
@@ -31778,16 +31884,15 @@ function drawMineBody(l, t, top, gy, lx, ly, lv) {
 // with him standing in it, and there it goes down: into the dark of a mouth, or on the lift of a shaft. The entrance itself is the
 // island's own painted one (pitSprite: its geometry says where the cart goes, what hides it and how far it sinks); cart, man and
 // lift are drawn here, live, over the scenery layer (which leaves its own out for the duration). stepIsle keeps the time.
-function drawCartEntry(A, l, gy, t, spr, bob) {
+function drawCartEntry(A, l, gy, t, spr) {
   const R = T.cartRide, G = pitSprite(l, W).G, C = cartSprite(l), RK = stuffOf(pitRockOf(l), 'rock').M.R;
   const u = A.at ? t - A.at : -1, hopP = u < 0 ? 0 : clamp(u / R.hop, 0, 1), rollU = u - R.hop - R.wait, rollP = clamp(rollU / R.roll, 0, 1), sinkP = clamp((rollU - R.roll) / R.sink, 0, 1);
   const rolling = rollU > 0 && rollP < 1, cartC = A.cx + (A.home - A.cx) * rollP * rollP, sink = (sinkP * sinkP * G.drop) | 0, inCart = hopP >= 1;
   const cart = () => g.drawImage(C[u < 0 ? 1 : 0][rolling ? Math.floor(t / 70) & 1 : 0], (cartC - 15) | 0, gy - T_PIT.cartTop + sink);
-  let wx = ISL.px, wy = gy - spr.height + 1;
-  if (u < 0) wy += bob; // still walking to it
-  else if (!inCart) wy -= Math.sin(hopP * Math.PI) * 16 + hopP * R.lift; // the hop: up, over the side, and in
-  else { wx = cartC; wy += sink - R.lift + (rolling ? Math.floor(t / 90) & 1 : 0); } // standing in it, jolting as it rolls
-  const man = () => blit(g, spr, (wx - spr.width / 2) | 0, wy | 0, ISL.dir > 0);
+  let wx = ISL.px, wy = gy - spr.height + 1, fig = spr; // still walking to it: his stride
+  if (u >= 0 && !inCart) { fig = sprite('hop'); wy -= Math.sin(hopP * Math.PI) * 16 + hopP * R.lift; } // the hop: knees up, over the side, and in
+  else if (inCart) { fig = sprite('stand'); wx = cartC; wy += sink - R.lift + (rolling ? Math.floor(t / 90) & 1 : 0); } // standing in it, jolting as it rolls
+  const man = () => blit(g, fig, (wx - fig.width / 2) | 0, wy | 0, ISL.dir > 0);
   g.save();
   if (sinkP > 0) { g.beginPath(); g.rect(A.home + G.clip[0], gy - G.clip[1], G.clip[2], G.clip[1] + G.clip[3]); g.clip(); } // going down: only what is still inside the way in shows
   if (G.lift) drawLift(G.lift, A.home, gy, sink);
@@ -32348,21 +32453,30 @@ function drawMap() {
 
 // ---------- the fight ----------
 let F = null, fHoldId = null, troAt = 0; // the fight in progress; the pointer that holds the net; when the last trophy fight began (its lesson)
+// What is held in a fight: a pointer anywhere on it, Space and the Up key all lift the net; the Down key drives it down harder than
+// letting go does (T_FIGHT.keyDive). Of a lift and Down held together the one pressed last has it. The step reads only F.hold and F.dive.
+const FI = { ptr: false, sp: false, up: false, dn: false, upAt: 0, dnAt: 0 };
+function fightIn() { if (!F) return; const up = FI.ptr || FI.sp || FI.up; F.hold = up && !(FI.dn && FI.dnAt > FI.upAt); F.dive = FI.dn && !F.hold; }
+function fightInReset() { FI.ptr = FI.sp = FI.up = FI.dn = false; FI.upAt = FI.dnAt = 0; }
+const fightKey = e => e.code === 'Space' ? 'sp' : e.key === 'ArrowUp' ? 'up' : e.key === 'ArrowDown' ? 'dn' : '';
+let KEYB = false; /* a key that only a real keyboard has was pressed here */
+const FINE = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+const keysLikely = () => KEYB || FINE; // a mouse or a pad, or a key already pressed: say what the keys do
 const fcv = $('#fcv'), fg = fcv.getContext('2d');
 const fightBar = (d, heat) => Math.max(0.08, Math.min(0.6, rodBar() * (1 + Math.max(0, 0.45 - d) * T_FIGHT.netBonus) * (S.prologue ? T_FIGHT.prologueNet : 1)) * (1 - T_FIGHT.heatNet * heat));
 function startFight(i) {
-  const L = S.lines[i], s = SP[L.c.id], TT = T_TROPHY, K = !!L.c.tro && !S.prologue;
+  const L = S.lines[i], s = SP[L.c.id], TT = T_TROPHY, K = !!L.c.tro && !S.prologue; fightInReset();
   const d0 = clamp(s.diff + (L.rig === 'trophy' ? 0.08 : 0) + (L.c.trophy ? 0.06 : 0), 0, 0.97), dHi = K ? clamp(Math.max(d0, TT.floor) + TT.hard, 0, 0.99) : d0;
   const heat = S.prologue ? 0 : clamp(Math.log(Math.max(1, L.c.value || 1) / T_FIGHT.heatFrom) / Math.log(T_FIGHT.heatSpan), 0, 1);
   if (heat >= T_QUIET.hot) hotAt = now();
   const bar = fightBar(dHi, heat);
-  F = { i, s, heat, kg: L.c.kg || 0, diff: dHi, fy: 0.5, tgt: 0.5, tNext: 0.4, by: 0.5 - bar / 2, bv: 0, bar, p: S.prologue ? T_FIGHT.prologueStart : K ? TT.start : 0.3 + T_FIGHT.startEasy * Math.max(0, 0.45 - d0) / 0.45, hold: false, inside: false, last: performance.now(), over: false, trophy: L.c.trophy };
+  F = { i, s, heat, kg: L.c.kg || 0, diff: dHi, fy: 0.5, tgt: 0.5, tNext: 0.4, by: 0.5 - bar / 2, bv: 0, bar, p: S.prologue ? T_FIGHT.prologueStart : K ? TT.start : 0.3 + T_FIGHT.startEasy * Math.max(0, 0.45 - d0) / 0.45, hold: false, dive: false, inside: false, last: performance.now(), over: false, trophy: L.c.trophy };
   if (K) { troAt = now(); Object.assign(F, { tro: true, legend: !!s.legend, st: 1, runs: 0, cool: 0, grace: 0, run: null, cracked: false, crackT: 0, reel: 0, ui: '', said: 0, cracks: crackLines(strHash(L.c.id + '|' + (L.at || 0))),
     tough: 1 - TT.tough * clamp((dHi - TT.floor - TT.hard) / Math.max(0.01, 0.99 - TT.floor - TT.hard), 0, 1), sg: { ph: 'calm', t: rnd(TT.surge.first[0], TT.surge.first[1]), flip: 0 } }); }
   $('#fname').textContent = s.legend ? 'Something that should not be here' : K ? 'A trophy' : L.c.trophy || s.big ? 'Something big' : s.shape === 'fry' ? 'Something small' : 'Something is on';
   S.told = S.told || {};
   const fh = S.prologue || (S.told.fights || 0) < T_QUIET.fightHints, th = K && (S.told.tros || 0) < TT.hints; // how a fight is fought: said through the prologue and for the first few fights after it; how a trophy is, for the first few of those
-  $('#fhint').hidden = !(fh || th); $('#fhint').textContent = th ? 'Too strong to hold. When it thrashes, tap LET IT RUN: it takes line and tires. Now and then the pause cracks for good.' : 'Hold anywhere to lift the net. Let go to drop it. Keep the fish inside.';
+  $('#fhint').hidden = !(fh || th); const kb = keysLikely(); $('#fhint').textContent = th ? 'Too strong to hold. When it thrashes, tap LET IT RUN' + (kb ? ' (or Enter)' : '') + ': it takes line and tires. Now and then the pause cracks for good.' : 'Hold anywhere to lift the net. Let go to drop it. Keep the fish inside.' + (kb ? ' Keys: ↑ lifts it, ↓ pushes it down.' : '');
   if (th) S.told.tros = (S.told.tros || 0) + 1; else if (fh && !S.prologue) S.told.fights = (S.told.fights || 0) + 1;
   $('#fbox').classList.toggle('tro', K); $('#fbox').classList.remove('shake'); $('#frun').hidden = !K; if (K) fightUI();
   $('#fightWrap').hidden = false; renderSay();
@@ -32410,7 +32524,7 @@ function fightStep(dt) {
   const sp0 = ((s.beh === 'dart' ? T_FIGHT.speedBase.dart : T_FIGHT.speedBase.other) + T_FIGHT.speedPerDiff * d) * (1 + T_FIGHT.heatSpeed * heat) * spd, step = sp0 * dt, dir = Math.sign(F.tgt - F.fy);
   F.fy = Math.abs(F.tgt - F.fy) <= step ? F.tgt : F.fy + dir * step;
   const tw = 1 + T_FIGHT.heatTwitch * heat, bounce = -(0.3 + T_FIGHT.heatBounce * heat); // a valuable fish makes the net twitchy and bouncy
-  F.bv += (F.hold ? -T_FIGHT.netAccelUp : T_FIGHT.netAccelDown) * tw * dt; F.bv = clamp(F.bv, -T_FIGHT.netMaxV * tw, T_FIGHT.netMaxV * tw); F.by += F.bv * dt;
+  F.bv += (F.hold ? -T_FIGHT.netAccelUp : T_FIGHT.netAccelDown * (F.dive ? T_FIGHT.keyDive : 1)) * tw * dt; F.bv = clamp(F.bv, -T_FIGHT.netMaxV * tw, T_FIGHT.netMaxV * tw); F.by += F.bv * dt;
   if (F.by < 0) { F.by = 0; F.bv *= bounce; }
   if (F.by > 1 - F.bar) { F.by = 1 - F.bar; F.bv *= bounce; }
   F.inside = F.fy >= F.by - 0.02 && F.fy <= F.by + F.bar + 0.02;
@@ -32544,12 +32658,15 @@ function drawFight(ts) {
   fg.fillStyle = '#9fabc4'; fg.fillRect(94, (FH >> 1) - 1, 2, 1); fg.fillRect(108, (FH >> 1) - 1, 2, 1);
   if (K && !F.cracked) { const ny = 6 + PH - Math.round((runCost() + TT.run.need) * PH); fg.fillStyle = '#f0c050'; fg.fillRect(92, ny, 4, 1); fg.fillRect(108, ny, 4, 1); } // under this there is no line to give
   fg.fillStyle = '#9fabc4'; fg.fillRect(8, FH - 18, 8, 1); fg.fillRect(11, FH - 21, 2, 7);
-  fg.fillStyle = F.hold ? '#f0c050' : '#3b5280'; fg.fillRect(6, FH - 14, 12, 6);
+  fg.fillStyle = F.hold ? '#f0c050' : F.dive ? '#6fb7d6' : '#3b5280'; fg.fillRect(6, FH - 14, 12, 6);
+  if (keysLikely()) { /* where there is a keyboard: the two keys that work the net, each lit while it has it */
+    fg.fillStyle = F.hold ? '#f0c050' : '#3b5280'; fg.fillRect(11, FH - 27, 2, 1); fg.fillRect(10, FH - 26, 4, 1); fg.fillRect(9, FH - 25, 6, 1);
+    fg.fillStyle = F.dive ? '#6fb7d6' : '#3b5280'; fg.fillRect(9, FH - 6, 6, 1); fg.fillRect(10, FH - 5, 4, 1); fg.fillRect(11, FH - 4, 2, 1); }
   if (K) { drawReel(ts, FH); drawCrackery(FH); }
 }
 function endFight(win) {
   const tro = !!F.tro && !F.legend; if (F.tro) troAt = now();
-  F.over = true; const i = F.i; $('#fightWrap').hidden = true; F = null; fHoldId = null; renderSay();
+  F.over = true; const i = F.i; $('#fightWrap').hidden = true; F = null; fHoldId = null; fightInReset(); renderSay();
   if (win) land(i);
   else { const L = S.lines[i]; L.phase = 'idle'; L.c = null; save(); render(); toast(S.prologue ? 'It threw the hook. Cast again; the next one will not be long.' : tro ? 'It threw the hook. That was a trophy.' : 'It threw the hook.'); }
 }
@@ -32578,7 +32695,6 @@ const TIPS = {
   trophy: () => `A trophy: among the dearest one fish in a hundred that ${S.loc && LOC[S.loc] && !loc().noFish ? 'this island gives. Here that is anything worth ' + money(trophyMark(S.loc)) + ' or more' : 'an island gives'}. It is too strong to hold at first: let it run when it thrashes and it tires.`,
   ups: () => `Pieces on these shelves that better what you carry in some way and are worse in none. Each row says how it measures against yours: tap it.`,
   temper: () => `How quick this owner is to take offence when you haggle: patient, even-tempered, proud, or quick to take offence. The risk shown on each ask already counts it.`,
-  steps: () => `How near you have crept: a mark for every step your boots allow, filled as you take it. Nearer, the band is wider and the shot is worth more; every step costs the animal's nerve, most with the wind at your back, and nearly all of it while its head is up.`,
   raft: () => `Driftwood comes up on the line now and then. ${T.raftWood} planks build a raft, and a raft gets you off this sand: you have ${S.wood}.`,
   broke: () => `Something in this water is too heavy for your ${lineOf().lb} lb line. It takes the bait and breaks off: ${S.broke && S.broke.n ? S.broke.n + (S.broke.n === 1 ? ' time' : ' times') + ' on this line so far' : 'the count is kept here'}. A heavier line holds it, and every shop makes its own.`,
   clock: () => `The clock. On any second down here the mine may come down on you, likelier the longer you stay: about ${Math.round(mineMean() / 5) * 5} seconds in, on average. A level down puts ${T_MINE.clock.down} more seconds on it. It rings every ${T_MINE.clock.alarm}.`,
@@ -32783,10 +32899,13 @@ $('#hbox').addEventListener('pointerdown', e => { if (e.target.id === 'hLoose' &
 ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { if (MODE === 'hunt' && HU && HU.hold) { HU.hold = false; loose(false); } }));
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
 const fw = $('#fightWrap');
-fw.addEventListener('pointerdown', e => { e.preventDefault(); if (!F) return; if (e.target.closest && e.target.closest('#frun')) { fightRun(); return; } F.hold = true; fHoldId = e.pointerId; }); // the button under the water is not the net
-['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fw.addEventListener(ev, e => { if (F && (fHoldId === null || e.pointerId === fHoldId)) { F.hold = false; fHoldId = null; } })); // a second finger on the button does not drop the net
+fw.addEventListener('pointerdown', e => { e.preventDefault(); if (!F) return; if (e.target.closest && e.target.closest('#frun')) { fightRun(); return; } FI.ptr = true; FI.upAt = performance.now(); fHoldId = e.pointerId; fightIn(); }); // the button under the water is not the net
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => fw.addEventListener(ev, e => { if (F && (fHoldId === null || e.pointerId === fHoldId)) { FI.ptr = false; fHoldId = null; fightIn(); } })); // a second finger on the button does not drop the net
 fw.addEventListener('contextmenu', e => e.preventDefault());
-window.addEventListener('keydown', e => { if (!F) return; if (e.code === 'Space') { e.preventDefault(); F.hold = true; } else if (F.tro && !e.repeat && (e.key === 'Enter' || e.code === 'KeyR' || e.key === 'Shift')) { e.preventDefault(); fightRun(); } });
+window.addEventListener('keydown', e => { if (e.key && e.key.indexOf('Arrow') === 0) KEYB = true; if (!F) return; KEYB = true; const k = fightKey(e);
+  if (k) { e.preventDefault(); if (!FI[k]) { FI[k] = true; FI[k === 'dn' ? 'dnAt' : 'upAt'] = performance.now(); } fightIn(); } /* Space or Up lifts the net, Down drives it down; a held key repeats, and counts from its first press */
+  else if (F.tro && !e.repeat && (e.key === 'Enter' || e.code === 'KeyR' || e.key === 'Shift')) { e.preventDefault(); fightRun(); } });
+window.addEventListener('blur', () => { fightInReset(); fHoldId = null; fightIn(); }); // a key let go while the window was elsewhere is never heard of again
 // desktop: Escape closes whatever is open; Space or Enter on the fishing shore presses the selected line's big button
 window.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
@@ -32799,7 +32918,7 @@ window.addEventListener('keydown', e => {
 });
 // the site: register the service worker so the game opens offline and installs to a home screen (not on file://)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
-window.addEventListener('keyup', e => { if (e.code === 'Space' && F) F.hold = false; });
+window.addEventListener('keyup', e => { const k = fightKey(e); if (k) { FI[k] = false; fightIn(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveNow(); cloudFlush(true); } else if (Date.now() - BUILD.asked > T_BUILD.frontMs) buildCheck(true); });
 window.addEventListener('pagehide', () => { saveNow(); cloudFlush(true); });
 window.addEventListener('resize', layout);
